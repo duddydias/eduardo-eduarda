@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E &amp; M — 2026 → ∞</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (editorial serif) & DM Sans (clean sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DM Sans"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+          },
+          colors: {
+            midnight: {
+              950: '#0B111E',
+              900: '#111A2C',
+              800: '#162238',
+              700: '#1F2F4C',
+            },
+            skysoft: {
+              300: '#8FC1FF',
+              400: '#6EA8FE',
+            },
+            champagne: {
+              200: '#EFE1C6',
+              300: '#DFC498',
+              400: '#C9A96E',
+              500: '#B08F55',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       PALETA EDITORIAL & TEXTURA SUTIL DE PAPEL
+       ===================================================================== */
+    :root {
+      --bg-base: #0B111E;
+      --surface: #111A2C;
+      --surface-elevated: #162238;
+      --accent-blue: #6EA8FE;
+      --accent-gold: #DFC498;
+      --accent-gold-deep: #C9A96E;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: #EEF2F7;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(110, 168, 254, 0.08), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(201, 169, 110, 0.05), transparent);
+      background-attachment: fixed;
+    }
+
+    /* Sobreposição sutil de grão de papel para sensação tátil e artesanal */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Cartões discretos e limpos (sem neon ou bordas gritantes) */
+    .editorial-card {
+      background: rgba(17, 26, 44, 0.86);
+      border: 1px solid rgba(223, 196, 152, 0.14);
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Animação fade-in ao rolar */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Shake suave ao errar a senha */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake {
+      animation: gentleShake 0.42s ease-in-out;
+    }
+
+    /* Área de drag-and-drop ativa */
+    .dropzone-active {
+      border-color: rgba(223, 196, 152, 0.75) !important;
+      background-color: rgba(22, 34, 56, 0.92) !important;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B111E;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2F4C;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C9A96E;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-champagne-300/25 selection:text-champagne-200 overflow-x-hidden">
+
+  <!-- Textura sutil de papel -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       1. TELA DE SENHA (PASSWORD GATE) — Senha exata: 12092026EM
+       Persistência da sessão liberada via sessionStorage
+       ===================================================================== -->
+  <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-midnight-950 px-5">
+    <div id="lockCard" class="w-full max-w-sm text-center">
+      <div class="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-full border border-champagne-300/35 text-champagne-300">
+        <span class="font-serif text-lg italic tracking-wider">E&amp;M</span>
+      </div>
+
+      <h1 class="font-serif text-3xl font-medium tracking-wide text-slate-100">
+        Nosso espaço
+      </h1>
+      <p class="mt-2 text-xs tracking-wide text-slate-400">
+        Digite a senha para entrar.
+      </p>
+
+      <form id="unlockForm" class="mt-8 space-y-4">
+        <input
+          id="passwordInput"
+          type="password"
+          autocomplete="off"
+          placeholder="••••••••••••"
+          class="w-full border-b border-champagne-300/30 bg-transparent px-2 py-3 text-center font-sans text-sm tracking-[0.25em] text-champagne-200 placeholder-slate-600 outline-none transition focus:border-champagne-300"
+          required
+        />
+        <p id="passwordError" class="hidden text-xs text-rose-300/90">
+          Senha incorreta. Tenta de novo com carinho.
+        </p>
+        <button
+          type="submit"
+          class="mt-2 inline-flex w-full items-center justify-center rounded-full border border-champagne-300/40 bg-midnight-900 px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-champagne-200 transition hover:border-champagne-300 hover:bg-midnight-800 active:scale-[0.99]"
+        >
+          Entrar
+        </button>
+      </form>
+
+      <p class="mt-10 font-serif text-xs italic text-slate-500">
+        2026 — loading forever...
+      </p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: EXPANSÃO DA LINHA DO TEMPO (VER FOTO COMPLETA)
+       ===================================================================== -->
+  <div id="momentModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/88 backdrop-blur-md px-4 py-6">
+    <div class="editorial-card relative w-full max-w-lg overflow-hidden rounded-2xl">
+      <button
+        type="button"
+        onclick="closeMomentModal()"
+        aria-label="Fechar foto"
+        class="absolute right-3.5 top-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-midnight-950/80 text-champagne-200 transition hover:bg-midnight-800"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="bg-midnight-950/90 flex items-center justify-center">
+        <img
+          id="modalMomentImage"
+          src=""
+          alt="Momento"
+          onerror="this.src='https://placehold.co/900x600/111A2C/DFC498?text=Nossa+Primeira+Foto'"
+          class="max-h-[64vh] w-full object-contain"
+        />
+      </div>
+
+      <div class="p-6">
+        <p id="modalMomentDate" class="text-[11px] font-medium uppercase tracking-[0.2em] text-champagne-300"></p>
+        <h3 id="modalMomentTitle" class="mt-1 font-serif text-2xl font-medium text-white"></h3>
+        <p id="modalMomentDesc" class="mt-2.5 text-sm leading-relaxed text-slate-300"></p>
+
+        <div id="modalDeleteWrap" class="mt-5 hidden border-t border-white/5 pt-4 text-right">
+          <button
+            type="button"
+            id="modalDeleteBtn"
+            class="text-xs text-slate-500 transition hover:text-rose-300"
+          >
+            Remover este momento
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: PRÉ-VISUALIZAR ARQUIVO DE SLIDE (PDF / IMAGEM)
+       ===================================================================== -->
+  <div id="filePreviewModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/90 backdrop-blur-md px-4 py-6">
+    <div class="editorial-card flex h-[82vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl">
+      <div class="flex items-center justify-between border-b border-champagne-300/15 px-5 py-3.5">
+        <div>
+          <p id="previewOwnerLabel" class="text-[10px] uppercase tracking-[0.2em] text-champagne-300"></p>
+          <h3 id="previewFileName" class="text-sm font-medium text-white"></h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeFilePreview()"
+          class="rounded-full p-2 text-slate-400 transition hover:bg-midnight-800 hover:text-white"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="previewBody" class="flex flex-1 items-center justify-center overflow-auto bg-midnight-950 p-4"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CONTEÚDO PRINCIPAL (OCULTO ENQUANTO ESTIVER BLOQUEADO)
+       ===================================================================== -->
+  <div id="appContent" class="hidden">
+
+    <!-- Cabeçalho minimalista -->
+    <header class="sticky top-0 z-30 border-b border-champagne-300/10 bg-midnight-950/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-6">
+        <a href="#topo" class="font-serif text-xl font-medium tracking-[0.14em] text-white">
+          E <span class="italic text-champagne-300">&amp;</span> M
+        </a>
+
+        <nav class="hidden items-center gap-7 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400 sm:flex">
+          <a href="#linha-do-tempo" class="transition hover:text-champagne-300">Linha do tempo</a>
+          <a href="#mural" class="transition hover:text-champagne-300">Mural</a>
+          <a href="#planos" class="transition hover:text-champagne-300">Planos 2027</a>
+        </nav>
+
+        <!-- Botão discreto para trancar novamente -->
+        <button
+          type="button"
+          onclick="lockSite()"
+          title="Trancar página"
+          class="flex items-center gap-1.5 rounded-full border border-champagne-300/20 px-3 py-1.5 text-[11px] tracking-wider text-champagne-300/80 transition hover:border-champagne-300/50 hover:text-champagne-200"
+        >
+          <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span class="hidden sm:inline">Trancar</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="topo" class="mx-auto max-w-5xl px-5 pb-20 pt-14 sm:px-6 sm:pt-20 space-y-24 sm:space-y-28">
+
+      <!-- =================================================================
+           2. HERO, CONTADOR (12/09/2026) & BOTÃO DA PLAYLIST YOUTUBE MUSIC
+           ================================================================= -->
+      <section class="reveal text-center">
+        <p class="text-[11px] font-medium uppercase tracking-[0.28em] text-champagne-300">
+          2026 — loading forever...
+        </p>
+
+        <h1 class="mt-4 font-serif text-5xl font-normal tracking-tight text-white sm:text-7xl">
+          Eduardo <span class="italic text-champagne-300">&amp;</span> Maria
+        </h1>
+
+        <p class="mx-auto mt-3 max-w-md text-xs leading-relaxed text-slate-400 sm:text-sm">
+          Eduardo &amp; Maria Eduarda · desde 12 de setembro de 2026.
+        </p>
+
+        <!-- Linha divisória editorial -->
+        <div class="mx-auto mt-9 flex max-w-xs items-center gap-3">
+          <div class="h-px flex-1 bg-gradient-to-r from-transparent to-champagne-300/35"></div>
+          <span class="h-1.5 w-1.5 rotate-45 border border-champagne-300/60"></span>
+          <div class="h-px flex-1 bg-gradient-to-l from-transparent to-champagne-300/35"></div>
+        </div>
+
+        <!-- Contador minimalista em tempo real -->
+        <div class="mx-auto mt-8 grid max-w-xl grid-cols-2 gap-y-6 border-y border-champagne-300/15 py-7 sm:grid-cols-4 sm:gap-y-0">
+          <div>
+            <div id="countDays" class="font-serif text-4xl font-medium text-white sm:text-5xl">0</div>
+            <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-slate-400">Dias</div>
+          </div>
+          <div class="sm:border-l sm:border-champagne-300/15">
+            <div id="countHours" class="font-serif text-4xl font-medium text-white sm:text-5xl">00</div>
+            <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-slate-400">Horas</div>
+          </div>
+          <div class="sm:border-l sm:border-champagne-300/15">
+            <div id="countMinutes" class="font-serif text-4xl font-medium text-white sm:text-5xl">00</div>
+            <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-slate-400">Minutos</div>
+          </div>
+          <div class="sm:border-l sm:border-champagne-300/15">
+            <div id="countSeconds" class="font-serif text-4xl font-medium text-skysoft-400 sm:text-5xl">00</div>
+            <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-slate-400">Segundos</div>
+          </div>
+        </div>
+
+        <!-- Botão da Playlist Principal no YouTube Music -->
+        <div class="mt-9 flex flex-col items-center gap-2.5">
+          <a
+            href="https://music.youtube.com/playlist?list=PLVF1qyReFhJw&si=7rQoYnLAOh643-18&drli=1"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group inline-flex items-center gap-3 rounded-full border border-champagne-300/30 bg-midnight-900 px-6 py-3 text-xs font-medium tracking-wide text-slate-100 transition hover:border-champagne-300 hover:bg-midnight-800"
+          >
+            <svg class="h-4 w-4 text-champagne-300 transition group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
+            </svg>
+            <span>Ouvir nossa playlist no YouTube Music</span>
+          </a>
+          <span class="font-serif text-xs italic text-slate-400">trilha sonora · evergreen love</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           3. LINHA DO TEMPO HORIZONTAL (NÓ CIRCULAR EXPANSÍVEL)
+           Começa apenas com a primeira foto (12/09/2026 — O começo de tudo).
+           Clique no círculo pequeno para expandir e ver melhor.
+           ================================================================= -->
+      <section id="linha-do-tempo" class="reveal space-y-8">
+        <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p class="text-[11px] font-medium uppercase tracking-[0.22em] text-champagne-300">Capítulo um</p>
+            <h2 class="mt-1 font-serif text-3xl font-medium text-white sm:text-4xl">Linha do tempo</h2>
+          </div>
+          <button
+            type="button"
+            onclick="toggleMomentForm()"
+            class="text-xs font-medium tracking-wide text-champagne-300/85 underline-offset-4 transition hover:text-champagne-200 hover:underline"
+          >
+            + Adicionar momento
+          </button>
+        </div>
+
+        <!-- Formulário discreto para futuros momentos -->
+        <form id="momentForm" class="editorial-card hidden rounded-2xl p-6 space-y-4">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="momentTitle" class="mb-1 block text-[11px] uppercase tracking-wider text-slate-400">Título</label>
+              <input
+                id="momentTitle"
+                type="text"
+                placeholder="Ex: Nosso segundo encontro"
+                class="w-full rounded-xl border border-slate-700/80 bg-midnight-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-champagne-300"
+                required
+              />
+            </div>
+            <div>
+              <label for="momentDate" class="mb-1 block text-[11px] uppercase tracking-wider text-slate-400">Data</label>
+              <input
+                id="momentDate"
+                type="date"
+                class="w-full rounded-xl border border-slate-700/80 bg-midnight-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-champagne-300"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="momentDesc" class="mb-1 block text-[11px] uppercase tracking-wider text-slate-400">Pequena nota</label>
+            <textarea
+              id="momentDesc"
+              rows="2"
+              placeholder="O que você quer lembrar desse dia..."
+              class="w-full rounded-xl border border-slate-700/80 bg-midnight-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-champagne-300"
+              required
+            ></textarea>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="momentFile" class="mb-1 block text-[11px] uppercase tracking-wider text-slate-400">Foto do celular/PC</label>
+              <input
+                id="momentFile"
+                type="file"
+                accept="image/*"
+                class="w-full rounded-xl border border-slate-700/80 bg-midnight-950 px-3 py-2 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-champagne-300/15 file:px-3 file:py-1 file:text-xs file:font-medium file:text-champagne-200 hover:file:bg-champagne-300/25"
+              />
+            </div>
+            <div>
+              <label for="momentUrl" class="mb-1 block text-[11px] uppercase tracking-wider text-slate-400">Ou URL da imagem</label>
+              <input
+                id="momentUrl"
+                type="url"
+                placeholder="https://..."
+                class="w-full rounded-xl border border-slate-700/80 bg-midnight-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-champagne-300"
+              />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-1">
+            <button
+              type="button"
+              onclick="toggleMomentForm()"
+              class="px-3 py-2 text-xs text-slate-400 hover:text-white"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs font-medium text-champagne-200 transition hover:border-champagne-300"
+            >
+              Salvar na linha
+            </button>
+          </div>
+        </form>
+
+        <!-- Trilho Horizontal -->
+        <div class="relative py-8">
+          <!-- Linha horizontal central -->
+          <div class="pointer-events-none absolute left-0 right-0 top-[68px] h-px bg-gradient-to-r from-transparent via-champagne-300/45 to-transparent"></div>
+
+          <!-- Nós circulares renderizados aqui -->
+          <div
+            id="horizontalTimeline"
+            class="flex items-start justify-center gap-12 overflow-x-auto px-6 pb-4 pt-2 sm:gap-20"
+          ></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           4. MURAL DO CARINHO (NOTAS & RECADOS)
+           ================================================================= -->
+      <section id="mural" class="reveal space-y-6">
+        <div>
+          <p class="text-[11px] font-medium uppercase tracking-[0.22em] text-champagne-300">Recados guardados</p>
+          <h2 class="mt-1 font-serif text-3xl font-medium text-white sm:text-4xl">Mural do carinho</h2>
+        </div>
+
+        <form id="noteForm" class="editorial-card rounded-2xl p-5 space-y-3">
+          <div class="grid gap-3 sm:grid-cols-4">
+            <select
+              id="noteAuthor"
+              class="rounded-xl border border-slate-700/80 bg-midnight-950 px-3.5 py-2.5 text-sm text-champagne-200 outline-none focus:border-champagne-300"
+            >
+              <option value="Eduardo">Eduardo (E)</option>
+              <option value="Maria">Maria (M)</option>
+            </select>
+            <input
+              id="noteText"
+              type="text"
+              placeholder="Escreva um recadinho curto..."
+              class="rounded-xl border border-slate-700/80 bg-midnight-950 px-4 py-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-champagne-300 sm:col-span-3"
+              required
+            />
+          </div>
+          <div class="flex justify-end">
+            <button
+              type="submit"
+              class="rounded-full border border-skysoft-400/35 bg-midnight-800 px-5 py-2 text-xs font-medium text-skysoft-300 transition hover:border-skysoft-300 hover:text-white"
+            >
+              Fixar recado
+            </button>
+          </div>
+        </form>
+
+        <div id="notesGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
+
+      <!-- =================================================================
+           5. PLANOS FUTUROS (DUAS COLUNAS DIVIDIDAS + DRAG & DROP DE SLIDES)
+           Esquerda: Eduardo (E) | Direita: Maria (M)
+           ================================================================= -->
+      <section id="planos" class="reveal space-y-7">
+        <div>
+          <p class="text-[11px] font-medium uppercase tracking-[0.22em] text-champagne-300">2027</p>
+          <h2 class="mt-1 font-serif text-3xl font-medium text-white sm:text-4xl">Planos futuros</h2>
+          <p class="mt-1.5 text-xs text-slate-400 sm:text-sm">
+            Um lado para cada um deixar seus slides ou apresentações quando estiver pronto.
+          </p>
+        </div>
+
+        <div class="editorial-card rounded-2xl p-6 sm:p-8">
+          <div class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-0">
+
+            <!-- COLUNA ESQUERDA: EDUARDO (E) -->
+            <div class="md:border-r md:border-champagne-300/20 md:pr-8 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-full border border-skysoft-400/40 font-serif text-sm text-skysoft-300">E</span>
+                  <h3 class="font-serif text-2xl font-medium text-white">Eduardo</h3>
+                </div>
+                <span class="text-[10px] uppercase tracking-[0.2em] text-slate-500">Slides 2027</span>
+              </div>
+
+              <!-- Dropzone Eduardo -->
+              <div
+                id="dropzone-eduardo"
+                data-owner="eduardo"
+                class="dropzone flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-champagne-300/30 bg-midnight-950/60 px-5 py-9 text-center transition hover:border-champagne-300/60"
+              >
+                <svg class="mb-2.5 h-6 w-6 text-champagne-300/75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                <p class="text-xs font-medium text-slate-200">Arraste seu arquivo aqui</p>
+                <p class="mt-1 text-[11px] text-slate-500">ou clique para escolher (.pdf, .pptx, .key, imagem)</p>
+                <input
+                  id="fileInput-eduardo"
+                  type="file"
+                  accept=".pdf,.pptx,.ppt,.key,.png,.jpg,.jpeg,.webp"
+                  class="hidden"
+                />
+              </div>
+
+              <!-- Arquivo salvo/carregado de Eduardo -->
+              <div id="fileDisplay-eduardo" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Divisor horizontal apenas no mobile -->
+            <div class="h-px bg-champagne-300/15 md:hidden"></div>
+
+            <!-- COLUNA DIREITA: MARIA (M) -->
+            <div class="md:pl-8 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-full border border-champagne-300/45 font-serif text-sm text-champagne-300">M</span>
+                  <h3 class="font-serif text-2xl font-medium text-white">Maria</h3>
+                </div>
+                <span class="text-[10px] uppercase tracking-[0.2em] text-slate-500">Slides 2027</span>
+              </div>
+
+              <!-- Dropzone Maria -->
+              <div
+                id="dropzone-maria"
+                data-owner="maria"
+                class="dropzone flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-champagne-300/30 bg-midnight-950/60 px-5 py-9 text-center transition hover:border-champagne-300/60"
+              >
+                <svg class="mb-2.5 h-6 w-6 text-champagne-300/75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                <p class="text-xs font-medium text-slate-200">Arraste seu arquivo aqui</p>
+                <p class="mt-1 text-[11px] text-slate-500">ou clique para escolher (.pdf, .pptx, .key, imagem)</p>
+                <input
+                  id="fileInput-maria"
+                  type="file"
+                  accept=".pdf,.pptx,.ppt,.key,.png,.jpg,.jpeg,.webp"
+                  class="hidden"
+                />
+              </div>
+
+              <!-- Arquivo salvo/carregado de Maria -->
+              <div id="fileDisplay-maria" class="space-y-2.5"></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Rodapé artesanal -->
+    <footer class="border-t border-champagne-300/10 py-9 text-center space-y-2.5">
+      <div>
+        <a
+          href="https://music.youtube.com/playlist?list=PLDFNOpdgbARY&si=1nA1MgtMC8i_Pi7e&drli=1"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-serif text-[11px] italic tracking-wider text-slate-400/35 transition duration-500 hover:text-champagne-300/80"
+        >
+          para quando o dia pesar
+        </a>
+      </div>
+      <p class="font-serif text-sm italic tracking-wide text-slate-400">
+        feito à mão por E · para M · 2026 — loading forever...
+      </p>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: SENHA, CONTADOR, LINHA DO TEMPO HORIZONTAL, MURAL & SLIDES
+       ===================================================================== -->
+  <script>
+    // Senha obrigatória de acesso
+    const SITE_PASSWORD = '12092026EM';
+    const SESSION_UNLOCK_KEY = 'em_unlocked_session';
+
+    // Data oficial do início do namoro: 12/09/2026
+    const START_DATE_ISO = '2026-09-12T00:00:00';
+
+    // Chaves de armazenamento local
+    const STORAGE_KEYS = {
+      moments: 'em_timeline_moments_v2',
+      notes: 'em_love_notes_v1',
+      plans: 'em_future_plans_v1',
+    };
+
+    // Estado inicial da linha do tempo: APENAS a primeira foto (primeiro date)
+    const DEFAULT_MOMENTS = [
+      {
+        id: 'first-photo',
+        date: '2026-07-30',
+        title: 'O começo de tudo',
+        desc: 'Nosso primeiro date — quando a gente ainda estava se conhecendo.',
+        // Deixe o arquivo IMG_20260730_201522.webp na mesma pasta do index.html
+        image: 'IMG_20260730_201522.webp',
+        locked: true,
+      },
+    ];
+
+    const DEFAULT_NOTES = [
+      {
+        id: 1,
+        author: 'Eduardo',
+        text: 'Obrigado por deixar os meus dias mais leves desde o dia 12.',
+        date: '24/12/2026',
+      },
+    ];
+
+    // Armazenamento em memória para arquivos grandes (ex: .pptx > 2MB) na sessão atual
+    const sessionBlobUrls = {
+      eduardo: null,
+      maria: null,
+    };
+
+    // Utilitários localStorage
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    /* -------------------------------------------------------------------
+       1. PASSWORD GATE (sessionStorage)
+       ------------------------------------------------------------------- */
+    function showApp() {
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('appContent').classList.remove('hidden');
+      initRevealObserver();
+    }
+
+    function lockSite() {
+      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+      document.getElementById('appContent').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('passwordError').classList.add('hidden');
+    }
+
+    document.getElementById('unlockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('passwordInput');
+      const error = document.getElementById('passwordError');
+      const card = document.getElementById('lockCard');
+
+      if (input.value.trim() === SITE_PASSWORD) {
+        sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
+        error.classList.add('hidden');
+        showApp();
+      } else {
+        error.classList.remove('hidden');
+        card.classList.remove('shake');
+        void card.offsetWidth; // reinicia animação
+        card.classList.add('shake');
+        input.value = '';
+        input.focus();
+      }
+    });
+
+    /* -------------------------------------------------------------------
+       2. CONTADOR EM TEMPO REAL (12/09/2026)
+       ------------------------------------------------------------------- */
+    function updateCounter() {
+      const start = new Date(START_DATE_ISO);
+      const now = new Date();
+      let diff = Math.max(0, now - start);
+
+      const days = Math.floor(diff / 86400000);
+      diff -= days * 86400000;
+      const hours = Math.floor(diff / 3600000);
+      diff -= hours * 3600000;
+      const minutes = Math.floor(diff / 60000);
+      diff -= minutes * 60000;
+      const seconds = Math.floor(diff / 1000);
+
+      document.getElementById('countDays').textContent = days;
+      document.getElementById('countHours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('countMinutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('countSeconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    /* -------------------------------------------------------------------
+       3. LINHA DO TEMPO HORIZONTAL (NÓS CIRCULARES EXPANSÍVEIS)
+       ------------------------------------------------------------------- */
+    let moments = loadJSON(STORAGE_KEYS.moments, DEFAULT_MOMENTS);
+    let pendingMomentImage = '';
+
+    function toggleMomentForm() {
+      document.getElementById('momentForm').classList.toggle('hidden');
+    }
+
+    document.getElementById('momentFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingMomentImage = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function renderTimeline() {
+      const wrap = document.getElementById('horizontalTimeline');
+      const sorted = [...moments].sort((a, b) => a.date.localeCompare(b.date));
+
+      wrap.innerHTML = sorted
+        .map(
+          (m) => `
+          <div class="group relative z-10 flex shrink-0 flex-col items-center">
+            <button
+              type="button"
+              onclick="openMomentModal('${m.id}')"
+              aria-label="Abrir momento ${m.title}"
+              class="relative h-24 w-24 overflow-hidden rounded-full border-2 border-champagne-300/70 bg-midnight-900 p-1 shadow-xl shadow-black/50 transition duration-300 hover:scale-110 hover:border-champagne-200 focus:outline-none sm:h-28 sm:w-28"
+            >
+              <img
+                src="${m.image}"
+                alt="${m.title}"
+                onerror="this.src='https://placehold.co/300x300/111A2C/DFC498?text=E%26M'"
+                class="h-full w-full rounded-full object-cover object-[50%_45%] transition duration-500 group-hover:brightness-110"
+              />
+            </button>
+            <span class="mt-3 text-[11px] font-medium tracking-[0.16em] text-champagne-300">${formatDateBR(m.date)}</span>
+            <span class="mt-0.5 max-w-[140px] truncate text-center font-serif text-sm text-slate-300">${m.title}</span>
+          </div>`
+        )
+        .join('');
+    }
+
+    function openMomentModal(id) {
+      const m = moments.find((item) => String(item.id) === String(id));
+      if (!m) return;
+
+      document.getElementById('modalMomentImage').src = m.image;
+      document.getElementById('modalMomentDate').textContent = formatDateBR(m.date);
+      document.getElementById('modalMomentTitle').textContent = m.title;
+      document.getElementById('modalMomentDesc').textContent = m.desc;
+
+      const delWrap = document.getElementById('modalDeleteWrap');
+      const delBtn = document.getElementById('modalDeleteBtn');
+      if (!m.locked) {
+        delWrap.classList.remove('hidden');
+        delBtn.onclick = () => {
+          moments = moments.filter((item) => String(item.id) !== String(id));
+          saveJSON(STORAGE_KEYS.moments, moments);
+          renderTimeline();
+          closeMomentModal();
+        };
+      } else {
+        delWrap.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('momentModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMomentModal() {
+      const modal = document.getElementById('momentModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('momentModal').addEventListener('click', (e) => {
+      if (e.target.id === 'momentModal') closeMomentModal();
+    });
+
+    document.getElementById('momentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('momentTitle').value.trim();
+      const date = document.getElementById('momentDate').value;
+      const desc = document.getElementById('momentDesc').value.trim();
+      const url = document.getElementById('momentUrl').value.trim();
+
+      moments.push({
+        id: 'm-' + Date.now(),
+        title,
+        date,
+        desc,
+        image: pendingMomentImage || url || 'https://placehold.co/900x600/111A2C/DFC498?text=E+%26+M',
+        locked: false,
+      });
+
+      saveJSON(STORAGE_KEYS.moments, moments);
+      renderTimeline();
+      pendingMomentImage = '';
+      e.target.reset();
+      toggleMomentForm();
+    });
+
+    /* -------------------------------------------------------------------
+       4. MURAL DO CARINHO
+       ------------------------------------------------------------------- */
+    let notes = loadJSON(STORAGE_KEYS.notes, DEFAULT_NOTES);
+
+    function renderNotes() {
+      const grid = document.getElementById('notesGrid');
+      if (!notes.length) {
+        grid.innerHTML = `<p class="text-xs text-slate-500 sm:col-span-2 lg:col-span-3">Nenhum recadinho ainda.</p>`;
+        return;
+      }
+
+      grid.innerHTML = notes
+        .map(
+          (n) => `
+          <div class="editorial-card flex flex-col justify-between rounded-2xl p-5">
+            <p class="font-serif text-lg leading-relaxed text-slate-100">“${n.text}”</p>
+            <div class="mt-4 flex items-center justify-between border-t border-champagne-300/10 pt-3 text-[11px]">
+              <span class="tracking-wide text-champagne-300">${n.author} <span class="text-slate-500">· ${n.date}</span></span>
+              <button
+                type="button"
+                onclick="deleteNote(${n.id})"
+                class="text-slate-500 transition hover:text-rose-300"
+              >
+                Apagar
+              </button>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    document.getElementById('noteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const author = document.getElementById('noteAuthor').value;
+      const text = document.getElementById('noteText').value.trim();
+      if (!text) return;
+
+      notes.unshift({
+        id: Date.now(),
+        author,
+        text,
+        date: new Date().toLocaleDateString('pt-BR'),
+      });
+      saveJSON(STORAGE_KEYS.notes, notes);
+      renderNotes();
+      document.getElementById('noteText').value = '';
+    });
+
+    function deleteNote(id) {
+      notes = notes.filter((n) => n.id !== id);
+      saveJSON(STORAGE_KEYS.notes, notes);
+      renderNotes();
+    }
+
+    /* -------------------------------------------------------------------
+       5. PLANOS FUTUROS (DRAG & DROP DE SLIDES PARA EDUARDO E MARIA)
+       ------------------------------------------------------------------- */
+    let plans = loadJSON(STORAGE_KEYS.plans, { eduardo: null, maria: null });
+
+    function setupDropzone(owner) {
+      const zone = document.getElementById(`dropzone-${owner}`);
+      const input = document.getElementById(`fileInput-${owner}`);
+
+      zone.addEventListener('click', () => input.click());
+
+      input.addEventListener('change', (e) => {
+        if (e.target.files[0]) handlePlanFile(owner, e.target.files[0]);
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        zone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add('dropzone-active');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        zone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove('dropzone-active');
+        });
+      });
+
+      zone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer.files[0];
+        if (file) handlePlanFile(owner, file);
+      });
+    }
+
+    function handlePlanFile(owner, file) {
+      // Cria URL temporária da sessão para download/preview imediato
+      if (sessionBlobUrls[owner]) URL.revokeObjectURL(sessionBlobUrls[owner]);
+      sessionBlobUrls[owner] = URL.createObjectURL(file);
+
+      const meta = {
+        name: file.name,
+        size: file.size,
+        type: file.type || '',
+        uploadedAt: new Date().toLocaleString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        dataUrl: null,
+        sessionOnly: false,
+      };
+
+      // Tenta persistir imagens ou PDFs pequenos (<= 1.8 MB) no localStorage
+      const canInline =
+        file.size <= 1.8 * 1024 * 1024 &&
+        (file.type.startsWith('image/') || file.type === 'application/pdf');
+
+      if (canInline) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          meta.dataUrl = reader.result;
+          plans[owner] = meta;
+          const saved = saveJSON(STORAGE_KEYS.plans, plans);
+          if (!saved) {
+            meta.dataUrl = null;
+            meta.sessionOnly = true;
+            saveJSON(STORAGE_KEYS.plans, plans);
+          }
+          renderPlanDisplay(owner);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        meta.sessionOnly = true;
+        plans[owner] = meta;
+        saveJSON(STORAGE_KEYS.plans, plans);
+        renderPlanDisplay(owner);
+      }
+    }
+
+    function renderPlanDisplay(owner) {
+      const container = document.getElementById(`fileDisplay-${owner}`);
+      const item = plans[owner];
+
+      if (!item) {
+        container.innerHTML = `<p class="text-[11px] italic text-slate-500">Nenhum slide enviado ainda.</p>`;
+        return;
+      }
+
+      const fileUrl = item.dataUrl || sessionBlobUrls[owner];
+      const canPreview =
+        fileUrl &&
+        (item.type.startsWith('image/') ||
+          item.type === 'application/pdf' ||
+          /\.(png|jpg|jpeg|webp|pdf)$/i.test(item.name));
+
+      container.innerHTML = `
+        <div class="rounded-xl border border-champagne-300/20 bg-midnight-950/90 p-4 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium text-white">${item.name}</p>
+              <p class="mt-0.5 text-[11px] text-slate-400">
+                ${formatBytes(item.size)} · enviado em ${item.uploadedAt}
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="removePlanFile('${owner}')"
+              class="shrink-0 text-[11px] text-slate-500 transition hover:text-rose-300"
+            >
+              Remover
+            </button>
+          </div>
+
+          ${
+            item.sessionOnly
+              ? `<p class="text-[10px] leading-relaxed text-champagne-300/80">
+                   Nota: arquivos grandes (ou .pptx) ficam disponíveis para download/preview apenas nesta sessão.
+                 </p>`
+              : ''
+          }
+
+          <div class="flex flex-wrap gap-2">
+            ${
+              canPreview
+                ? `<button
+                     type="button"
+                     onclick="openFilePreview('${owner}')"
+                     class="rounded-full border border-skysoft-400/35 px-3.5 py-1.5 text-[11px] font-medium text-skysoft-300 transition hover:border-skysoft-300 hover:text-white"
+                   >
+                     Visualizar
+                   </button>`
+                : ''
+            }
+            ${
+              fileUrl
+                ? `<a
+                     href="${fileUrl}"
+                     download="${item.name}"
+                     class="rounded-full border border-champagne-300/30 px-3.5 py-1.5 text-[11px] font-medium text-champagne-200 transition hover:border-champagne-300"
+                   >
+                     Baixar arquivo
+                   </a>`
+                : ''
+            }
+          </div>
+        </div>`;
+    }
+
+    function removePlanFile(owner) {
+      if (sessionBlobUrls[owner]) {
+        URL.revokeObjectURL(sessionBlobUrls[owner]);
+        sessionBlobUrls[owner] = null;
+      }
+      plans[owner] = null;
+      saveJSON(STORAGE_KEYS.plans, plans);
+      document.getElementById(`fileInput-${owner}`).value = '';
+      renderPlanDisplay(owner);
+    }
+
+    function openFilePreview(owner) {
+      const item = plans[owner];
+      if (!item) return;
+      const url = item.dataUrl || sessionBlobUrls[owner];
+      if (!url) return;
+
+      document.getElementById('previewOwnerLabel').textContent =
+        owner === 'eduardo' ? 'Eduardo (E)' : 'Maria (M)';
+      document.getElementById('previewFileName').textContent = item.name;
+
+      const body = document.getElementById('previewBody');
+      if (item.type.startsWith('image/') || /\.(png|jpg|jpeg|webp)$/i.test(item.name)) {
+        body.innerHTML = `<img src="${url}" alt="${item.name}" class="max-h-full max-w-full rounded-lg object-contain" />`;
+      } else {
+        body.innerHTML = `<iframe src="${url}" title="${item.name}" class="h-full w-full rounded-lg bg-white"></iframe>`;
+      }
+
+      const modal = document.getElementById('filePreviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFilePreview() {
+      const modal = document.getElementById('filePreviewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('previewBody').innerHTML = '';
+    }
+
+    document.getElementById('filePreviewModal').addEventListener('click', (e) => {
+      if (e.target.id === 'filePreviewModal') closeFilePreview();
+    });
+
+    /* -------------------------------------------------------------------
+       6. FADE-IN AO ROLAR
+       ------------------------------------------------------------------- */
+    function initRevealObserver() {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+          });
+        },
+        { threshold: 0.1 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    }
+
+    /* -------------------------------------------------------------------
+       INICIALIZAÇÃO
+       ------------------------------------------------------------------- */
+    updateCounter();
+    setInterval(updateCounter, 1000);
+    renderTimeline();
+    renderNotes();
+    setupDropzone('eduardo');
+    setupDropzone('maria');
+    renderPlanDisplay('eduardo');
+    renderPlanDisplay('maria');
+
+    if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === 'true') {
+      showApp();
+    }
+  </script>
+</body>
+</html>
