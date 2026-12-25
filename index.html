@@ -188,7 +188,7 @@
   ></div>
 
   <!-- =====================================================================
-       1. TELA DE SENHA (PASSWORD GATE) — Senha: 12092026EM
+       1. TELA DE LOGIN (E-MAIL E SENHA — ACESSO RESTRITO)
        ===================================================================== -->
   <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-midnight-950 px-6">
     <div id="lockCard" class="w-full max-w-xs text-center">
@@ -199,20 +199,43 @@
       <h1 class="font-serif text-3xl font-light tracking-wide text-ivory">
         Nosso espaço
       </h1>
+      <p class="mt-2 text-[10px] uppercase tracking-[0.26em] text-champagne-300/65">
+        acesso restrito
+      </p>
 
-      <form id="unlockForm" novalidate class="mt-8 space-y-5">
+      <!-- Estado inicial enquanto verifica se já há sessão ativa -->
+      <p id="authChecking" class="mt-10 text-xs tracking-[0.16em] text-ivory/45 animate-pulse">
+        verificando acesso...
+      </p>
+
+      <form id="unlockForm" novalidate class="mt-8 hidden space-y-5">
+        <div>
+          <input
+            id="emailInput"
+            type="email"
+            autocomplete="email"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            placeholder="seu e-mail"
+            aria-label="E-mail de acesso"
+            class="w-full border-b border-champagne-300/25 bg-transparent px-3 py-3 text-center text-sm tracking-wide text-champagne-200 placeholder:tracking-[0.18em] placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/80"
+            required
+          />
+        </div>
         <div class="relative">
           <input
             id="passwordInput"
             type="password"
-            autocomplete="new-password"
+            autocomplete="current-password"
             autocapitalize="off"
             autocorrect="off"
             spellcheck="false"
             enterkeyhint="go"
-            placeholder="senha"
+            placeholder="sua senha"
             aria-label="Senha de acesso"
-            class="w-full border-b border-champagne-300/25 bg-transparent px-9 py-3 text-center text-sm tracking-[0.28em] text-champagne-200 placeholder:tracking-[0.2em] placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/80"
+            class="w-full border-b border-champagne-300/25 bg-transparent px-9 py-3 text-center text-sm tracking-[0.22em] text-champagne-200 placeholder:tracking-[0.18em] placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/80"
             required
           />
           <button
@@ -230,16 +253,24 @@
             </svg>
           </button>
         </div>
-        <p id="passwordError" class="hidden text-[11px] tracking-wide text-rose-300/85">
-          Senha incorreta. Tenta de novo.
-        </p>
+        <p id="passwordError" class="hidden text-[11px] leading-relaxed tracking-wide text-rose-300/90"></p>
+        <p id="authSuccess" class="hidden text-[11px] leading-relaxed tracking-wide text-emerald-300/90"></p>
         <button
           id="unlockBtn"
           type="submit"
-          class="inline-flex w-full items-center justify-center rounded-full border border-champagne-300/35 bg-midnight-900/70 px-6 py-3 text-[11px] font-normal uppercase tracking-[0.24em] text-champagne-200 transition hover:border-champagne-300 hover:bg-midnight-800 active:scale-[0.99]"
+          class="inline-flex w-full items-center justify-center rounded-full border border-champagne-300/35 bg-midnight-900/70 px-6 py-3 text-[11px] font-normal uppercase tracking-[0.24em] text-champagne-200 transition hover:border-champagne-300 hover:bg-midnight-800 active:scale-[0.99] disabled:opacity-50"
         >
           Entrar
         </button>
+        <div>
+          <button
+            type="button"
+            id="forgotPasswordBtn"
+            class="text-[11px] tracking-wide text-ivory/35 underline-offset-4 transition hover:text-champagne-300/80 hover:underline"
+          >
+            esqueci minha senha
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -512,13 +543,13 @@
             <span id="syncLabel">conectando...</span>
           </div>
 
-          <!-- Botão discreto Trancar -->
+          <!-- Botão discreto Sair -->
           <button
             type="button"
             id="lockBtn"
             class="rounded-full border border-champagne-300/20 px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] text-champagne-300/80 transition hover:border-champagne-300/55 hover:text-champagne-200"
           >
-            Trancar
+            Sair
           </button>
         </div>
       </div>
@@ -984,197 +1015,11 @@
   </div>
 
   <!-- =====================================================================
-       TELA DE SENHA (SCRIPT INDEPENDENTE — FUNCIONA MESMO OFFLINE / LENTO)
-       ===================================================================== -->
-  <script>
-    (function () {
-      var SITE_PASSWORD = '12092026';
-      var SESSION_UNLOCK_KEY = 'em_unlocked_v2';
-      var lockScreen = document.getElementById('lockScreen');
-      var appContent = document.getElementById('appContent');
-      var unlockForm = document.getElementById('unlockForm');
-      var unlockBtn = document.getElementById('unlockBtn');
-      var passwordInput = document.getElementById('passwordInput');
-      var passwordError = document.getElementById('passwordError');
-      var lockCard = document.getElementById('lockCard');
-      var lockBtn = document.getElementById('lockBtn');
-      var toggleBtn = document.getElementById('togglePasswordBtn');
-      var eyeOpen = document.getElementById('eyeIconOpen');
-      var eyeClosed = document.getElementById('eyeIconClosed');
-      var lastAttemptAt = 0;
-
-      function showPasswordError(msg) {
-        if (passwordError) {
-          passwordError.textContent = msg || 'Senha incorreta. Tenta de novo.';
-          passwordError.classList.remove('hidden');
-          passwordError.style.display = 'block';
-        }
-        if (lockCard) {
-          lockCard.classList.remove('shake');
-          void lockCard.offsetWidth;
-          lockCard.classList.add('shake');
-        }
-      }
-
-      function revealVisibleNow() {
-        var els = document.querySelectorAll('.reveal');
-        var vh = window.innerHeight || document.documentElement.clientHeight || 800;
-        for (var i = 0; i < els.length; i++) {
-          var rect = els[i].getBoundingClientRect();
-          if (i === 0 || rect.top < vh * 1.15) {
-            els[i].classList.add('visible');
-          }
-        }
-      }
-
-      function showApp() {
-        window.__emUnlocked = true;
-        if (lockScreen) {
-          lockScreen.classList.add('hidden');
-          lockScreen.classList.remove('flex');
-          lockScreen.setAttribute('hidden', '');
-          lockScreen.style.setProperty('display', 'none', 'important');
-        }
-        if (appContent) {
-          appContent.classList.remove('hidden');
-          appContent.removeAttribute('hidden');
-          appContent.style.setProperty('display', 'block', 'important');
-        }
-        try {
-          window.scrollTo(0, 0);
-        } catch (err) {
-          // Ignora caso scrollTo não seja suportado
-        }
-
-        // Mostra imediatamente o conteúdo já visível na tela (sem tela escura)
-        revealVisibleNow();
-        if (typeof window.requestAnimationFrame === 'function') {
-          window.requestAnimationFrame(revealVisibleNow);
-        }
-
-        if (typeof window.__emOnUnlock === 'function') {
-          window.__emOnUnlock();
-        } else {
-          try {
-            window.dispatchEvent(new CustomEvent('em:unlocked'));
-          } catch (err) {
-            // Ignora em navegadores sem CustomEvent
-          }
-          // Garante que as seções apareçam mesmo se o módulo demorar a carregar
-          setTimeout(function () {
-            if (typeof window.__emOnUnlock === 'function') return;
-            var els = document.querySelectorAll('.reveal');
-            for (var i = 0; i < els.length; i++) {
-              els[i].classList.add('visible');
-            }
-          }, 900);
-        }
-      }
-
-      function tryUnlock(e) {
-        if (e && typeof e.preventDefault === 'function') e.preventDefault();
-        var now = Date.now();
-        if (now - lastAttemptAt < 120) return;
-        lastAttemptAt = now;
-
-        try {
-          var raw = passwordInput ? String(passwordInput.value || '') : '';
-          var typed = raw.replace(/[\s\u200B-\u200D\uFEFF]+/g, '').toUpperCase();
-          if (!typed) {
-            showPasswordError('Digite a senha para entrar.');
-            if (passwordInput) passwordInput.focus();
-            return;
-          }
-          if (typed === SITE_PASSWORD) {
-            try {
-              sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
-            } catch (err) {
-              // Ignora caso sessionStorage não esteja disponível
-            }
-            if (passwordError) {
-              passwordError.classList.add('hidden');
-              passwordError.style.display = 'none';
-            }
-            if (passwordInput) passwordInput.blur();
-            showApp();
-          } else {
-            showPasswordError('Senha incorreta. Tenta de novo.');
-            if (passwordInput) {
-              passwordInput.value = '';
-              passwordInput.focus();
-            }
-          }
-        } catch (err) {
-          showPasswordError('Erro ao abrir: ' + (err && err.message ? err.message : 'tente novamente'));
-        }
-      }
-
-      if (toggleBtn && passwordInput) {
-        toggleBtn.addEventListener('click', function () {
-          var isHidden = passwordInput.type === 'password';
-          passwordInput.type = isHidden ? 'text' : 'password';
-          if (eyeOpen) eyeOpen.classList.toggle('hidden', isHidden);
-          if (eyeClosed) eyeClosed.classList.toggle('hidden', !isHidden);
-          passwordInput.focus();
-        });
-      }
-
-      if (unlockForm) {
-        unlockForm.addEventListener('submit', tryUnlock);
-      }
-
-      if (unlockBtn) {
-        unlockBtn.addEventListener('click', tryUnlock);
-      }
-
-      if (lockBtn) {
-        lockBtn.addEventListener('click', function () {
-          window.__emUnlocked = false;
-          try {
-            sessionStorage.removeItem(SESSION_UNLOCK_KEY);
-          } catch (err) {
-            // Ignora caso sessionStorage não esteja disponível
-          }
-          if (appContent) {
-            appContent.classList.add('hidden');
-            appContent.setAttribute('hidden', '');
-            appContent.style.setProperty('display', 'none', 'important');
-          }
-          if (lockScreen) {
-            lockScreen.classList.remove('hidden');
-            lockScreen.classList.add('flex');
-            lockScreen.removeAttribute('hidden');
-            lockScreen.style.setProperty('display', 'flex', 'important');
-          }
-          if (passwordError) {
-            passwordError.classList.add('hidden');
-            passwordError.style.display = 'none';
-          }
-          if (passwordInput) {
-            passwordInput.type = 'password';
-            passwordInput.value = '';
-            passwordInput.focus();
-          }
-          if (eyeOpen) eyeOpen.classList.remove('hidden');
-          if (eyeClosed) eyeClosed.classList.add('hidden');
-        });
-      }
-
-      try {
-        if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === 'true') {
-          showApp();
-        }
-      } catch (err) {
-        // Ignora caso sessionStorage não esteja disponível
-      }
-    })();
-  </script>
-
-  <!-- =====================================================================
-       SCRIPT PRINCIPAL (FIREBASE CLOUD FIRESTORE + FALLBACK LOCAL)
+       SCRIPT PRINCIPAL (AUTENTICAÇÃO + FIREBASE CLOUD FIRESTORE)
        ===================================================================== -->
   <script type="module">
-    // Funções do Firestore carregadas dinamicamente em initStorage()
+    // Funções do Auth e Firestore carregadas dinamicamente em initStorage()
+    let signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail;
     let collection, addDoc, deleteDoc, updateDoc, doc, getDocs, onSnapshot, setDoc;
 
     /* =====================================================================
@@ -1189,6 +1034,24 @@
       appId: '1:349456729322:web:cbdc71d936fafd47080393',
       measurementId: 'G-MWC6WYELCS'
     };
+
+    /* =====================================================================
+       E-MAILS AUTORIZADOS (TROQUE PELOS DOIS E-MAILS REAIS, EM MINÚSCULAS)
+       Obs.: a trava de segurança real fica nas Regras do Firestore.
+       ===================================================================== */
+    const ALLOWED_EMAILS = [
+      'eduardo.dias.paula@gmail.com',
+      'eduardamonteiroa@gmail.com',
+    ].map((e) => e.trim().toLowerCase());
+
+    function isUsingPlaceholderEmails() {
+      return ALLOWED_EMAILS.some((e) => e.endsWith('@exemplo.com'));
+    }
+
+    function isEmailAllowed(email) {
+      if (!email || isUsingPlaceholderEmails()) return false;
+      return ALLOWED_EMAILS.includes(String(email).trim().toLowerCase());
+    }
 
     // Detecta ambiente integrado (canvas) ou hospedagem standalone (GitHub Pages)
     const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
@@ -1227,6 +1090,8 @@
     let auth = null;
     let currentUser = null;
     let useCloud = false;
+    let unsubscribers = [];
+    let pendingAuthError = '';
 
     let moments = [];
     let notes = [];
@@ -1247,196 +1112,119 @@
     };
 
     /* =====================================================================
-       UTILITÁRIOS GERAIS
+       CONEXÃO FIREBASE, LOGIN & CONTROLE DE ACESSO
        ===================================================================== */
-    function escapeHTML(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    const lockScreenEl = document.getElementById('lockScreen');
+    const appContentEl = document.getElementById('appContent');
+    const authCheckingEl = document.getElementById('authChecking');
+    const unlockFormEl = document.getElementById('unlockForm');
+    const unlockBtnEl = document.getElementById('unlockBtn');
+    const emailInputEl = document.getElementById('emailInput');
+    const passwordInputEl = document.getElementById('passwordInput');
+    const passwordErrorEl = document.getElementById('passwordError');
+    const authSuccessEl = document.getElementById('authSuccess');
+    const lockCardEl = document.getElementById('lockCard');
+    const lockBtnEl = document.getElementById('lockBtn');
+    const togglePasswordBtnEl = document.getElementById('togglePasswordBtn');
+    const eyeOpenEl = document.getElementById('eyeIconOpen');
+    const eyeClosedEl = document.getElementById('eyeIconClosed');
+    const forgotPasswordBtnEl = document.getElementById('forgotPasswordBtn');
+
+    function hideAuthMessages() {
+      if (passwordErrorEl) passwordErrorEl.classList.add('hidden');
+      if (authSuccessEl) authSuccessEl.classList.add('hidden');
     }
 
-    function formatDateBR(isoDate) {
-      if (!isoDate) return '';
-      const parts = isoDate.split('-');
-      if (parts.length !== 3) return isoDate;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    function showAuthError(msg) {
+      if (authSuccessEl) authSuccessEl.classList.add('hidden');
+      if (passwordErrorEl) {
+        passwordErrorEl.textContent = msg;
+        passwordErrorEl.classList.remove('hidden');
+      }
+      if (lockCardEl) {
+        lockCardEl.classList.remove('shake');
+        void lockCardEl.offsetWidth;
+        lockCardEl.classList.add('shake');
+      }
     }
 
-    function formatBytes(bytes) {
-      if (!bytes) return '';
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    function showAuthSuccess(msg) {
+      if (passwordErrorEl) passwordErrorEl.classList.add('hidden');
+      if (authSuccessEl) {
+        authSuccessEl.textContent = msg;
+        authSuccessEl.classList.remove('hidden');
+      }
     }
 
-    let toastTimer = null;
-    function showToast(msg, isError = false) {
-      const el = document.getElementById('toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.toggle('border-rose-400/40', isError);
-      el.classList.toggle('text-rose-200', isError);
-      el.classList.toggle('border-champagne-300/30', !isError);
-      el.classList.toggle('text-ivory', !isError);
-      el.classList.remove('opacity-0', 'translate-y-4');
-      el.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.remove('opacity-100', 'translate-y-0');
-        el.classList.add('opacity-0', 'translate-y-4');
-      }, 3200);
+    function getAuthErrorMessage(err) {
+      const code = err?.code || '';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return 'E-mail ou senha incorretos.';
+      }
+      if (code === 'auth/invalid-email') return 'Digite um e-mail válido.';
+      if (code === 'auth/too-many-requests') return 'Muitas tentativas seguidas. Aguarde um instante e tente de novo.';
+      if (code === 'auth/network-request-failed') return 'Sem conexão com a internet. Verifique e tente novamente.';
+      if (code === 'auth/operation-not-allowed') return 'Login por e-mail ainda não foi ativado no Firebase.';
+      if (code === 'auth/user-disabled') return 'Esta conta foi desativada.';
+      return 'Não foi possível entrar. Tente novamente.';
     }
 
-    function setSyncStatus(mode, text) {
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncLabel');
-      if (label) label.textContent = text;
-      if (!dot) return;
-      dot.className = 'h-1.5 w-1.5 rounded-full';
-      if (mode === 'cloud') dot.classList.add('bg-emerald-400');
-      else if (mode === 'local') dot.classList.add('bg-champagne-400/75');
-      else dot.classList.add('bg-champagne-300/50', 'animate-pulse');
-    }
-
-    function loadLocal(key) {
+    function showApp() {
+      hideAuthMessages();
+      if (lockScreenEl) {
+        lockScreenEl.classList.add('hidden');
+        lockScreenEl.classList.remove('flex');
+        lockScreenEl.style.setProperty('display', 'none', 'important');
+      }
+      if (appContentEl) {
+        appContentEl.classList.remove('hidden');
+        appContentEl.style.setProperty('display', 'block', 'important');
+      }
+      if (passwordInputEl) {
+        passwordInputEl.value = '';
+        passwordInputEl.type = 'password';
+        passwordInputEl.blur();
+      }
+      if (eyeOpenEl) eyeOpenEl.classList.remove('hidden');
+      if (eyeClosedEl) eyeClosedEl.classList.add('hidden');
+      if (unlockBtnEl) {
+        unlockBtnEl.disabled = false;
+        unlockBtnEl.textContent = 'Entrar';
+      }
       try {
-        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
-        return Array.isArray(parsed) ? parsed : [];
+        window.scrollTo(0, 0);
       } catch {
-        return [];
+        // Ignora caso scrollTo não seja suportado
       }
+      renderTimeline();
+      renderCalendar();
+      initRevealObserver();
+      window.requestAnimationFrame(initRevealObserver);
     }
 
-    function saveLocal(key, data) {
-      try {
-        localStorage.setItem(key, JSON.stringify(data));
-        return true;
-      } catch {
-        showToast('Armazenamento local cheio. Conecte ao Firebase ou use um link.', true);
-        return false;
+    function showLockScreen(errorMsg = '') {
+      if (authCheckingEl) authCheckingEl.classList.add('hidden');
+      if (unlockFormEl) unlockFormEl.classList.remove('hidden');
+      if (appContentEl) {
+        appContentEl.classList.add('hidden');
+        appContentEl.style.setProperty('display', 'none', 'important');
       }
-    }
-
-    function compressImage(file, maxSize = 900, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxSize || height > maxSize) {
-              if (width > height) {
-                height = Math.round((height * maxSize) / width);
-                width = maxSize;
-              } else {
-                width = Math.round((width * maxSize) / height);
-                height = maxSize;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    /* =====================================================================
-       MODAIS & ESC
-       ===================================================================== */
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-      if (id === 'filePreviewModal') {
-        const body = document.getElementById('previewBody');
-        if (body) body.innerHTML = '';
-        if (activePreviewBlobUrl) {
-          URL.revokeObjectURL(activePreviewBlobUrl);
-          activePreviewBlobUrl = null;
-        }
+      if (lockScreenEl) {
+        lockScreenEl.classList.remove('hidden');
+        lockScreenEl.classList.add('flex');
+        lockScreenEl.style.setProperty('display', 'flex', 'important');
       }
-    }
-
-    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-    });
-
-    ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener('click', (e) => {
-          if (e.target.id === id) closeModal(id);
-        });
+      if (unlockBtnEl) {
+        unlockBtnEl.disabled = false;
+        unlockBtnEl.textContent = 'Entrar';
       }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach(closeModal);
-      }
-    });
-
-    /* =====================================================================
-       2. CONTADOR EM TEMPO REAL (DESDE 12/09/2026)
-       ===================================================================== */
-    function updateCounter() {
-      const start = new Date(START_DATE_ISO);
-      const now = new Date();
-      if (now < start) return;
-
-      let years = now.getFullYear() - start.getFullYear();
-      let months = now.getMonth() - start.getMonth();
-      let days = now.getDate() - start.getDate();
-
-      if (days < 0) {
-        months -= 1;
-        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-        days += prevMonthDays;
-      }
-      if (months < 0) {
-        years -= 1;
-        months += 12;
-      }
-
-      const unitYears = document.getElementById('unitYears');
-      if (years > 0) {
-        unitYears.classList.remove('hidden');
-        document.getElementById('countYears').textContent = years;
+      if (errorMsg) {
+        showAuthError(errorMsg);
       } else {
-        unitYears.classList.add('hidden');
+        hideAuthMessages();
       }
-
-      document.getElementById('countMonths').textContent = months;
-      document.getElementById('labelMonths').textContent = months === 1 ? 'Mês' : 'Meses';
-      document.getElementById('countDays').textContent = days;
-      document.getElementById('labelDays').textContent = days === 1 ? 'Dia' : 'Dias';
-      document.getElementById('countHours').textContent = String(now.getHours()).padStart(2, '0');
-      document.getElementById('countMinutes').textContent = String(now.getMinutes()).padStart(2, '0');
-      document.getElementById('countSeconds').textContent = String(now.getSeconds()).padStart(2, '0');
     }
 
-    /* =====================================================================
-       CONEXÃO FIREBASE + FALLBACK LOCAL
-       ===================================================================== */
     function getPublicCol(name) {
       return collection(db, 'artifacts', appId, 'public', 'data', name);
     }
@@ -1449,18 +1237,189 @@
       return collection(db, 'artifacts', appId, 'public', 'data', 'plans', planId, 'chunks');
     }
 
+    function detachListeners() {
+      unsubscribers.forEach((unsub) => {
+        try {
+          if (typeof unsub === 'function') unsub();
+        } catch {
+          // Ignora falha ao desconectar listener
+        }
+      });
+      unsubscribers = [];
+      currentUser = null;
+      useCloud = false;
+      moments = [];
+      notes = [];
+      plans = [];
+      datesList = [];
+      selectedCalDate = '';
+      ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach(closeModal);
+      renderTimeline();
+      renderNotes();
+      renderPlans();
+      renderCalendar();
+    }
+
+    function attachListeners() {
+      // Evita listeners duplicados
+      unsubscribers.forEach((unsub) => {
+        try {
+          if (typeof unsub === 'function') unsub();
+        } catch {
+          // Ignora
+        }
+      });
+      unsubscribers = [];
+
+      const onSnapErr = (label) => (err) => {
+        console.error(`Erro ao sincronizar ${label}:`, err);
+        if (err?.code === 'permission-denied') {
+          setSyncStatus('local', 'sem permissão');
+          showToast('Sem permissão no banco. Confira as regras do Firestore.', true);
+        } else {
+          setSyncStatus('local', 'sem conexão');
+        }
+      };
+
+      unsubscribers.push(
+        onSnapshot(
+          getPublicCol('moments'),
+          (snap) => {
+            moments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderTimeline();
+          },
+          onSnapErr('moments')
+        ),
+        onSnapshot(
+          getPublicCol('notes'),
+          (snap) => {
+            notes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderNotes();
+          },
+          onSnapErr('notes')
+        ),
+        onSnapshot(
+          getPublicCol('plans'),
+          (snap) => {
+            plans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderPlans();
+          },
+          onSnapErr('plans')
+        ),
+        onSnapshot(
+          getPublicCol('dates'),
+          (snap) => {
+            datesList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderCalendar();
+            if (selectedCalDate) renderDateDetails(selectedCalDate, false);
+          },
+          onSnapErr('dates')
+        )
+      );
+    }
+
+    if (togglePasswordBtnEl && passwordInputEl) {
+      togglePasswordBtnEl.addEventListener('click', () => {
+        const isHidden = passwordInputEl.type === 'password';
+        passwordInputEl.type = isHidden ? 'text' : 'password';
+        if (eyeOpenEl) eyeOpenEl.classList.toggle('hidden', isHidden);
+        if (eyeClosedEl) eyeClosedEl.classList.toggle('hidden', !isHidden);
+        passwordInputEl.focus();
+      });
+    }
+
+    if (unlockFormEl) {
+      unlockFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAuthMessages();
+
+        const email = (emailInputEl?.value || '').trim().toLowerCase();
+        const password = passwordInputEl?.value || '';
+
+        if (!email) {
+          showAuthError('Digite seu e-mail para entrar.');
+          emailInputEl?.focus();
+          return;
+        }
+        if (!password) {
+          showAuthError('Digite sua senha para entrar.');
+          passwordInputEl?.focus();
+          return;
+        }
+        if (!auth || !signInWithEmailAndPassword) {
+          showAuthError('Conectando ao servidor, aguarde um instante...');
+          return;
+        }
+        if (isUsingPlaceholderEmails()) {
+          showAuthError('Configure os dois e-mails autorizados no código antes de entrar.');
+          return;
+        }
+        if (!isEmailAllowed(email)) {
+          showAuthError('Este e-mail não tem permissão para acessar este espaço.');
+          return;
+        }
+
+        unlockBtnEl.disabled = true;
+        unlockBtnEl.textContent = 'Entrando...';
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+          // onAuthStateChanged abre o site automaticamente
+        } catch (err) {
+          console.error('Erro no login:', err);
+          showAuthError(getAuthErrorMessage(err));
+          unlockBtnEl.disabled = false;
+          unlockBtnEl.textContent = 'Entrar';
+          passwordInputEl?.focus();
+        }
+      });
+    }
+
+    if (forgotPasswordBtnEl) {
+      forgotPasswordBtnEl.addEventListener('click', async () => {
+        const email = (emailInputEl?.value || '').trim().toLowerCase();
+        if (!email) {
+          showAuthError('Digite seu e-mail acima primeiro para receber o link de redefinição.');
+          emailInputEl?.focus();
+          return;
+        }
+        if (!auth || !sendPasswordResetEmail) {
+          showAuthError('Conectando ao servidor, aguarde um instante...');
+          return;
+        }
+        if (!isEmailAllowed(email)) {
+          showAuthError('Este e-mail não tem permissão para acessar este espaço.');
+          return;
+        }
+        try {
+          await sendPasswordResetEmail(auth, email);
+          showAuthSuccess('Enviamos um link para redefinir sua senha no seu e-mail.');
+        } catch (err) {
+          console.error('Erro ao redefinir senha:', err);
+          showAuthError(getAuthErrorMessage(err));
+        }
+      });
+    }
+
+    if (lockBtnEl) {
+      lockBtnEl.addEventListener('click', async () => {
+        try {
+          if (auth && signOut) {
+            await signOut(auth);
+          } else {
+            detachListeners();
+            showLockScreen();
+          }
+          showToast('Você saiu da conta.');
+        } catch (err) {
+          console.error('Erro ao sair:', err);
+          showToast('Não foi possível sair. Tente novamente.', true);
+        }
+      });
+    }
+
     async function initStorage() {
       if (!activeFirebaseConfig) {
-        useCloud = false;
-        setSyncStatus('local', 'modo local');
-        moments = loadLocal(LOCAL_KEYS.moments);
-        notes = loadLocal(LOCAL_KEYS.notes);
-        plans = loadLocal(LOCAL_KEYS.plans);
-        datesList = loadLocal(LOCAL_KEYS.dates);
-        renderTimeline();
-        renderNotes();
-        renderPlans();
-        renderCalendar();
+        showLockScreen('Configuração do Firebase ausente.');
         return;
       }
 
@@ -1472,7 +1431,8 @@
           import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
         ]);
         const { initializeApp } = appMod;
-        const { getAuth, signInAnonymously, signInWithCustomToken } = authMod;
+        const { getAuth } = authMod;
+        ({ signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } = authMod);
         const { getFirestore } = fsMod;
         ({ collection, addDoc, deleteDoc, updateDoc, doc, getDocs, onSnapshot, setDoc } = fsMod);
 
@@ -1480,69 +1440,44 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
+        onAuthStateChanged(auth, async (user) => {
+          if (!user) {
+            detachListeners();
+            setSyncStatus('local', 'desconectado');
+            const msg = pendingAuthError;
+            pendingAuthError = '';
+            showLockScreen(msg);
+            return;
+          }
 
-        currentUser = auth.currentUser;
-        useCloud = true;
-        setSyncStatus('cloud', 'sincronizado');
+          // Encerra sessões anônimas antigas que possam ter ficado salvas no navegador
+          if (user.isAnonymous) {
+            await signOut(auth);
+            return;
+          }
 
-        const onSnapErr = (label) => (err) => {
-          console.error(`Erro ao sincronizar ${label}:`, err);
-          setSyncStatus('local', 'sem conexão');
-        };
+          if (isUsingPlaceholderEmails()) {
+            pendingAuthError = 'Configure os dois e-mails autorizados no código antes de entrar.';
+            await signOut(auth);
+            return;
+          }
 
-        onSnapshot(
-          getPublicCol('moments'),
-          (snap) => {
-            moments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            renderTimeline();
-          },
-          onSnapErr('moments')
-        );
+          if (!isEmailAllowed(user.email)) {
+            pendingAuthError = 'Este e-mail não tem permissão para acessar este espaço.';
+            await signOut(auth);
+            return;
+          }
 
-        onSnapshot(
-          getPublicCol('notes'),
-          (snap) => {
-            notes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            renderNotes();
-          },
-          onSnapErr('notes')
-        );
-
-        onSnapshot(
-          getPublicCol('plans'),
-          (snap) => {
-            plans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            renderPlans();
-          },
-          onSnapErr('plans')
-        );
-
-        onSnapshot(
-          getPublicCol('dates'),
-          (snap) => {
-            datesList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            renderCalendar();
-            if (selectedCalDate) renderDateDetails(selectedCalDate, false);
-          },
-          onSnapErr('dates')
-        );
+          currentUser = user;
+          useCloud = true;
+          setSyncStatus('cloud', 'sincronizado');
+          showApp();
+          attachListeners();
+        });
       } catch (err) {
-        console.error('Firebase indisponível, usando fallback local:', err);
-        useCloud = false;
-        setSyncStatus('local', 'modo local');
-        moments = loadLocal(LOCAL_KEYS.moments);
-        notes = loadLocal(LOCAL_KEYS.notes);
-        plans = loadLocal(LOCAL_KEYS.plans);
-        datesList = loadLocal(LOCAL_KEYS.dates);
-        renderTimeline();
-        renderNotes();
-        renderPlans();
-        renderCalendar();
+        console.error('Erro ao inicializar Firebase:', err);
+        setSyncStatus('local', 'sem conexão');
+        showLockScreen('Não foi possível conectar ao servidor de login. Verifique sua internet e recarregue.');
       }
     }
 
@@ -2500,8 +2435,6 @@
       );
       els.forEach((el) => observer.observe(el));
     }
-    window.__emOnUnlock = initRevealObserver;
-    window.addEventListener('em:unlocked', initRevealObserver);
 
     /* =====================================================================
        INICIALIZAÇÃO GERAL
@@ -2538,13 +2471,7 @@
     setInterval(updateCounter, 1000);
     setupPlanColumn('eduardo');
     setupPlanColumn('maria');
-    renderTimeline();
-    renderCalendar();
     initStorage();
-
-    if (window.__emUnlocked) {
-      initRevealObserver();
-    }
   </script>
 </body>
 </html>
