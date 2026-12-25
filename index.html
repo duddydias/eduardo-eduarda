@@ -134,6 +134,44 @@
       filter: invert(0.85) sepia(0.25) saturate(0.8) hue-rotate(5deg);
       cursor: pointer;
     }
+
+    /* Animação leve no hover dos blocos do contador (desktop) */
+    .counter-unit {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.28s ease;
+    }
+    @media (hover: hover) {
+      .counter-unit:hover {
+        transform: translateY(-4px) scale(1.04);
+      }
+      .counter-unit:hover .counter-num {
+        color: #EFE1C6;
+      }
+    }
+
+    /* Parallax sutil da foto de fundo do Hero */
+    #heroParallaxImg {
+      will-change: transform;
+      transform: translate3d(0, 0, 0) scale(1.04);
+    }
+
+    /* Efeito marca-texto nos dias com date marcado */
+    .cal-day-marked {
+      position: relative;
+      background: linear-gradient(120deg, rgba(223, 196, 152, 0.28) 0%, rgba(201, 169, 110, 0.16) 100%);
+      border: 1px solid rgba(223, 196, 152, 0.52);
+      color: #EFE1C6;
+    }
+    .cal-day-marked::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: #DFC498;
+      transform: translateX(-50%);
+    }
   </style>
 </head>
 <body class="font-sans font-light antialiased selection:bg-champagne-300/25 selection:text-champagne-200 overflow-x-hidden">
@@ -216,20 +254,29 @@
         <p id="modalMomentDesc" class="mt-2.5 text-sm leading-relaxed text-ivory/75"></p>
 
         <div id="modalDeleteWrap" class="mt-5 hidden border-t border-champagne-300/15 pt-4 text-right">
-          <button
-            type="button"
-            id="modalDeleteBtn"
-            class="text-[11px] tracking-wide text-ivory/40 transition hover:text-rose-300"
-          >
-            Remover este momento
-          </button>
+          <div class="flex items-center justify-end gap-5">
+            <button
+              type="button"
+              id="modalEditBtn"
+              class="text-[11px] tracking-wide text-champagne-300/80 transition hover:text-champagne-200"
+            >
+              Editar momento
+            </button>
+            <button
+              type="button"
+              id="modalDeleteBtn"
+              class="text-[11px] tracking-wide text-ivory/40 transition hover:text-rose-300"
+            >
+              Remover este momento
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       MODAL: ADICIONAR NOVO MOMENTO NA LINHA DO TEMPO
+       MODAL: ADICIONAR / EDITAR MOMENTO DA LINHA DO TEMPO
        ===================================================================== -->
   <div id="addMomentModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/90 px-4 py-6 backdrop-blur-md">
     <div class="editorial-card relative w-full max-w-md rounded-2xl p-6 sm:p-7">
@@ -257,62 +304,139 @@
             id="momentDate"
             type="date"
             required
-            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory outline-none transition focus:border-champagne-300/65"
+            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory outline-none focus:border-champagne-300/65"
           />
         </div>
-
         <div>
           <label for="momentTitle" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Título</label>
           <input
             id="momentTitle"
             type="text"
             maxlength="80"
-            placeholder="Ex: Nosso segundo encontro"
+            placeholder="Ex: Nosso primeiro cinema"
             required
-            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/65"
+            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none focus:border-champagne-300/65"
           />
         </div>
-
         <div>
-          <label for="momentDesc" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Legenda</label>
+          <label for="momentDesc" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Descrição</label>
           <textarea
             id="momentDesc"
             rows="3"
             maxlength="400"
-            placeholder="Um detalhe pequeno sobre esse dia..."
-            required
-            class="w-full resize-none rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/65"
+            placeholder="Uma lembrança curta desse dia..."
+            class="w-full resize-none rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none focus:border-champagne-300/65"
           ></textarea>
         </div>
 
-        <div>
-          <label for="momentFile" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Foto (opcional)</label>
-          <input
-            id="momentFile"
-            type="file"
-            accept="image/*"
-            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3 py-2 text-xs text-ivory/70 file:mr-3 file:rounded-full file:border-0 file:bg-champagne-300/15 file:px-3.5 file:py-1 file:text-[11px] file:text-champagne-200 hover:file:bg-champagne-300/25"
-          />
-          <div id="momentPreviewWrap" class="mt-3 hidden items-center gap-3">
-            <img id="momentPreviewImg" src="" alt="Prévia" class="h-14 w-14 rounded-lg border border-champagne-300/25 object-cover" />
-            <button type="button" id="clearMomentPhotoBtn" class="text-[11px] text-ivory/45 hover:text-rose-300">Remover foto</button>
-          </div>
-        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-3">
+            <label
+              for="momentFile"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-champagne-300/20 px-3.5 py-1.5 text-[11px] text-ivory/65 transition hover:border-champagne-300/50 hover:text-ivory"
+            >
+              <svg class="h-3.5 w-3.5 text-champagne-300/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+              </svg>
+              <span>Anexar foto</span>
+            </label>
+            <input id="momentFile" type="file" accept="image/*" class="hidden" />
 
-        <div class="flex items-center justify-end gap-3 pt-2">
-          <button
-            type="button"
-            data-close-modal="addMomentModal"
-            class="px-3 py-2 text-xs text-ivory/50 transition hover:text-ivory"
-          >
-            Cancelar
-          </button>
+            <div id="momentPreviewWrap" class="hidden items-center gap-2">
+              <img id="momentPreviewImg" src="" alt="Prévia do momento" class="h-8 w-8 rounded-md border border-champagne-300/25 object-cover" />
+              <button type="button" id="clearMomentPhotoBtn" class="text-[11px] text-ivory/45 hover:text-rose-300">remover</button>
+            </div>
+          </div>
+
           <button
             id="momentSubmitBtn"
             type="submit"
-            class="rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs font-normal tracking-wide text-champagne-200 transition hover:border-champagne-300 disabled:opacity-50"
+            class="rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs text-champagne-200 transition hover:border-champagne-300 disabled:opacity-50"
           >
             Salvar momento
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: DETALHES DO DATE (MOBILE / CLIQUE NO CALENDÁRIO)
+       ===================================================================== -->
+  <div id="dateDetailModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/90 px-4 py-6 backdrop-blur-md">
+    <div class="editorial-card relative w-full max-w-sm rounded-2xl p-6">
+      <div class="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <p id="dateDetailModalLabel" class="text-[10px] uppercase tracking-[0.24em] text-champagne-300"></p>
+          <h3 class="mt-0.5 font-serif text-2xl font-light text-ivory">Nossos planos do dia</h3>
+        </div>
+        <button
+          type="button"
+          data-close-modal="dateDetailModal"
+          aria-label="Fechar"
+          class="flex h-8 w-8 items-center justify-center rounded-full text-ivory/50 transition hover:bg-midnight-800 hover:text-ivory"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="dateDetailModalBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: EDITAR RECADO DO MURAL
+       ===================================================================== -->
+  <div id="editNoteModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/90 px-4 py-6 backdrop-blur-md">
+    <div class="editorial-card relative w-full max-w-md rounded-2xl p-6 sm:p-7">
+      <div class="mb-5 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.24em] text-champagne-300">Mural do carinho</p>
+          <h3 class="mt-0.5 font-serif text-2xl font-normal text-ivory">Editar recado</h3>
+        </div>
+        <button
+          type="button"
+          data-close-modal="editNoteModal"
+          aria-label="Fechar"
+          class="flex h-8 w-8 items-center justify-center rounded-full text-ivory/50 transition hover:bg-midnight-800 hover:text-ivory"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="editNoteForm" class="space-y-4">
+        <input id="editNoteId" type="hidden" />
+        <div>
+          <label for="editNoteAuthor" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Autor</label>
+          <select
+            id="editNoteAuthor"
+            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-champagne-200 outline-none focus:border-champagne-300/65"
+          >
+            <option value="Eduardo">Eduardo (E)</option>
+            <option value="Maria">Maria (M)</option>
+          </select>
+        </div>
+        <div>
+          <label for="editNoteText" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Mensagem</label>
+          <textarea
+            id="editNoteText"
+            rows="3"
+            maxlength="500"
+            required
+            class="w-full resize-none rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory outline-none focus:border-champagne-300/65"
+          ></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" data-close-modal="editNoteModal" class="px-3 py-2 text-xs text-ivory/50 hover:text-ivory">Cancelar</button>
+          <button
+            id="editNoteSubmitBtn"
+            type="submit"
+            class="rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs text-champagne-200 transition hover:border-champagne-300"
+          >
+            Salvar alterações
           </button>
         </div>
       </form>
@@ -382,7 +506,19 @@
     <main id="topo" class="mx-auto max-w-5xl space-y-28 px-5 pb-24 pt-16 sm:space-y-32 sm:px-8 sm:pt-24">
 
       <!-- HERO, CONTADOR & PLAYLIST PRINCIPAL -->
-      <section class="reveal text-center">
+      <section class="reveal relative text-center">
+        <!-- Foto de fundo transparente com parallax no scroll -->
+        <div class="pointer-events-none absolute -inset-x-5 -top-12 bottom-6 -z-10 overflow-hidden sm:-inset-x-8 sm:-top-16">
+          <img
+            id="heroParallaxImg"
+            src="IMG_20260823_110501.webp"
+            alt=""
+            aria-hidden="true"
+            class="h-[118%] w-full object-cover object-center opacity-[0.22] mix-blend-luminosity"
+          />
+          <div class="absolute inset-0 bg-gradient-to-b from-midnight-950/80 via-midnight-950/45 to-midnight-950"></div>
+        </div>
+
         <p class="text-[10px] uppercase tracking-[0.32em] text-champagne-300/85">
           desde 12 · 09 · 2026
         </p>
@@ -403,34 +539,34 @@
           id="counterGrid"
           class="mx-auto mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-x-7 gap-y-6 border-y border-champagne-300/15 py-8 sm:gap-x-10"
         >
-          <div id="unitYears" class="hidden min-w-[60px]">
-            <div id="countYears" class="font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
+          <div id="unitYears" class="counter-unit hidden min-w-[60px]">
+            <div id="countYears" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
             <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Anos</div>
           </div>
-          <div class="min-w-[60px]">
-            <div id="countMonths" class="font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
+          <div class="counter-unit min-w-[60px]">
+            <div id="countMonths" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
             <div id="labelMonths" class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Meses</div>
           </div>
-          <div class="min-w-[60px]">
-            <div id="countDays" class="font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
+          <div class="counter-unit min-w-[60px]">
+            <div id="countDays" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
             <div id="labelDays" class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Dias</div>
           </div>
-          <div class="min-w-[60px]">
-            <div id="countHours" class="font-serif text-4xl font-light text-ivory sm:text-5xl">00</div>
+          <div class="counter-unit min-w-[60px]">
+            <div id="countHours" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">00</div>
             <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Horas</div>
           </div>
-          <div class="min-w-[60px]">
-            <div id="countMinutes" class="font-serif text-4xl font-light text-ivory sm:text-5xl">00</div>
+          <div class="counter-unit min-w-[60px]">
+            <div id="countMinutes" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">00</div>
             <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Minutos</div>
           </div>
-          <div class="min-w-[60px]">
-            <div id="countSeconds" class="font-serif text-4xl font-light text-champagne-300 sm:text-5xl">00</div>
+          <div class="counter-unit min-w-[60px]">
+            <div id="countSeconds" class="counter-num font-serif text-4xl font-light text-champagne-300 sm:text-5xl">00</div>
             <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Segundos</div>
           </div>
         </div>
 
-        <!-- Botão da Playlist Principal no YouTube Music -->
-        <div class="mt-10 flex justify-center">
+        <!-- Playlist principal + Link discreto do Google Photos lado a lado -->
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-3.5 sm:gap-5">
           <a
             href="https://music.youtube.com/playlist?list=PLVF1qyReFhJw&si=7rQoYnLAOh643-18&drli=1"
             target="_blank"
@@ -442,6 +578,19 @@
             </svg>
             <span>Ouvir nossa playlist</span>
             <span class="font-serif text-sm italic text-champagne-300/75">↗</span>
+          </a>
+
+          <a
+            href="https://photos.app.goo.gl/vuJFs4vwmUtwvBaL6"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group inline-flex items-center gap-2.5 rounded-full border border-champagne-300/20 bg-midnight-900/50 px-5 py-3 text-xs font-light tracking-wide text-ivory/80 transition hover:border-champagne-300/60 hover:text-ivory"
+          >
+            <svg class="h-3.5 w-3.5 text-champagne-300/75 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+            </svg>
+            <span>nosso arquivo de fotos</span>
+            <span class="font-serif text-sm italic text-champagne-300/65">↗</span>
           </a>
         </div>
       </section>
@@ -539,6 +688,92 @@
       </section>
 
       <!-- =================================================================
+           4.5. PRÓXIMOS DATES — CALENDÁRIO COM MARCA-TEXTO (FIREBASE)
+           ================================================================= -->
+      <section id="proximos-dates" class="reveal space-y-8">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.26em] text-champagne-300">Agenda nossa</p>
+          <h2 class="mt-1.5 font-serif text-3xl font-light text-ivory sm:text-4xl">Próximos dates</h2>
+          <p class="mt-1.5 text-xs text-ivory/50 sm:text-sm">
+            Os dias marcados guardam um plano nosso — toque para ver o que vamos fazer.
+          </p>
+        </div>
+
+        <div class="editorial-card rounded-2xl p-5 sm:p-8">
+          <div class="grid gap-8 md:grid-cols-12">
+            <!-- Calendário -->
+            <div class="md:col-span-7">
+              <div class="mb-5 flex items-center justify-between">
+                <button
+                  type="button"
+                  id="calPrevBtn"
+                  aria-label="Mês anterior"
+                  class="flex h-8 w-8 items-center justify-center rounded-full border border-champagne-300/20 text-champagne-200 transition hover:border-champagne-300/60"
+                >
+                  ‹
+                </button>
+                <h3 id="calMonthLabel" class="font-serif text-2xl font-light capitalize text-ivory"></h3>
+                <button
+                  type="button"
+                  id="calNextBtn"
+                  aria-label="Próximo mês"
+                  class="flex h-8 w-8 items-center justify-center rounded-full border border-champagne-300/20 text-champagne-200 transition hover:border-champagne-300/60"
+                >
+                  ›
+                </button>
+              </div>
+
+              <div class="mb-2 grid grid-cols-7 text-center text-[10px] uppercase tracking-[0.16em] text-ivory/40">
+                <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+              </div>
+              <div id="calGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+            </div>
+
+            <!-- Painel lateral (desktop) + formulário enxuto para marcar novo date -->
+            <div class="flex flex-col justify-between space-y-6 md:col-span-5 md:border-l md:border-champagne-300/15 md:pl-8">
+              <div class="hidden md:block">
+                <p id="selectedDateLabel" class="text-[10px] uppercase tracking-[0.22em] text-champagne-300">Selecione um dia</p>
+                <div id="dateDetailDesktop" class="mt-3 space-y-3 text-xs text-ivory/50">
+                  Clique em um dia do calendário para ver ou adicionar um date.
+                </div>
+              </div>
+
+              <form id="dateForm" class="space-y-3 rounded-xl border border-champagne-300/15 bg-midnight-950/60 p-4">
+                <p class="text-[10px] uppercase tracking-[0.22em] text-champagne-300/90">+ Marcar novo date</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input
+                    id="dateInputDay"
+                    type="date"
+                    required
+                    class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory outline-none focus:border-champagne-300/60"
+                  />
+                  <input
+                    id="dateInputTime"
+                    type="time"
+                    class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory outline-none focus:border-champagne-300/60"
+                  />
+                </div>
+                <input
+                  id="dateInputTitle"
+                  type="text"
+                  maxlength="80"
+                  placeholder="Ex: Jantar, cinema, café..."
+                  required
+                  class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/60"
+                />
+                <button
+                  type="submit"
+                  class="w-full rounded-full border border-champagne-300/35 bg-midnight-800 px-4 py-2 text-[11px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
+                >
+                  Marcar no calendário
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
            5. PLANOS FUTUROS (2027) — DUAS COLUNAS + DRAG & DROP / LINKS
            ================================================================= -->
       <section id="planos" class="reveal space-y-8">
@@ -571,7 +806,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                 </svg>
                 <p class="text-xs text-ivory/85">Arraste seus slides aqui ou clique para escolher</p>
-                <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX, imagens até 700 KB</p>
+                <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX até 700 KB · fotos até 8 MB</p>
                 <input id="fileInput-eduardo" type="file" accept=".pdf,.pptx,.ppt,.key,.png,.jpg,.jpeg,.webp" class="hidden" />
               </div>
 
@@ -635,7 +870,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                 </svg>
                 <p class="text-xs text-ivory/85">Arraste seus slides aqui ou clique para escolher</p>
-                <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX, imagens até 700 KB</p>
+                <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX até 700 KB · fotos até 8 MB</p>
                 <input id="fileInput-maria" type="file" accept=".pdf,.pptx,.ppt,.key,.png,.jpg,.jpeg,.webp" class="hidden" />
               </div>
 
@@ -682,6 +917,29 @@
         </div>
       </section>
 
+      <!-- =================================================================
+           5.5. SORTEADOR DE DATES (EM MANUTENÇÃO)
+           ================================================================= -->
+      <section id="sorteador" class="reveal">
+        <div class="editorial-card mx-auto max-w-xl rounded-2xl p-7 text-center sm:p-9">
+          <span class="inline-flex items-center gap-2 rounded-full border border-champagne-300/25 bg-midnight-950/70 px-3.5 py-1 text-[10px] uppercase tracking-[0.22em] text-champagne-300/85">
+            <span class="h-1.5 w-1.5 rounded-full bg-champagne-300/70 animate-pulse"></span>
+            em manutenção
+          </span>
+          <h2 class="mt-4 font-serif text-3xl font-light text-ivory">Sorteador de dates</h2>
+          <p class="mt-2 text-xs leading-relaxed text-ivory/50 sm:text-sm">
+            Um botão secreto para sortear o nosso próximo rolê quando a gente não souber decidir. Em breve por aqui...
+          </p>
+          <button
+            type="button"
+            disabled
+            class="mt-6 inline-flex cursor-not-allowed items-center justify-center rounded-full border border-champagne-300/20 bg-midnight-950/60 px-6 py-2.5 text-[11px] uppercase tracking-[0.22em] text-ivory/35"
+          >
+            Indisponível por enquanto
+          </button>
+        </div>
+      </section>
+
     </main>
 
     <!-- 6. FOOTER -->
@@ -691,7 +949,7 @@
       </p>
       <div>
         <a
-          href="https://music.youtube.com/playlist?list=PLDFNOpdgbARY&si=1nA1MgtMC8i_Pi7e&drli=1"
+          href="https://music.youtube.com/playlist?list=PLDFNOpdgbARY&si=GpTbiRbOZdpsINw9&drli=1"
           target="_blank"
           rel="noopener noreferrer"
           class="font-serif text-xs italic tracking-wider text-ivory/25 transition duration-500 hover:text-champagne-300/80"
@@ -713,6 +971,7 @@
       collection,
       addDoc,
       deleteDoc,
+      updateDoc,
       doc,
       onSnapshot,
       setDoc
@@ -756,8 +1015,8 @@
     const SITE_PASSWORD = '12092026EM';
     const SESSION_UNLOCK_KEY = 'em_unlocked_v2';
     const START_DATE_ISO = '2026-09-12T00:00:00-03:00';
-    const MAX_PLAN_FILE_BYTES = 700 * 1024; // 700 KB (seguro para base64 no Firestore)
-
+    const MAX_PLAN_FILE_BYTES = 700 * 1024; // 700 KB para PDF/PPTX (limite do Firestore)
+    const MAX_IMAGE_FILE_BYTES = 8 * 1024 * 1024; // 8 MB para fotos (comprimidas automaticamente)
     // Fallback SVG elegante caso a foto inicial não esteja na pasta (aspas simples codificadas como %27)
     const FALLBACK_PHOTO_SVG =
       "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 400%27%3E%3Crect width=%27400%27 height=%27400%27 fill=%27%230b1426%27/%3E%3Ccircle cx=%27200%27 cy=%27200%27 r=%27160%27 fill=%27none%27 stroke=%27%23DFC498%27 stroke-opacity=%270.22%27 stroke-width=%271%27/%3E%3Ctext x=%27200%27 y=%27212%27 text-anchor=%27middle%27 font-family=%27Georgia, serif%27 font-style=%27italic%27 font-size=%2744%27 fill=%27%23DFC498%27 fill-opacity=%270.75%27%3EE %26amp; M%3C/text%3E%3C/svg%3E";
@@ -781,6 +1040,10 @@
     let moments = [];
     let notes = [];
     let plans = [];
+    let datesList = [];
+    let editingMomentId = null;
+    let calCursor = new Date();
+    let selectedCalDate = '';
     let pendingMomentImage = '';
     let pendingNoteImage = '';
 
@@ -788,6 +1051,7 @@
       moments: 'em_moments_v1',
       notes: 'em_notes_v1',
       plans: 'em_plans_v1',
+      dates: 'em_dates_v1',
     };
 
     /* =====================================================================
@@ -911,15 +1175,18 @@
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
     });
 
-    ['momentModal', 'addMomentModal', 'filePreviewModal'].forEach((id) => {
-      document.getElementById(id).addEventListener('click', (e) => {
-        if (e.target.id === id) closeModal(id);
-      });
+    ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      }
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['momentModal', 'addMomentModal', 'filePreviewModal'].forEach(closeModal);
+        ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach(closeModal);
       }
     });
 
@@ -1017,9 +1284,11 @@
         moments = loadLocal(LOCAL_KEYS.moments);
         notes = loadLocal(LOCAL_KEYS.notes);
         plans = loadLocal(LOCAL_KEYS.plans);
+        datesList = loadLocal(LOCAL_KEYS.dates);
         renderTimeline();
         renderNotes();
         renderPlans();
+        renderCalendar();
         return;
       }
 
@@ -1053,6 +1322,12 @@
           plans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           renderPlans();
         });
+
+        onSnapshot(getPublicCol('dates'), (snap) => {
+          datesList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderCalendar();
+          if (selectedCalDate) renderDateDetails(selectedCalDate, false);
+        });
       } catch (err) {
         console.error('Firebase indisponível, usando fallback local:', err);
         useCloud = false;
@@ -1060,9 +1335,11 @@
         moments = loadLocal(LOCAL_KEYS.moments);
         notes = loadLocal(LOCAL_KEYS.notes);
         plans = loadLocal(LOCAL_KEYS.plans);
+        datesList = loadLocal(LOCAL_KEYS.dates);
         renderTimeline();
         renderNotes();
         renderPlans();
+        renderCalendar();
       }
     }
 
@@ -1145,9 +1422,27 @@
 
       const delWrap = document.getElementById('modalDeleteWrap');
       const delBtn = document.getElementById('modalDeleteBtn');
+      const editBtn = document.getElementById('modalEditBtn');
 
       if (!m.isSeed) {
         delWrap.classList.remove('hidden');
+        editBtn.onclick = () => {
+          closeModal('momentModal');
+          editingMomentId = m.id;
+          document.getElementById('momentDate').value = m.date || '';
+          document.getElementById('momentTitle').value = m.title || '';
+          document.getElementById('momentDesc').value = m.caption || '';
+          pendingMomentImage = m.image || '';
+          if (pendingMomentImage) {
+            document.getElementById('momentPreviewImg').src = pendingMomentImage;
+            document.getElementById('momentPreviewWrap').classList.remove('hidden');
+            document.getElementById('momentPreviewWrap').classList.add('flex');
+          } else {
+            clearMomentPhoto();
+          }
+          document.getElementById('momentSubmitBtn').textContent = 'Salvar alterações';
+          openModal('addMomentModal');
+        };
         delBtn.onclick = async () => {
           await deleteMoment(m.id);
           closeModal('momentModal');
@@ -1178,7 +1473,9 @@
 
     // Modal de adicionar momento
     document.getElementById('openAddMomentBtn').addEventListener('click', () => {
+      editingMomentId = null;
       document.getElementById('momentForm').reset();
+      document.getElementById('momentSubmitBtn').textContent = 'Salvar momento';
       clearMomentPhoto();
       openModal('addMomentModal');
     });
@@ -1195,8 +1492,13 @@
     document.getElementById('momentFile').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      if (file.size > MAX_IMAGE_FILE_BYTES) {
+        showToast('Escolha uma foto de até 8 MB.', true);
+        e.target.value = '';
+        return;
+      }
       try {
-        pendingMomentImage = await compressImage(file, 900, 0.72);
+        pendingMomentImage = await compressImage(file, 1000, 0.76);
         document.getElementById('momentPreviewImg').src = pendingMomentImage;
         document.getElementById('momentPreviewWrap').classList.remove('hidden');
         document.getElementById('momentPreviewWrap').classList.add('flex');
@@ -1221,19 +1523,31 @@
         title,
         caption,
         image: pendingMomentImage || '',
-        createdAt: Date.now(),
       };
 
       try {
-        if (useCloud && currentUser) {
-          await addDoc(getPublicCol('moments'), payload);
+        if (editingMomentId) {
+          if (useCloud && currentUser) {
+            await updateDoc(getPublicDoc('moments', editingMomentId), payload);
+          } else {
+            moments = moments.map((m) => (m.id === editingMomentId ? { ...m, ...payload } : m));
+            saveLocal(LOCAL_KEYS.moments, moments);
+            renderTimeline();
+          }
+          showToast('Momento atualizado.');
         } else {
-          moments.push({ id: 'm-' + Date.now(), ...payload });
-          saveLocal(LOCAL_KEYS.moments, moments);
-          renderTimeline();
+          payload.createdAt = Date.now();
+          if (useCloud && currentUser) {
+            await addDoc(getPublicCol('moments'), payload);
+          } else {
+            moments.push({ id: 'm-' + Date.now(), ...payload });
+            saveLocal(LOCAL_KEYS.moments, moments);
+            renderTimeline();
+          }
+          showToast('Momento guardado na linha do tempo.');
         }
+        editingMomentId = null;
         closeModal('addMomentModal');
-        showToast('Momento guardado na linha do tempo.');
       } catch (err) {
         console.error(err);
         showToast('Erro ao salvar. Tente uma foto menor.', true);
@@ -1276,18 +1590,38 @@
                   <span class="text-champagne-300/90">${escapeHTML(n.author)}</span>
                   <span class="text-ivory/35">· ${escapeHTML(n.dateLabel || '')}</span>
                 </div>
-                <button
-                  type="button"
-                  data-delete-note="${escapeHTML(n.id)}"
-                  class="text-[10px] tracking-wide text-ivory/35 transition hover:text-rose-300"
-                >
-                  apagar
-                </button>
+                <div class="flex items-center gap-3">
+                  <button
+                    type="button"
+                    data-edit-note="${escapeHTML(n.id)}"
+                    class="text-[10px] tracking-wide text-champagne-300/65 transition hover:text-champagne-200"
+                  >
+                    editar
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-note="${escapeHTML(n.id)}"
+                    class="text-[10px] tracking-wide text-ivory/35 transition hover:text-rose-300"
+                  >
+                    apagar
+                  </button>
+                </div>
               </div>
             </article>
           `;
         })
         .join('');
+
+      grid.querySelectorAll('[data-edit-note]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const note = notes.find((n) => String(n.id) === btn.dataset.editNote);
+          if (!note) return;
+          document.getElementById('editNoteId').value = note.id;
+          document.getElementById('editNoteAuthor').value = note.author || 'Eduardo';
+          document.getElementById('editNoteText').value = note.text || '';
+          openModal('editNoteModal');
+        });
+      });
 
       grid.querySelectorAll('[data-delete-note]').forEach((btn) => {
         btn.addEventListener('click', () => deleteNote(btn.dataset.deleteNote));
@@ -1315,8 +1649,13 @@
     document.getElementById('noteFile').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      if (file.size > MAX_IMAGE_FILE_BYTES) {
+        showToast('Escolha uma foto de até 8 MB.', true);
+        e.target.value = '';
+        return;
+      }
       try {
-        pendingNoteImage = await compressImage(file, 900, 0.72);
+        pendingNoteImage = await compressImage(file, 1000, 0.76);
         document.getElementById('notePreviewImg').src = pendingNoteImage;
         document.getElementById('notePreviewWrap').classList.remove('hidden');
         document.getElementById('notePreviewWrap').classList.add('flex');
@@ -1377,72 +1716,197 @@
       }
     }
 
-    /* =====================================================================
-       5. PLANOS FUTUROS (2027) — DRAG & DROP (ATÉ 700 KB) + LINKS
-       ===================================================================== */
-    function setupPlanColumn(owner) {
-      const zone = document.getElementById(`dropzone-${owner}`);
-      const input = document.getElementById(`fileInput-${owner}`);
-      const linkForm = document.getElementById(`linkForm-${owner}`);
+    document.getElementById('editNoteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editNoteId').value;
+      const author = document.getElementById('editNoteAuthor').value;
+      const text = document.getElementById('editNoteText').value.trim();
+      if (!id || !text) return;
 
-      zone.addEventListener('click', () => input.click());
-
-      input.addEventListener('change', (e) => {
-        if (e.target.files[0]) handlePlanFile(owner, e.target.files[0]);
-        input.value = '';
-      });
-
-      ['dragenter', 'dragover'].forEach((evt) => {
-        zone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          zone.classList.add('dropzone-active');
-        });
-      });
-
-      ['dragleave', 'drop'].forEach((evt) => {
-        zone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          zone.classList.remove('dropzone-active');
-        });
-      });
-
-      zone.addEventListener('drop', (e) => {
-        const file = e.dataTransfer.files[0];
-        if (file) handlePlanFile(owner, file);
-      });
-
-      // Toggle do formulário de link
-      document.querySelector(`[data-toggle-link="${owner}"]`).addEventListener('click', () => {
-        linkForm.classList.toggle('hidden');
-        if (!linkForm.classList.contains('hidden')) {
-          document.getElementById(`linkTitle-${owner}`).focus();
+      const btn = document.getElementById('editNoteSubmitBtn');
+      btn.disabled = true;
+      try {
+        if (useCloud && currentUser) {
+          await updateDoc(getPublicDoc('notes', id), { author, text });
+        } else {
+          notes = notes.map((n) => (n.id === id ? { ...n, author, text } : n));
+          saveLocal(LOCAL_KEYS.notes, notes);
+          renderNotes();
         }
-      });
+        closeModal('editNoteModal');
+        showToast('Recado atualizado.');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao atualizar recado.', true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
-      // Envio de link externo (Canva / Drive)
-      linkForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const title = document.getElementById(`linkTitle-${owner}`).value.trim();
-        const url = document.getElementById(`linkUrl-${owner}`).value.trim();
-        if (!title || !url) return;
+    /* =====================================================================
+       4.5. CALENDÁRIO DE PRÓXIMOS DATES (FIREBASE)
+       ===================================================================== */
+    function renderCalendar() {
+      const year = calCursor.getFullYear();
+      const month = calCursor.getMonth();
+      const monthName = calCursor.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('calMonthLabel').textContent = monthName;
 
-        await savePlanItem({
-          owner,
-          kind: 'link',
-          name: title,
-          url,
-          dateLabel: new Date().toLocaleDateString('pt-BR'),
-          createdAt: Date.now(),
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const grid = document.getElementById('calGrid');
+      const markedSet = new Set(datesList.map((d) => d.date));
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div></div>`;
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isMarked = markedSet.has(iso);
+        const isSelected = selectedCalDate === iso;
+        html += `
+          <button
+            type="button"
+            data-cal-date="${iso}"
+            class="flex h-10 items-center justify-center rounded-xl text-xs transition sm:h-11 ${
+              isMarked
+                ? 'cal-day-marked hover:brightness-110'
+                : 'border border-transparent text-ivory/70 hover:border-champagne-300/25 hover:bg-midnight-800/70'
+            } ${isSelected ? 'ring-1 ring-champagne-200' : ''}"
+          >
+            ${day}
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+
+      grid.querySelectorAll('[data-cal-date]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedCalDate = btn.dataset.calDate;
+          document.getElementById('dateInputDay').value = selectedCalDate;
+          renderCalendar();
+          renderDateDetails(selectedCalDate, window.innerWidth < 768);
         });
-
-        linkForm.reset();
-        linkForm.classList.add('hidden');
       });
     }
 
-    function handlePlanFile(owner, file) {
+    function renderDateDetails(iso, openMobileModal = false) {
+      const items = datesList
+        .filter((d) => d.date === iso)
+        .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      const label = formatDateBR(iso);
+
+      const content = items.length
+        ? items
+            .map(
+              (d) => `
+              <div class="flex items-start justify-between gap-3 rounded-xl border border-champagne-300/20 bg-midnight-950/75 p-3.5">
+                <div>
+                  <p class="text-xs font-normal text-ivory">${escapeHTML(d.title)}</p>
+                  ${d.time ? `<p class="mt-0.5 text-[11px] text-champagne-300/85">às ${escapeHTML(d.time)}</p>` : ''}
+                </div>
+                <button type="button" data-del-date="${escapeHTML(d.id)}" class="text-[10px] text-ivory/35 hover:text-rose-300">remover</button>
+              </div>`
+            )
+            .join('')
+        : `<p class="text-xs italic text-ivory/40">Nada marcado para este dia ainda.</p>`;
+
+      document.getElementById('selectedDateLabel').textContent = label;
+      const desktopBox = document.getElementById('dateDetailDesktop');
+      desktopBox.innerHTML = content;
+      desktopBox.querySelectorAll('[data-del-date]').forEach((btn) => {
+        btn.addEventListener('click', () => deleteDateItem(btn.dataset.delDate));
+      });
+
+      if (openMobileModal) {
+        document.getElementById('dateDetailModalLabel').textContent = label;
+        const modalBody = document.getElementById('dateDetailModalBody');
+        modalBody.innerHTML = content;
+        modalBody.querySelectorAll('[data-del-date]').forEach((btn) => {
+          btn.addEventListener('click', () => deleteDateItem(btn.dataset.delDate));
+        });
+        openModal('dateDetailModal');
+      }
+    }
+
+    document.getElementById('calPrevBtn').addEventListener('click', () => {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    document.getElementById('calNextBtn').addEventListener('click', () => {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    document.getElementById('dateForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const date = document.getElementById('dateInputDay').value;
+      const time = document.getElementById('dateInputTime').value;
+      const title = document.getElementById('dateInputTitle').value.trim();
+      if (!date || !title) return;
+
+      const payload = { date, time, title, createdAt: Date.now() };
+      try {
+        if (useCloud && currentUser) {
+          await addDoc(getPublicCol('dates'), payload);
+        } else {
+          datesList.push({ id: 'd-' + Date.now(), ...payload });
+          saveLocal(LOCAL_KEYS.dates, datesList);
+          renderCalendar();
+        }
+        selectedCalDate = date;
+        document.getElementById('dateInputTitle').value = '';
+        document.getElementById('dateInputTime').value = '';
+        renderDateDetails(date, false);
+        showToast('Date marcado no calendário!');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao salvar o date.', true);
+      }
+    });
+
+    async function deleteDateItem(id) {
+      if (useCloud && currentUser) {
+        try {
+          await deleteDoc(getPublicDoc('dates', id));
+          showToast('Date removido.');
+        } catch {
+          showToast('Erro ao remover date.', true);
+        }
+      } else {
+        datesList = datesList.filter((d) => d.id !== id);
+        saveLocal(LOCAL_KEYS.dates, datesList);
+        renderCalendar();
+        if (selectedCalDate) renderDateDetails(selectedCalDate, false);
+      }
+    }
+    async function handlePlanFile(owner, file) {
+      const isImage = (file.type || '').startsWith('image/') || /\.(png|jpg|jpeg|webp)$/i.test(file.name);
+
+      if (isImage) {
+        if (file.size > MAX_IMAGE_FILE_BYTES) {
+          showToast('Essa imagem passa de 8 MB. Escolha uma foto menor ou use o link do Drive.', true);
+          return;
+        }
+        try {
+          const compressed = await compressImage(file, 1000, 0.76);
+          await savePlanItem({
+            owner,
+            kind: 'file',
+            name: file.name,
+            size: Math.round(compressed.length * 0.75),
+            mime: 'image/jpeg',
+            dataUrl: compressed,
+            dateLabel: new Date().toLocaleDateString('pt-BR'),
+            createdAt: Date.now(),
+          });
+        } catch {
+          showToast('Erro ao processar a imagem.', true);
+        }
+        return;
+      }
+
       if (file.size > MAX_PLAN_FILE_BYTES) {
         showToast('Esse arquivo passa de 700 KB. Que tal colar o link do Drive ou Canva?', true);
         document.getElementById(`linkForm-${owner}`).classList.remove('hidden');
@@ -1466,6 +1930,68 @@
       reader.readAsDataURL(file);
     }
 
+    function setupPlanColumn(owner) {
+      const dropzone = document.getElementById(`dropzone-${owner}`);
+      const fileInput = document.getElementById(`fileInput-${owner}`);
+      const toggleLinkBtn = document.querySelector(`[data-toggle-link="${owner}"]`);
+      const linkForm = document.getElementById(`linkForm-${owner}`);
+
+      if (dropzone && fileInput) {
+        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) handlePlanFile(owner, file);
+          e.target.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach((evt) => {
+          dropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dropzone-active');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+          dropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dropzone-active');
+          });
+        });
+        dropzone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer?.files?.[0];
+          if (file) handlePlanFile(owner, file);
+        });
+      }
+
+      if (toggleLinkBtn && linkForm) {
+        toggleLinkBtn.addEventListener('click', () => {
+          linkForm.classList.toggle('hidden');
+        });
+      }
+
+      if (linkForm) {
+        linkForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const titleEl = document.getElementById(`linkTitle-${owner}`);
+          const urlEl = document.getElementById(`linkUrl-${owner}`);
+          const name = titleEl.value.trim();
+          const url = urlEl.value.trim();
+          if (!name || !url) return;
+
+          await savePlanItem({
+            owner,
+            kind: 'link',
+            name,
+            url,
+            dateLabel: new Date().toLocaleDateString('pt-BR'),
+            createdAt: Date.now(),
+          });
+          titleEl.value = '';
+          urlEl.value = '';
+          linkForm.classList.add('hidden');
+        });
+      }
+    }
+
     async function savePlanItem(payload) {
       try {
         if (useCloud && currentUser) {
@@ -1475,10 +2001,10 @@
           saveLocal(LOCAL_KEYS.plans, plans);
           renderPlans();
         }
-        showToast('Item adicionado aos planos de 2027.');
+        showToast('Salvo nos planos de 2027!');
       } catch (err) {
         console.error(err);
-        showToast('Erro ao salvar. Se for arquivo grande, use o link do Drive/Canva.', true);
+        showToast('Erro ao salvar nos planos. Tente um arquivo menor ou link.', true);
       }
     }
 
@@ -1486,13 +2012,16 @@
       if (useCloud && currentUser) {
         try {
           await deleteDoc(getPublicDoc('plans', id));
-        } catch {
+          showToast('Item removido.');
+        } catch (err) {
+          console.error(err);
           showToast('Erro ao remover item.', true);
         }
       } else {
         plans = plans.filter((p) => p.id !== id);
         saveLocal(LOCAL_KEYS.plans, plans);
         renderPlans();
+        showToast('Item removido.');
       }
     }
 
@@ -1623,6 +2152,26 @@
     /* =====================================================================
        INICIALIZAÇÃO GERAL
        ===================================================================== */
+    // Parallax leve no scroll para a foto do Hero
+    const heroParallaxImg = document.getElementById('heroParallaxImg');
+    if (heroParallaxImg) {
+      let ticking = false;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            window.requestAnimationFrame(() => {
+              const offset = Math.min(window.scrollY * 0.22, 160);
+              heroParallaxImg.style.transform = `translate3d(0, -${offset}px, 0) scale(1.04)`;
+              ticking = false;
+            });
+            ticking = true;
+          }
+        },
+        { passive: true }
+      );
+    }
+
     updateCounter();
     setInterval(updateCounter, 1000);
     setupPlanColumn('eduardo');
