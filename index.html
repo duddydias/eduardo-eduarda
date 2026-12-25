@@ -508,125 +508,102 @@
       <!-- HERO, CONTADOR & PLAYLIST PRINCIPAL -->
       <section class="reveal relative text-center">
         <!-- Foto de fundo transparente com parallax no scroll -->
-        <div class="pointer-events-none absolute -inset-x-5 -top-12 bottom-6 -z-10 overflow-hidden sm:-inset-x-8 sm:-top-16">
+        <div class="pointer-events-none absolute -inset-x-5 -top-12 bottom-6 z-0 overflow-hidden sm:-inset-x-8 sm:-top-16">
           <img
             id="heroParallaxImg"
             src="IMG_20260823_110501.webp"
             alt=""
             aria-hidden="true"
-            class="h-[118%] w-full object-cover object-center opacity-[0.22] mix-blend-luminosity"
+            class="h-[118%] w-full object-cover object-center opacity-[0.34]"
           />
-          <div class="absolute inset-0 bg-gradient-to-b from-midnight-950/80 via-midnight-950/45 to-midnight-950"></div>
+          <div class="absolute inset-0 bg-gradient-to-b from-midnight-950/75 via-midnight-950/40 to-midnight-950"></div>
         </div>
 
-        <p class="text-[10px] uppercase tracking-[0.32em] text-champagne-300/85">
-          desde 12 · 09 · 2026
-        </p>
+        <div class="relative z-10">
+          <p class="text-[10px] uppercase tracking-[0.32em] text-champagne-300/85">
+            desde 12 · 09 · 2026
+          </p>
+          <h1 class="mt-4 font-serif text-5xl font-light tracking-wide text-ivory sm:text-7xl">
+            Eduardo <span class="italic text-champagne-300">&amp;</span> Maria Eduarda
+          </h1>
 
-        <h1 class="mt-5 font-serif text-5xl font-light tracking-tight text-ivory sm:text-7xl">
-          Eduardo <span class="italic text-champagne-300">&amp;</span> Maria Eduarda
-        </h1>
+          <!-- Contador em tempo real -->
+          <div class="mt-10 flex flex-wrap items-center justify-center gap-6 sm:gap-10">
+            <div id="unitYears" class="counter-unit hidden">
+              <div id="countYears" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
+              <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-champagne-300/75">Anos</div>
+            </div>
+            <div class="counter-unit">
+              <div id="countMonths" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
+              <div id="labelMonths" class="mt-1 text-[10px] uppercase tracking-[0.22em] text-champagne-300/75">Meses</div>
+            </div>
+            <div class="counter-unit">
+              <div id="countDays" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
+              <div id="labelDays" class="mt-1 text-[10px] uppercase tracking-[0.22em] text-champagne-300/75">Dias</div>
+            </div>
+            <div class="counter-unit">
+              <div id="countHours" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">00</div>
+              <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-champagne-300/75">Horas</div>
+            </div>
+            <div class="counter-unit">
+              <div id="countMinutes" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">00</div>
+              <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-champagne-300/75">Min</div>
+            </div>
+            <div class="counter-unit">
+              <div id="countSeconds" class="counter-num font-serif text-4xl font-light text-champagne-300 sm:text-5xl">00</div>
+              <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-champagne-300/75">Seg</div>
+            </div>
+          </div>
 
-        <!-- Ornamento fino -->
-        <div class="mx-auto mt-10 flex max-w-[200px] items-center gap-3">
-          <div class="h-px flex-1 bg-gradient-to-r from-transparent to-champagne-300/40"></div>
-          <span class="h-1 w-1 rotate-45 bg-champagne-300/70"></span>
-          <div class="h-px flex-1 bg-gradient-to-l from-transparent to-champagne-300/40"></div>
-        </div>
-
-        <!-- Contador em tempo real (anos se >0, meses, dias, horas, minutos, segundos) -->
-        <div
-          id="counterGrid"
-          class="mx-auto mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-x-7 gap-y-6 border-y border-champagne-300/15 py-8 sm:gap-x-10"
-        >
-          <div id="unitYears" class="counter-unit hidden min-w-[60px]">
-            <div id="countYears" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
-            <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Anos</div>
+          <!-- Playlist principal + Link discreto para Google Photos -->
+          <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="https://music.youtube.com/playlist?list=PLDFNOpdgbARY&si=GpTbiRbOZdpsINw9&drli=1"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-full border border-champagne-300/30 bg-midnight-900/70 px-5 py-2.5 text-[11px] tracking-[0.16em] text-champagne-200 transition hover:border-champagne-300/70 hover:bg-midnight-800"
+            >
+              <span>nossa playlist</span>
+              <span class="font-serif text-sm italic text-champagne-300/75">↗</span>
+            </a>
+            <a
+              href="https://photos.app.goo.gl/vuJFs4vwmUtwvBaL6"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-full border border-champagne-300/20 bg-midnight-950/60 px-5 py-2.5 text-[11px] tracking-[0.16em] text-ivory/75 transition hover:border-champagne-300/55 hover:text-champagne-200"
+            >
+              <span>nosso arquivo de fotos</span>
+              <span class="font-serif text-sm italic text-champagne-300/65">↗</span>
+            </a>
           </div>
-          <div class="counter-unit min-w-[60px]">
-            <div id="countMonths" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
-            <div id="labelMonths" class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Meses</div>
-          </div>
-          <div class="counter-unit min-w-[60px]">
-            <div id="countDays" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
-            <div id="labelDays" class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Dias</div>
-          </div>
-          <div class="counter-unit min-w-[60px]">
-            <div id="countHours" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">00</div>
-            <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Horas</div>
-          </div>
-          <div class="counter-unit min-w-[60px]">
-            <div id="countMinutes" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">00</div>
-            <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Minutos</div>
-          </div>
-          <div class="counter-unit min-w-[60px]">
-            <div id="countSeconds" class="counter-num font-serif text-4xl font-light text-champagne-300 sm:text-5xl">00</div>
-            <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Segundos</div>
-          </div>
-        </div>
-
-        <!-- Playlist principal + Link discreto do Google Photos lado a lado -->
-        <div class="mt-10 flex flex-wrap items-center justify-center gap-3.5 sm:gap-5">
-          <a
-            href="https://music.youtube.com/playlist?list=PLVF1qyReFhJw&si=7rQoYnLAOh643-18&drli=1"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group inline-flex items-center gap-3 rounded-full border border-champagne-300/30 bg-midnight-900/75 px-6 py-3 text-xs font-normal tracking-wide text-ivory transition hover:border-champagne-300 hover:bg-midnight-800"
-          >
-            <svg class="h-3.5 w-3.5 text-champagne-300 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
-            </svg>
-            <span>Ouvir nossa playlist</span>
-            <span class="font-serif text-sm italic text-champagne-300/75">↗</span>
-          </a>
-
-          <a
-            href="https://photos.app.goo.gl/vuJFs4vwmUtwvBaL6"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group inline-flex items-center gap-2.5 rounded-full border border-champagne-300/20 bg-midnight-900/50 px-5 py-3 text-xs font-light tracking-wide text-ivory/80 transition hover:border-champagne-300/60 hover:text-ivory"
-          >
-            <svg class="h-3.5 w-3.5 text-champagne-300/75 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
-            </svg>
-            <span>nosso arquivo de fotos</span>
-            <span class="font-serif text-sm italic text-champagne-300/65">↗</span>
-          </a>
         </div>
       </section>
 
       <!-- =================================================================
-           3. NOSSA LINHA DO TEMPO (HORIZONTAL)
+           3. LINHA DO TEMPO HORIZONTAL
            ================================================================= -->
-      <section id="linha-do-tempo" class="reveal space-y-10">
-        <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      <section id="linha-do-tempo" class="reveal space-y-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p class="text-[10px] uppercase tracking-[0.26em] text-champagne-300">Memórias</p>
-            <h2 class="mt-1.5 font-serif text-3xl font-light text-ivory sm:text-4xl">Nossa linha do tempo</h2>
+            <h2 class="mt-1.5 font-serif text-3xl font-light text-ivory sm:text-4xl">Linha do tempo</h2>
           </div>
           <button
             type="button"
             id="openAddMomentBtn"
-            class="text-xs font-normal tracking-wide text-champagne-300/85 underline-offset-4 transition hover:text-champagne-200 hover:underline"
+            class="rounded-full border border-champagne-300/35 bg-midnight-900/70 px-4 py-2 text-[11px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
           >
-            + Adicionar momento
+            + Novo momento
           </button>
         </div>
 
-        <!-- Trilho Horizontal -->
-        <div class="relative overflow-x-auto pb-4 pt-2">
-          <div class="relative inline-flex min-w-full items-start justify-center gap-14 px-8 py-4 sm:gap-20">
-            <!-- Linha horizontal fina em dourado champanhe -->
-            <div class="pointer-events-none absolute left-4 right-4 top-[60px] h-px bg-gradient-to-r from-transparent via-champagne-300/40 to-transparent sm:top-[68px]"></div>
-
-            <!-- Nós circulares inseridos via JS -->
-            <div id="horizontalTimeline" class="relative z-10 flex items-start gap-14 sm:gap-20"></div>
-          </div>
+        <div class="editorial-card overflow-x-auto rounded-2xl px-6 py-8">
+          <div id="horizontalTimeline" class="flex min-w-max items-start gap-8 sm:gap-10"></div>
         </div>
       </section>
 
       <!-- =================================================================
-           4. MURAL DO CARINHO (NOTAS & FOTOS OPCIONAIS)
+           4. MURAL DO CARINHO
            ================================================================= -->
       <section id="mural" class="reveal space-y-8">
         <div>
@@ -634,69 +611,64 @@
           <h2 class="mt-1.5 font-serif text-3xl font-light text-ivory sm:text-4xl">Mural do carinho</h2>
         </div>
 
-        <form id="noteForm" class="editorial-card rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="grid gap-3.5 sm:grid-cols-4">
+        <form id="noteForm" class="editorial-card space-y-4 rounded-2xl p-6 sm:p-7">
+          <div class="flex flex-wrap items-center gap-3">
             <select
               id="noteAuthor"
               aria-label="Autor do recado"
-              class="rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-champagne-200 outline-none transition focus:border-champagne-300/65"
+              class="rounded-full border border-champagne-300/25 bg-midnight-950 px-4 py-2 text-xs text-champagne-200 outline-none focus:border-champagne-300/65"
             >
               <option value="Eduardo">Eduardo (E)</option>
               <option value="Maria">Maria (M)</option>
             </select>
-            <input
-              id="noteText"
-              type="text"
-              maxlength="500"
-              placeholder="Escreva um recado curto..."
-              required
-              class="rounded-xl border border-champagne-300/20 bg-midnight-950 px-4 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/65 sm:col-span-3"
-            />
+
+            <label
+              for="noteFile"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-champagne-300/20 px-3.5 py-2 text-[11px] text-ivory/65 transition hover:border-champagne-300/50 hover:text-ivory"
+            >
+              <svg class="h-3.5 w-3.5 text-champagne-300/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+              </svg>
+              <span>Anexar foto</span>
+            </label>
+            <input id="noteFile" type="file" accept="image/*" class="hidden" />
+
+            <div id="notePreviewWrap" class="hidden items-center gap-2">
+              <img id="notePreviewImg" src="" alt="Prévia da foto" class="h-8 w-8 rounded-md border border-champagne-300/25 object-cover" />
+              <button type="button" id="clearNotePhotoBtn" class="text-[11px] text-ivory/45 hover:text-rose-300">remover</button>
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-            <div class="flex items-center gap-3">
-              <label
-                for="noteFile"
-                class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-champagne-300/20 px-3.5 py-1.5 text-[11px] text-ivory/65 transition hover:border-champagne-300/50 hover:text-ivory"
-              >
-                <svg class="h-3.5 w-3.5 text-champagne-300/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
-                </svg>
-                <span>Anexar foto</span>
-              </label>
-              <input id="noteFile" type="file" accept="image/*" class="hidden" />
+          <textarea
+            id="noteText"
+            rows="2"
+            maxlength="500"
+            placeholder="Escreva um recado curto para deixar fixado aqui..."
+            required
+            class="w-full resize-none rounded-xl border border-champagne-300/20 bg-midnight-950 px-4 py-3 text-sm text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/65"
+          ></textarea>
 
-              <div id="notePreviewWrap" class="hidden items-center gap-2">
-                <img id="notePreviewImg" src="" alt="Prévia do recado" class="h-8 w-8 rounded-md border border-champagne-300/25 object-cover" />
-                <button type="button" id="clearNotePhotoBtn" class="text-[11px] text-ivory/45 hover:text-rose-300">remover</button>
-              </div>
-            </div>
-
+          <div class="flex justify-end">
             <button
               id="noteSubmitBtn"
               type="submit"
-              class="rounded-full border border-champagne-300/35 bg-midnight-800 px-5 py-2 text-xs font-normal tracking-wide text-champagne-200 transition hover:border-champagne-300 disabled:opacity-50"
+              class="rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs text-champagne-200 transition hover:border-champagne-300 disabled:opacity-50"
             >
               Fixar recado
             </button>
           </div>
         </form>
 
-        <!-- Grade de recados -->
-        <div id="notesGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <div id="notesGrid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
       </section>
 
       <!-- =================================================================
-           4.5. PRÓXIMOS DATES — CALENDÁRIO COM MARCA-TEXTO (FIREBASE)
+           4.5. PRÓXIMOS DATES (CALENDÁRIO)
            ================================================================= -->
-      <section id="proximos-dates" class="reveal space-y-8">
+      <section id="dates" class="reveal space-y-8">
         <div>
           <p class="text-[10px] uppercase tracking-[0.26em] text-champagne-300">Agenda nossa</p>
           <h2 class="mt-1.5 font-serif text-3xl font-light text-ivory sm:text-4xl">Próximos dates</h2>
-          <p class="mt-1.5 text-xs text-ivory/50 sm:text-sm">
-            Os dias marcados guardam um plano nosso — toque para ver o que vamos fazer.
-          </p>
         </div>
 
         <div class="editorial-card rounded-2xl p-5 sm:p-8">
@@ -806,7 +778,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                 </svg>
                 <p class="text-xs text-ivory/85">Arraste seus slides aqui ou clique para escolher</p>
-                <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX até 700 KB · fotos até 8 MB</p>
+                <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX, KEY e fotos · sem limite fixo</p>
                 <input id="fileInput-eduardo" type="file" accept=".pdf,.pptx,.ppt,.key,.png,.jpg,.jpeg,.webp" class="hidden" />
               </div>
 
@@ -870,7 +842,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                 </svg>
                 <p class="text-xs text-ivory/85">Arraste seus slides aqui ou clique para escolher</p>
-                <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX até 700 KB · fotos até 8 MB</p>
+                <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX, KEY e fotos · sem limite fixo</p>
                 <input id="fileInput-maria" type="file" accept=".pdf,.pptx,.ppt,.key,.png,.jpg,.jpeg,.webp" class="hidden" />
               </div>
 
@@ -973,6 +945,7 @@
       deleteDoc,
       updateDoc,
       doc,
+      getDocs,
       onSnapshot,
       setDoc
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
@@ -1015,7 +988,7 @@
     const SITE_PASSWORD = '12092026EM';
     const SESSION_UNLOCK_KEY = 'em_unlocked_v2';
     const START_DATE_ISO = '2026-09-12T00:00:00-03:00';
-    const MAX_PLAN_FILE_BYTES = 700 * 1024; // 700 KB para PDF/PPTX (limite do Firestore)
+    const CHUNK_BASE64_LEN = 600000; // Múltiplo de 4 (~600 KB por parte no Firestore)
     const MAX_IMAGE_FILE_BYTES = 8 * 1024 * 1024; // 8 MB para fotos (comprimidas automaticamente)
     // Fallback SVG elegante caso a foto inicial não esteja na pasta (aspas simples codificadas como %27)
     const FALLBACK_PHOTO_SVG =
@@ -1101,16 +1074,24 @@
     function setSyncStatus(mode, text) {
       const dot = document.getElementById('syncDot');
       const label = document.getElementById('syncLabel');
-      label.textContent = text;
-      dot.className = 'h-1.5 w-1.5 rounded-full';
-      if (mode === 'cloud') dot.classList.add('bg-emerald-400');
-      else if (mode === 'local') dot.classList.add('bg-champagne-400/75');
-      else dot.classList.add('bg-champagne-300/50', 'animate-pulse');
+      if (label) label.textContent = text;
+      if (dot) {
+        dot.classList.remove('bg-emerald-400', 'bg-champagne-400/70', 'bg-amber-400/80', 'animate-pulse');
+        if (mode === 'cloud') {
+          dot.classList.add('bg-emerald-400');
+        } else if (mode === 'connecting') {
+          dot.classList.add('bg-champagne-400/70', 'animate-pulse');
+        } else {
+          dot.classList.add('bg-amber-400/80');
+        }
+      }
     }
 
     function loadLocal(key) {
       try {
-        return JSON.parse(localStorage.getItem(key) || '[]');
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch {
         return [];
       }
@@ -1119,44 +1100,150 @@
     function saveLocal(key, data) {
       try {
         localStorage.setItem(key, JSON.stringify(data));
-      } catch {
-        showToast('Armazenamento local cheio. Use fotos menores.', true);
+        return true;
+      } catch (err) {
+        console.warn('Falha ao salvar no localStorage:', err);
+        showToast('Espaço local cheio. Conecte ao Firebase ou use um link.', true);
+        return false;
       }
     }
 
-    function compressImage(file, maxSize = 900, quality = 0.72) {
+    function getColRef(name) {
+      return collection(db, 'artifacts', appId, 'public', 'data', name);
+    }
+
+    function getPlanChunksColRef(planId) {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'plans', planId, 'chunks');
+    }
+
+    function toISODateLocal(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function sanitizeUrl(rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.href;
+        }
+        return '';
+      } catch {
+        return '';
+      }
+    }
+
+    function readFileAsDataURL(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxSize || height > maxSize) {
-              if (width > height) {
-                height = Math.round((height * maxSize) / width);
-                width = maxSize;
-              } else {
-                width = Math.round((width * maxSize) / height);
-                height = maxSize;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = reader.result;
-        };
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'));
         reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * Comprime imagens no navegador para caberem com folga em um documento
+     * do Firestore (~700 KB em base64), preservando nitidez.
+     */
+    async function compressImageFile(file, maxDim = 1400, initialQuality = 0.82) {
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error('Imagem inválida.'));
+          el.src = objectUrl;
+        });
+
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const mime = 'image/webp';
+        let quality = initialQuality;
+        let dataUrl = '';
+
+        for (let attempt = 0; attempt < 6; attempt++) {
+          canvas.width = width;
+          canvas.height = height;
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          dataUrl = canvas.toDataURL(mime, quality);
+          if (!dataUrl.startsWith('data:image/webp')) {
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
+          }
+          if (dataUrl.length <= 720000) break;
+          quality = Math.max(0.42, quality - 0.12);
+          if (attempt >= 3) {
+            width = Math.max(320, Math.round(width * 0.78));
+            height = Math.max(320, Math.round(height * 0.78));
+          }
+        }
+
+        return dataUrl;
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    function base64ChunksToBlob(chunks, mimeType) {
+      const byteArrays = chunks.map((b64) => {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      });
+      return new Blob(byteArrays, { type: mimeType || 'application/octet-stream' });
+    }
+
+    function wireConfirmClick(btn, idleText, confirmText, onConfirm) {
+      if (!btn) return;
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (btn.dataset.armed !== '1') {
+          btn.dataset.armed = '1';
+          btn.textContent = confirmText;
+          btn.classList.add('text-rose-300');
+          clearTimeout(Number(btn.dataset.timer || 0));
+          btn.dataset.timer = String(
+            setTimeout(() => {
+              btn.dataset.armed = '0';
+              btn.textContent = idleText;
+              btn.classList.remove('text-rose-300');
+            }, 3500)
+          );
+          return;
+        }
+        clearTimeout(Number(btn.dataset.timer || 0));
+        btn.disabled = true;
+        try {
+          await onConfirm();
+        } finally {
+          btn.disabled = false;
+          btn.dataset.armed = '0';
+          btn.textContent = idleText;
+          btn.classList.remove('text-rose-300');
+        }
       });
     }
 
     /* =====================================================================
        MODAIS & ESC
        ===================================================================== */
+    let activePreviewBlobUrl = null;
+    const MODAL_IDS = ['momentModal', 'addMomentModal', 'dateDetailModal', 'editNoteModal', 'filePreviewModal'];
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -1169,765 +1256,1076 @@
       if (!el) return;
       el.classList.add('hidden');
       el.classList.remove('flex');
+      if (id === 'filePreviewModal') {
+        const body = document.getElementById('previewBody');
+        if (body) body.innerHTML = '';
+        if (activePreviewBlobUrl) {
+          URL.revokeObjectURL(activePreviewBlobUrl);
+          activePreviewBlobUrl = null;
+        }
+      }
     }
 
-    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-    });
+    function setupModalListeners() {
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
 
-    ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener('click', (e) => {
-          if (e.target.id === id) closeModal(id);
+      MODAL_IDS.forEach((id) => {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(id);
         });
-      }
-    });
+      });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach(closeModal);
-      }
-    });
-
-    /* =====================================================================
-       1. TELA DE SENHA (PASSWORD GATE)
-       ===================================================================== */
-    function showApp() {
-      document.getElementById('lockScreen').classList.add('hidden');
-      document.getElementById('appContent').classList.remove('hidden');
-      initRevealObserver();
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          MODAL_IDS.forEach((id) => closeModal(id));
+        }
+      });
     }
 
-    document.getElementById('unlockForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('passwordInput');
-      const error = document.getElementById('passwordError');
-      const card = document.getElementById('lockCard');
+    function openImagePreviewModal(src, subtitle, title) {
+      const subEl = document.getElementById('previewSubtitle');
+      const titleEl = document.getElementById('previewTitle');
+      const bodyEl = document.getElementById('previewBody');
+      if (!bodyEl) return;
+      if (subEl) subEl.textContent = subtitle || 'Foto';
+      if (titleEl) titleEl.textContent = title || '';
+      bodyEl.innerHTML = '';
 
-      if (input.value.trim() === SITE_PASSWORD) {
-        sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
-        error.classList.add('hidden');
-        showApp();
-      } else {
-        error.classList.remove('hidden');
-        card.classList.remove('shake');
-        void card.offsetWidth;
-        card.classList.add('shake');
-        input.value = '';
-        input.focus();
-      }
-    });
-
-    document.getElementById('lockBtn').addEventListener('click', () => {
-      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
-      document.getElementById('appContent').classList.add('hidden');
-      document.getElementById('lockScreen').classList.remove('hidden');
-      document.getElementById('passwordInput').value = '';
-      document.getElementById('passwordInput').focus();
-    });
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = title || 'Prévia';
+      img.className = 'max-h-[76vh] max-w-full rounded-lg object-contain';
+      bodyEl.appendChild(img);
+      openModal('filePreviewModal');
+    }
 
     /* =====================================================================
-       2. CONTADOR EM TEMPO REAL (DESDE 12/09/2026)
+       PARALLAX DO HERO & REVEAL AO ROLAR
        ===================================================================== */
+    let effectsInitialized = false;
+
+    function initVisualEffects() {
+      if (effectsInitialized) return;
+      effectsInitialized = true;
+
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08 }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('visible'));
+      }
+
+      const heroImg = document.getElementById('heroParallaxImg');
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (heroImg && !prefersReducedMotion) {
+        let ticking = false;
+        const updateParallax = () => {
+          const scrollY = window.scrollY || 0;
+          if (scrollY <= window.innerHeight * 1.4) {
+            const offset = Math.round(scrollY * 0.22);
+            heroImg.style.transform = `translate3d(0, ${offset}px, 0) scale(1.04)`;
+          }
+          ticking = false;
+        };
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              ticking = true;
+              window.requestAnimationFrame(updateParallax);
+            }
+          },
+          { passive: true }
+        );
+      }
+    }
+
+    /* =====================================================================
+       CONTADOR EM TEMPO REAL
+       ===================================================================== */
+    let counterTimer = null;
+
     function updateCounter() {
       const start = new Date(START_DATE_ISO);
       const now = new Date();
-      if (now < start) return;
+      let years = 0;
+      let months = 0;
+      let days = 0;
+      let hours = 0;
+      let minutes = 0;
+      let seconds = 0;
 
-      let years = now.getFullYear() - start.getFullYear();
-      let months = now.getMonth() - start.getMonth();
-      let days = now.getDate() - start.getDate();
+      if (now > start) {
+        years = now.getFullYear() - start.getFullYear();
+        months = now.getMonth() - start.getMonth();
+        days = now.getDate() - start.getDate();
+        hours = now.getHours() - start.getHours();
+        minutes = now.getMinutes() - start.getMinutes();
+        seconds = now.getSeconds() - start.getSeconds();
 
-      if (days < 0) {
-        months -= 1;
-        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-        days += prevMonthDays;
-      }
-      if (months < 0) {
-        years -= 1;
-        months += 12;
+        if (seconds < 0) {
+          seconds += 60;
+          minutes -= 1;
+        }
+        if (minutes < 0) {
+          minutes += 60;
+          hours -= 1;
+        }
+        if (hours < 0) {
+          hours += 24;
+          days -= 1;
+        }
+        if (days < 0) {
+          const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+          days += prevMonthDays;
+          months -= 1;
+        }
+        if (months < 0) {
+          months += 12;
+          years -= 1;
+        }
       }
 
       const unitYears = document.getElementById('unitYears');
-      if (years > 0) {
-        unitYears.classList.remove('hidden');
-        document.getElementById('countYears').textContent = years;
-      } else {
-        unitYears.classList.add('hidden');
-      }
+      if (unitYears) unitYears.classList.toggle('hidden', years <= 0);
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
 
-      document.getElementById('countMonths').textContent = months;
-      document.getElementById('labelMonths').textContent = months === 1 ? 'Mês' : 'Meses';
-      document.getElementById('countDays').textContent = days;
-      document.getElementById('labelDays').textContent = days === 1 ? 'Dia' : 'Dias';
-      document.getElementById('countHours').textContent = String(now.getHours()).padStart(2, '0');
-      document.getElementById('countMinutes').textContent = String(now.getMinutes()).padStart(2, '0');
-      document.getElementById('countSeconds').textContent = String(now.getSeconds()).padStart(2, '0');
+      setText('countYears', String(Math.max(0, years)));
+      setText('countMonths', String(Math.max(0, months)));
+      setText('labelMonths', months === 1 ? 'Mês' : 'Meses');
+      setText('countDays', String(Math.max(0, days)));
+      setText('labelDays', days === 1 ? 'Dia' : 'Dias');
+      setText('countHours', String(Math.max(0, hours)).padStart(2, '0'));
+      setText('countMinutes', String(Math.max(0, minutes)).padStart(2, '0'));
+      setText('countSeconds', String(Math.max(0, seconds)).padStart(2, '0'));
     }
 
-    /* =====================================================================
-       CONEXÃO FIREBASE + FALLBACK LOCAL
-       ===================================================================== */
-    function getPublicCol(name) {
-      return collection(db, 'artifacts', appId, 'public', 'data', name);
-    }
-
-    function getPublicDoc(name, id) {
-      return doc(db, 'artifacts', appId, 'public', 'data', name, id);
-    }
-
-    async function initStorage() {
-      if (!activeFirebaseConfig) {
-        useCloud = false;
-        setSyncStatus('local', 'modo local');
-        moments = loadLocal(LOCAL_KEYS.moments);
-        notes = loadLocal(LOCAL_KEYS.notes);
-        plans = loadLocal(LOCAL_KEYS.plans);
-        datesList = loadLocal(LOCAL_KEYS.dates);
-        renderTimeline();
-        renderNotes();
-        renderPlans();
-        renderCalendar();
-        return;
-      }
-
-      try {
-        setSyncStatus('connecting', 'conectando...');
-        const app = initializeApp(activeFirebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        currentUser = auth.currentUser;
-        useCloud = true;
-        setSyncStatus('cloud', 'sincronizado');
-
-        onSnapshot(getPublicCol('moments'), (snap) => {
-          moments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderTimeline();
-        });
-
-        onSnapshot(getPublicCol('notes'), (snap) => {
-          notes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderNotes();
-        });
-
-        onSnapshot(getPublicCol('plans'), (snap) => {
-          plans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderPlans();
-        });
-
-        onSnapshot(getPublicCol('dates'), (snap) => {
-          datesList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderCalendar();
-          if (selectedCalDate) renderDateDetails(selectedCalDate, false);
-        });
-      } catch (err) {
-        console.error('Firebase indisponível, usando fallback local:', err);
-        useCloud = false;
-        setSyncStatus('local', 'modo local');
-        moments = loadLocal(LOCAL_KEYS.moments);
-        notes = loadLocal(LOCAL_KEYS.notes);
-        plans = loadLocal(LOCAL_KEYS.plans);
-        datesList = loadLocal(LOCAL_KEYS.dates);
-        renderTimeline();
-        renderNotes();
-        renderPlans();
-        renderCalendar();
+    function startCounter() {
+      updateCounter();
+      if (!counterTimer) {
+        counterTimer = setInterval(updateCounter, 1000);
       }
     }
 
     /* =====================================================================
-       3. LINHA DO TEMPO HORIZONTAL
+       LINHA DO TEMPO HORIZONTAL
        ===================================================================== */
+    let activeMomentForModal = null;
+
     function getAllMomentsSorted() {
-      return [SEED_MOMENT, ...moments].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const merged = [SEED_MOMENT, ...moments.filter((m) => m.id !== SEED_MOMENT.id)];
+      return merged.sort((a, b) => {
+        const cmp = String(a.date || '').localeCompare(String(b.date || ''));
+        if (cmp !== 0) return cmp;
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
     }
 
     function renderTimeline() {
       const container = document.getElementById('horizontalTimeline');
-      const all = getAllMomentsSorted();
+      if (!container) return;
+      const items = getAllMomentsSorted();
+      container.innerHTML = '';
 
-      container.innerHTML = all
-        .map((m) => {
-          const thumbHTML = m.image
-            ? `<img
-                 src="${escapeHTML(m.image)}"
-                 alt="${escapeHTML(m.title)}"
-                 data-fallback="true"
-                 class="h-full w-full rounded-full object-cover object-center transition duration-500 group-hover:brightness-110"
-               />`
-            : `<div class="flex h-full w-full items-center justify-center rounded-full bg-midnight-800/80 text-champagne-300/70">
-                 <span class="font-serif text-lg italic">✦</span>
-               </div>`;
+      items.forEach((item, idx) => {
+        const caption = item.caption || item.description || '';
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'group relative flex w-56 shrink-0 flex-col text-left focus:outline-none sm:w-64';
 
-          return `
-            <div class="group flex shrink-0 flex-col items-center">
-              <button
-                type="button"
-                data-open-moment="${escapeHTML(m.id)}"
-                class="relative h-24 w-24 overflow-hidden rounded-full border border-champagne-300/45 bg-midnight-900 p-1 shadow-lg transition duration-300 hover:scale-105 hover:border-champagne-300 sm:h-28 sm:w-28"
-                aria-label="Abrir ${escapeHTML(m.title)}"
-              >
-                ${thumbHTML}
-              </button>
-              <span class="mt-3 text-[10px] uppercase tracking-[0.2em] text-champagne-300/85">${formatDateBR(m.date)}</span>
-              <span class="mt-0.5 max-w-[140px] text-center font-serif text-lg font-light leading-snug text-ivory/90">${escapeHTML(m.title)}</span>
-            </div>
-          `;
-        })
-        .join('');
+        card.innerHTML = `
+          <div class="relative mb-4 flex items-center">
+            <span class="relative z-10 h-2.5 w-2.5 rounded-full border border-champagne-300 bg-midnight-950 transition group-hover:scale-125 group-hover:bg-champagne-300"></span>
+            ${idx < items.length - 1 ? '<span class="ml-2 h-px flex-1 bg-champagne-300/20"></span>' : ''}
+          </div>
+          <p class="text-[10px] uppercase tracking-[0.22em] text-champagne-300/90">${escapeHTML(formatDateBR(item.date))}</p>
+          <div class="mt-2.5 overflow-hidden rounded-xl border border-champagne-300/15 bg-midnight-950/90">
+            <img
+              src="${escapeHTML(item.image || FALLBACK_PHOTO_SVG)}"
+              alt="${escapeHTML(item.title)}"
+              loading="lazy"
+              class="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+          </div>
+          <h3 class="mt-3 font-serif text-xl font-normal text-ivory transition group-hover:text-champagne-200">${escapeHTML(item.title)}</h3>
+          ${caption ? `<p class="mt-1 line-clamp-2 text-xs leading-relaxed text-ivory/55">${escapeHTML(caption)}</p>` : ''}
+        `;
 
-      container.querySelectorAll('img[data-fallback]').forEach((img) => {
-        const applyFallback = () => {
-          img.src = FALLBACK_PHOTO_SVG;
-        };
-        img.addEventListener('error', applyFallback, { once: true });
-        if (img.complete && img.naturalWidth === 0) {
-          applyFallback();
+        const imgEl = card.querySelector('img');
+        if (imgEl) {
+          imgEl.addEventListener('error', () => {
+            if (imgEl.src !== FALLBACK_PHOTO_SVG) imgEl.src = FALLBACK_PHOTO_SVG;
+          });
         }
-      });
 
-      container.querySelectorAll('[data-open-moment]').forEach((btn) => {
-        btn.addEventListener('click', () => openMomentDetail(btn.dataset.openMoment));
+        card.addEventListener('click', () => openMomentDetailModal(item));
+        container.appendChild(card);
       });
     }
 
-    function openMomentDetail(id) {
-      const m = getAllMomentsSorted().find((item) => String(item.id) === String(id));
-      if (!m) return;
-
+    function openMomentDetailModal(item) {
+      activeMomentForModal = item;
       const imgWrap = document.getElementById('modalMomentImgWrap');
-      const img = document.getElementById('modalMomentImage');
-      if (m.image) {
-        imgWrap.classList.remove('hidden');
-        img.onerror = () => {
-          img.onerror = null;
-          img.src = FALLBACK_PHOTO_SVG;
-        };
-        img.src = m.image;
-      } else {
-        imgWrap.classList.add('hidden');
+      const imgEl = document.getElementById('modalMomentImage');
+      const dateEl = document.getElementById('modalMomentDate');
+      const titleEl = document.getElementById('modalMomentTitle');
+      const descEl = document.getElementById('modalMomentDesc');
+      const deleteWrap = document.getElementById('modalDeleteWrap');
+      const deleteBtn = document.getElementById('modalDeleteBtn');
+
+      if (imgEl && imgWrap) {
+        if (item.image) {
+          imgWrap.classList.remove('hidden');
+          imgEl.src = item.image;
+          imgEl.onerror = () => {
+            imgEl.onerror = null;
+            imgEl.src = FALLBACK_PHOTO_SVG;
+          };
+        } else {
+          imgWrap.classList.add('hidden');
+          imgEl.src = '';
+        }
       }
 
-      document.getElementById('modalMomentDate').textContent = formatDateBR(m.date);
-      document.getElementById('modalMomentTitle').textContent = m.title;
-      document.getElementById('modalMomentDesc').textContent = m.caption || '';
-
-      const delWrap = document.getElementById('modalDeleteWrap');
-      const delBtn = document.getElementById('modalDeleteBtn');
-      const editBtn = document.getElementById('modalEditBtn');
-
-      if (!m.isSeed) {
-        delWrap.classList.remove('hidden');
-        editBtn.onclick = () => {
-          closeModal('momentModal');
-          editingMomentId = m.id;
-          document.getElementById('momentDate').value = m.date || '';
-          document.getElementById('momentTitle').value = m.title || '';
-          document.getElementById('momentDesc').value = m.caption || '';
-          pendingMomentImage = m.image || '';
-          if (pendingMomentImage) {
-            document.getElementById('momentPreviewImg').src = pendingMomentImage;
-            document.getElementById('momentPreviewWrap').classList.remove('hidden');
-            document.getElementById('momentPreviewWrap').classList.add('flex');
-          } else {
-            clearMomentPhoto();
-          }
-          document.getElementById('momentSubmitBtn').textContent = 'Salvar alterações';
-          openModal('addMomentModal');
-        };
-        delBtn.onclick = async () => {
-          await deleteMoment(m.id);
-          closeModal('momentModal');
-        };
-      } else {
-        delWrap.classList.add('hidden');
+      if (dateEl) dateEl.textContent = formatDateBR(item.date);
+      if (titleEl) titleEl.textContent = item.title || '';
+      if (descEl) descEl.textContent = item.caption || item.description || '';
+      if (deleteWrap) deleteWrap.classList.toggle('hidden', Boolean(item.isSeed));
+      if (deleteBtn) {
+        deleteBtn.dataset.armed = '0';
+        deleteBtn.textContent = 'Remover este momento';
+        deleteBtn.classList.remove('text-rose-300');
       }
 
       openModal('momentModal');
     }
 
-    async function deleteMoment(id) {
-      if (useCloud && currentUser) {
+    function openAddMomentModal(momentToEdit = null) {
+      const heading = document.querySelector('#addMomentModal h3');
+      const submitBtn = document.getElementById('momentSubmitBtn');
+      const dateInput = document.getElementById('momentDate');
+      const titleInput = document.getElementById('momentTitle');
+      const descInput = document.getElementById('momentDesc');
+      const fileInput = document.getElementById('momentFile');
+      const previewWrap = document.getElementById('momentPreviewWrap');
+      const previewImg = document.getElementById('momentPreviewImg');
+
+      if (fileInput) fileInput.value = '';
+
+      if (momentToEdit) {
+        editingMomentId = momentToEdit.id;
+        pendingMomentImage = momentToEdit.image || '';
+        if (heading) heading.textContent = 'Editar momento';
+        if (submitBtn) submitBtn.textContent = 'Salvar alterações';
+        if (dateInput) dateInput.value = momentToEdit.date || '';
+        if (titleInput) titleInput.value = momentToEdit.title || '';
+        if (descInput) descInput.value = momentToEdit.caption || momentToEdit.description || '';
+      } else {
+        editingMomentId = null;
+        pendingMomentImage = '';
+        if (heading) heading.textContent = 'Novo momento';
+        if (submitBtn) submitBtn.textContent = 'Salvar momento';
+        if (dateInput) dateInput.value = toISODateLocal(new Date());
+        if (titleInput) titleInput.value = '';
+        if (descInput) descInput.value = '';
+      }
+
+      if (pendingMomentImage && previewWrap && previewImg) {
+        previewImg.src = pendingMomentImage;
+        previewWrap.classList.remove('hidden');
+        previewWrap.classList.add('flex');
+      } else if (previewWrap) {
+        previewWrap.classList.add('hidden');
+        previewWrap.classList.remove('flex');
+      }
+
+      openModal('addMomentModal');
+    }
+
+    function setupTimelineHandlers() {
+      const openBtn = document.getElementById('openAddMomentBtn');
+      const editBtn = document.getElementById('modalEditBtn');
+      const deleteBtn = document.getElementById('modalDeleteBtn');
+      const fileInput = document.getElementById('momentFile');
+      const clearPhotoBtn = document.getElementById('clearMomentPhotoBtn');
+      const form = document.getElementById('momentForm');
+
+      if (openBtn) openBtn.addEventListener('click', () => openAddMomentModal(null));
+
+      if (editBtn) {
+        editBtn.addEventListener('click', () => {
+          if (!activeMomentForModal || activeMomentForModal.isSeed) return;
+          const target = activeMomentForModal;
+          closeModal('momentModal');
+          openAddMomentModal(target);
+        });
+      }
+
+      wireConfirmClick(deleteBtn, 'Remover este momento', 'Confirmar remoção?', async () => {
+        if (!activeMomentForModal || activeMomentForModal.isSeed) return;
+        const id = activeMomentForModal.id;
         try {
-          await deleteDoc(getPublicDoc('moments', id));
+          if (useCloud) {
+            await deleteDoc(doc(getColRef('moments'), id));
+          } else {
+            moments = moments.filter((m) => m.id !== id);
+            saveLocal(LOCAL_KEYS.moments, moments);
+            renderTimeline();
+          }
+          closeModal('momentModal');
           showToast('Momento removido.');
         } catch (err) {
           console.error(err);
-          showToast('Não foi possível remover o momento.', true);
+          showToast('Erro ao remover momento.', true);
         }
-      } else {
-        moments = moments.filter((m) => m.id !== id);
-        saveLocal(LOCAL_KEYS.moments, moments);
-        renderTimeline();
-        showToast('Momento removido.');
+      });
+
+      if (fileInput) {
+        fileInput.addEventListener('change', async () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          if (file.size > MAX_IMAGE_FILE_BYTES) {
+            showToast('Escolha uma foto de até 8 MB.', true);
+            fileInput.value = '';
+            return;
+          }
+          try {
+            showToast('Preparando foto...');
+            pendingMomentImage = await compressImageFile(file);
+            const previewWrap = document.getElementById('momentPreviewWrap');
+            const previewImg = document.getElementById('momentPreviewImg');
+            if (previewImg) previewImg.src = pendingMomentImage;
+            if (previewWrap) {
+              previewWrap.classList.remove('hidden');
+              previewWrap.classList.add('flex');
+            }
+          } catch (err) {
+            console.error(err);
+            showToast('Não foi possível processar a imagem.', true);
+          }
+        });
+      }
+
+      if (clearPhotoBtn) {
+        clearPhotoBtn.addEventListener('click', () => {
+          pendingMomentImage = '';
+          if (fileInput) fileInput.value = '';
+          const previewWrap = document.getElementById('momentPreviewWrap');
+          if (previewWrap) {
+            previewWrap.classList.add('hidden');
+            previewWrap.classList.remove('flex');
+          }
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const submitBtn = document.getElementById('momentSubmitBtn');
+          const date = document.getElementById('momentDate').value;
+          const title = document.getElementById('momentTitle').value.trim();
+          const caption = document.getElementById('momentDesc').value.trim();
+          if (!date || !title) return;
+
+          if (submitBtn) submitBtn.disabled = true;
+          try {
+            if (editingMomentId) {
+              const payload = { date, title, caption, image: pendingMomentImage || '' };
+              if (useCloud) {
+                await updateDoc(doc(getColRef('moments'), editingMomentId), payload);
+              } else {
+                moments = moments.map((m) => (m.id === editingMomentId ? { ...m, ...payload } : m));
+                saveLocal(LOCAL_KEYS.moments, moments);
+                renderTimeline();
+              }
+              showToast('Momento atualizado.');
+            } else {
+              const payload = {
+                date,
+                title,
+                caption,
+                image: pendingMomentImage || '',
+                createdAt: Date.now(),
+              };
+              if (useCloud) {
+                await addDoc(getColRef('moments'), payload);
+              } else {
+                moments.push({ id: `local-${Date.now()}`, ...payload });
+                saveLocal(LOCAL_KEYS.moments, moments);
+                renderTimeline();
+              }
+              showToast('Momento salvo na linha do tempo.');
+            }
+            closeModal('addMomentModal');
+          } catch (err) {
+            console.error(err);
+            showToast('Erro ao salvar momento.', true);
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        });
       }
     }
-
-    // Modal de adicionar momento
-    document.getElementById('openAddMomentBtn').addEventListener('click', () => {
-      editingMomentId = null;
-      document.getElementById('momentForm').reset();
-      document.getElementById('momentSubmitBtn').textContent = 'Salvar momento';
-      clearMomentPhoto();
-      openModal('addMomentModal');
-    });
-
-    function clearMomentPhoto() {
-      pendingMomentImage = '';
-      document.getElementById('momentFile').value = '';
-      document.getElementById('momentPreviewWrap').classList.add('hidden');
-      document.getElementById('momentPreviewWrap').classList.remove('flex');
-    }
-
-    document.getElementById('clearMomentPhotoBtn').addEventListener('click', clearMomentPhoto);
-
-    document.getElementById('momentFile').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (file.size > MAX_IMAGE_FILE_BYTES) {
-        showToast('Escolha uma foto de até 8 MB.', true);
-        e.target.value = '';
-        return;
-      }
-      try {
-        pendingMomentImage = await compressImage(file, 1000, 0.76);
-        document.getElementById('momentPreviewImg').src = pendingMomentImage;
-        document.getElementById('momentPreviewWrap').classList.remove('hidden');
-        document.getElementById('momentPreviewWrap').classList.add('flex');
-      } catch (err) {
-        showToast('Não foi possível processar essa imagem.', true);
-      }
-    });
-
-    document.getElementById('momentForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('momentSubmitBtn');
-      const date = document.getElementById('momentDate').value;
-      const title = document.getElementById('momentTitle').value.trim();
-      const caption = document.getElementById('momentDesc').value.trim();
-      if (!date || !title) return;
-
-      btn.disabled = true;
-      btn.textContent = 'Salvando...';
-
-      const payload = {
-        date,
-        title,
-        caption,
-        image: pendingMomentImage || '',
-      };
-
-      try {
-        if (editingMomentId) {
-          if (useCloud && currentUser) {
-            await updateDoc(getPublicDoc('moments', editingMomentId), payload);
-          } else {
-            moments = moments.map((m) => (m.id === editingMomentId ? { ...m, ...payload } : m));
-            saveLocal(LOCAL_KEYS.moments, moments);
-            renderTimeline();
-          }
-          showToast('Momento atualizado.');
-        } else {
-          payload.createdAt = Date.now();
-          if (useCloud && currentUser) {
-            await addDoc(getPublicCol('moments'), payload);
-          } else {
-            moments.push({ id: 'm-' + Date.now(), ...payload });
-            saveLocal(LOCAL_KEYS.moments, moments);
-            renderTimeline();
-          }
-          showToast('Momento guardado na linha do tempo.');
-        }
-        editingMomentId = null;
-        closeModal('addMomentModal');
-      } catch (err) {
-        console.error(err);
-        showToast('Erro ao salvar. Tente uma foto menor.', true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Salvar momento';
-      }
-    });
 
     /* =====================================================================
-       4. MURAL DO CARINHO
+       MURAL DO CARINHO
        ===================================================================== */
     function renderNotes() {
       const grid = document.getElementById('notesGrid');
+      if (!grid) return;
       const sorted = [...notes].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       if (!sorted.length) {
-        grid.innerHTML = `<p class="text-xs italic text-ivory/35 sm:col-span-2 lg:col-span-3">Nenhum recado fixado ainda.</p>`;
+        grid.innerHTML =
+          '<p class="col-span-full py-6 text-center text-xs italic text-ivory/35">Nenhum recado fixado ainda. Deixe o primeiro acima.</p>';
         return;
       }
 
-      grid.innerHTML = sorted
-        .map((n) => {
-          const initial = (n.author || 'E').charAt(0).toUpperCase();
-          const photoHTML = n.image
-            ? `<button type="button" data-preview-note-img="${escapeHTML(n.id)}" class="mt-3.5 block w-full overflow-hidden rounded-xl border border-champagne-300/15">
-                 <img src="${escapeHTML(n.image)}" alt="Foto do recado" class="max-h-52 w-full object-cover transition duration-500 hover:scale-[1.03]" />
-               </button>`
-            : '';
+      grid.innerHTML = '';
+      sorted.forEach((note) => {
+        const author = note.author || 'Eduardo';
+        const initial = author.charAt(0).toUpperCase();
+        const created = note.createdAt ? new Date(note.createdAt).toLocaleDateString('pt-BR') : '';
+        const card = document.createElement('article');
+        card.className = 'editorial-card flex flex-col justify-between rounded-2xl p-5';
 
-          return `
-            <article class="editorial-card flex flex-col justify-between rounded-2xl p-5">
-              <div>
-                <p class="font-serif text-xl font-light leading-relaxed text-ivory/95">“${escapeHTML(n.text)}”</p>
-                ${photoHTML}
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="flex h-6 w-6 items-center justify-center rounded-full border border-champagne-300/35 font-serif text-xs italic text-champagne-300">${escapeHTML(initial)}</span>
+                <span class="text-xs tracking-wide text-champagne-200">${escapeHTML(author)}</span>
               </div>
-              <div class="mt-5 flex items-center justify-between border-t border-champagne-300/10 pt-3 text-[11px]">
-                <div class="flex items-center gap-2">
-                  <span class="flex h-5 w-5 items-center justify-center rounded-full border border-champagne-300/35 font-serif text-[11px] italic text-champagne-300">${initial}</span>
-                  <span class="text-champagne-300/90">${escapeHTML(n.author)}</span>
-                  <span class="text-ivory/35">· ${escapeHTML(n.dateLabel || '')}</span>
-                </div>
-                <div class="flex items-center gap-3">
-                  <button
-                    type="button"
-                    data-edit-note="${escapeHTML(n.id)}"
-                    class="text-[10px] tracking-wide text-champagne-300/65 transition hover:text-champagne-200"
-                  >
-                    editar
-                  </button>
-                  <button
-                    type="button"
-                    data-delete-note="${escapeHTML(n.id)}"
-                    class="text-[10px] tracking-wide text-ivory/35 transition hover:text-rose-300"
-                  >
-                    apagar
-                  </button>
-                </div>
-              </div>
-            </article>
-          `;
-        })
-        .join('');
+              <span class="text-[10px] tracking-wide text-ivory/35">${escapeHTML(created)}</span>
+            </div>
+            <p class="mt-3.5 whitespace-pre-line text-sm leading-relaxed text-ivory/85">${escapeHTML(note.text || '')}</p>
+            ${
+              note.image
+                ? `<button type="button" class="note-photo-btn mt-4 block w-full overflow-hidden rounded-xl border border-champagne-300/15 bg-midnight-950">
+                     <img src="${escapeHTML(note.image)}" alt="Foto do recado" loading="lazy" class="max-h-48 w-full object-cover transition duration-500 hover:scale-105" />
+                   </button>`
+                : ''
+            }
+          </div>
+          <div class="mt-4 flex items-center justify-end gap-4 border-t border-champagne-300/10 pt-3 text-[11px]">
+            <button type="button" class="note-edit-btn text-champagne-300/70 transition hover:text-champagne-200">Editar</button>
+            <button type="button" class="note-delete-btn text-ivory/35 transition hover:text-rose-300">Remover</button>
+          </div>
+        `;
 
-      grid.querySelectorAll('[data-edit-note]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const note = notes.find((n) => String(n.id) === btn.dataset.editNote);
-          if (!note) return;
-          document.getElementById('editNoteId').value = note.id;
-          document.getElementById('editNoteAuthor').value = note.author || 'Eduardo';
-          document.getElementById('editNoteText').value = note.text || '';
-          openModal('editNoteModal');
-        });
-      });
+        const photoBtn = card.querySelector('.note-photo-btn');
+        if (photoBtn && note.image) {
+          photoBtn.addEventListener('click', () =>
+            openImagePreviewModal(note.image, `Recado de ${author}`, created)
+          );
+        }
 
-      grid.querySelectorAll('[data-delete-note]').forEach((btn) => {
-        btn.addEventListener('click', () => deleteNote(btn.dataset.deleteNote));
-      });
+        const editBtn = card.querySelector('.note-edit-btn');
+        if (editBtn) {
+          editBtn.addEventListener('click', () => {
+            document.getElementById('editNoteId').value = note.id;
+            document.getElementById('editNoteAuthor').value = author;
+            document.getElementById('editNoteText').value = note.text || '';
+            openModal('editNoteModal');
+          });
+        }
 
-      grid.querySelectorAll('[data-preview-note-img]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const note = notes.find((n) => String(n.id) === btn.dataset.previewNoteImg);
-          if (note && note.image) {
-            openFilePreview(`${note.author} · ${note.dateLabel || ''}`, 'Mural do carinho', note.image, 'image/jpeg');
+        const deleteBtn = card.querySelector('.note-delete-btn');
+        wireConfirmClick(deleteBtn, 'Remover', 'Confirmar?', async () => {
+          try {
+            if (useCloud) {
+              await deleteDoc(doc(getColRef('notes'), note.id));
+            } else {
+              notes = notes.filter((n) => n.id !== note.id);
+              saveLocal(LOCAL_KEYS.notes, notes);
+              renderNotes();
+            }
+            showToast('Recado removido.');
+          } catch (err) {
+            console.error(err);
+            showToast('Erro ao remover recado.', true);
           }
         });
+
+        grid.appendChild(card);
       });
     }
 
-    function clearNotePhoto() {
-      pendingNoteImage = '';
-      document.getElementById('noteFile').value = '';
-      document.getElementById('notePreviewWrap').classList.add('hidden');
-      document.getElementById('notePreviewWrap').classList.remove('flex');
+    function setupNotesHandlers() {
+      const form = document.getElementById('noteForm');
+      const fileInput = document.getElementById('noteFile');
+      const clearBtn = document.getElementById('clearNotePhotoBtn');
+      const editForm = document.getElementById('editNoteForm');
+
+      if (fileInput) {
+        fileInput.addEventListener('change', async () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          if (file.size > MAX_IMAGE_FILE_BYTES) {
+            showToast('Escolha uma foto de até 8 MB.', true);
+            fileInput.value = '';
+            return;
+          }
+          try {
+            showToast('Preparando foto...');
+            pendingNoteImage = await compressImageFile(file);
+            const wrap = document.getElementById('notePreviewWrap');
+            const img = document.getElementById('notePreviewImg');
+            if (img) img.src = pendingNoteImage;
+            if (wrap) {
+              wrap.classList.remove('hidden');
+              wrap.classList.add('flex');
+            }
+          } catch (err) {
+            console.error(err);
+            showToast('Não foi possível processar a imagem.', true);
+          }
+        });
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          pendingNoteImage = '';
+          if (fileInput) fileInput.value = '';
+          const wrap = document.getElementById('notePreviewWrap');
+          if (wrap) {
+            wrap.classList.add('hidden');
+            wrap.classList.remove('flex');
+          }
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const submitBtn = document.getElementById('noteSubmitBtn');
+          const author = document.getElementById('noteAuthor').value;
+          const textInput = document.getElementById('noteText');
+          const text = textInput.value.trim();
+          if (!text) return;
+
+          if (submitBtn) submitBtn.disabled = true;
+          try {
+            const payload = {
+              author,
+              text,
+              image: pendingNoteImage || '',
+              createdAt: Date.now(),
+            };
+            if (useCloud) {
+              await addDoc(getColRef('notes'), payload);
+            } else {
+              notes.unshift({ id: `local-${Date.now()}`, ...payload });
+              saveLocal(LOCAL_KEYS.notes, notes);
+              renderNotes();
+            }
+            textInput.value = '';
+            pendingNoteImage = '';
+            if (fileInput) fileInput.value = '';
+            const wrap = document.getElementById('notePreviewWrap');
+            if (wrap) {
+              wrap.classList.add('hidden');
+              wrap.classList.remove('flex');
+            }
+            showToast('Recado fixado no mural.');
+          } catch (err) {
+            console.error(err);
+            showToast('Erro ao fixar recado.', true);
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        });
+      }
+
+      if (editForm) {
+        editForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const id = document.getElementById('editNoteId').value;
+          const author = document.getElementById('editNoteAuthor').value;
+          const text = document.getElementById('editNoteText').value.trim();
+          const submitBtn = document.getElementById('editNoteSubmitBtn');
+          if (!id || !text) return;
+
+          if (submitBtn) submitBtn.disabled = true;
+          try {
+            if (useCloud) {
+              await updateDoc(doc(getColRef('notes'), id), { author, text });
+            } else {
+              notes = notes.map((n) => (n.id === id ? { ...n, author, text } : n));
+              saveLocal(LOCAL_KEYS.notes, notes);
+              renderNotes();
+            }
+            closeModal('editNoteModal');
+            showToast('Recado atualizado.');
+          } catch (err) {
+            console.error(err);
+            showToast('Erro ao atualizar recado.', true);
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        });
+      }
     }
-
-    document.getElementById('clearNotePhotoBtn').addEventListener('click', clearNotePhoto);
-
-    document.getElementById('noteFile').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (file.size > MAX_IMAGE_FILE_BYTES) {
-        showToast('Escolha uma foto de até 8 MB.', true);
-        e.target.value = '';
-        return;
-      }
-      try {
-        pendingNoteImage = await compressImage(file, 1000, 0.76);
-        document.getElementById('notePreviewImg').src = pendingNoteImage;
-        document.getElementById('notePreviewWrap').classList.remove('hidden');
-        document.getElementById('notePreviewWrap').classList.add('flex');
-      } catch {
-        showToast('Erro ao processar a foto.', true);
-      }
-    });
-
-    document.getElementById('noteForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('noteSubmitBtn');
-      const author = document.getElementById('noteAuthor').value;
-      const text = document.getElementById('noteText').value.trim();
-      if (!text) return;
-
-      btn.disabled = true;
-      btn.textContent = 'Fixando...';
-
-      const payload = {
-        author,
-        text,
-        image: pendingNoteImage || '',
-        dateLabel: new Date().toLocaleDateString('pt-BR'),
-        createdAt: Date.now(),
-      };
-
-      try {
-        if (useCloud && currentUser) {
-          await addDoc(getPublicCol('notes'), payload);
-        } else {
-          notes.push({ id: 'n-' + Date.now(), ...payload });
-          saveLocal(LOCAL_KEYS.notes, notes);
-          renderNotes();
-        }
-        document.getElementById('noteText').value = '';
-        clearNotePhoto();
-        showToast('Recado fixado.');
-      } catch (err) {
-        console.error(err);
-        showToast('Erro ao salvar o recado.', true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Fixar recado';
-      }
-    });
-
-    async function deleteNote(id) {
-      if (useCloud && currentUser) {
-        try {
-          await deleteDoc(getPublicDoc('notes', id));
-        } catch {
-          showToast('Erro ao apagar recado.', true);
-        }
-      } else {
-        notes = notes.filter((n) => n.id !== id);
-        saveLocal(LOCAL_KEYS.notes, notes);
-        renderNotes();
-      }
-    }
-
-    document.getElementById('editNoteForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('editNoteId').value;
-      const author = document.getElementById('editNoteAuthor').value;
-      const text = document.getElementById('editNoteText').value.trim();
-      if (!id || !text) return;
-
-      const btn = document.getElementById('editNoteSubmitBtn');
-      btn.disabled = true;
-      try {
-        if (useCloud && currentUser) {
-          await updateDoc(getPublicDoc('notes', id), { author, text });
-        } else {
-          notes = notes.map((n) => (n.id === id ? { ...n, author, text } : n));
-          saveLocal(LOCAL_KEYS.notes, notes);
-          renderNotes();
-        }
-        closeModal('editNoteModal');
-        showToast('Recado atualizado.');
-      } catch (err) {
-        console.error(err);
-        showToast('Erro ao atualizar recado.', true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
 
     /* =====================================================================
-       4.5. CALENDÁRIO DE PRÓXIMOS DATES (FIREBASE)
+       PRÓXIMOS DATES (CALENDÁRIO)
        ===================================================================== */
+    function renderDateDetails(isoDate, containerId, labelId) {
+      const container = document.getElementById(containerId);
+      const label = document.getElementById(labelId);
+      if (label) label.textContent = isoDate ? formatDateBR(isoDate) : 'Selecione um dia';
+      if (!container) return;
+
+      if (!isoDate) {
+        container.innerHTML =
+          '<p class="text-xs text-ivory/50">Clique em um dia do calendário para ver ou adicionar um date.</p>';
+        return;
+      }
+
+      const dayItems = datesList
+        .filter((d) => d.date === isoDate)
+        .sort((a, b) => String(a.time || '99:99').localeCompare(String(b.time || '99:99')));
+
+      if (!dayItems.length) {
+        container.innerHTML =
+          '<p class="text-xs italic text-ivory/40">Nada marcado para este dia ainda. Use o formulário abaixo para agendar.</p>';
+        return;
+      }
+
+      container.innerHTML = '';
+      dayItems.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-start justify-between gap-3 rounded-xl border border-champagne-300/20 bg-midnight-950/75 p-3.5';
+        row.innerHTML = `
+          <div class="min-w-0">
+            ${item.time ? `<p class="text-[10px] uppercase tracking-[0.2em] text-champagne-300">${escapeHTML(item.time)}</p>` : ''}
+            <p class="mt-0.5 text-sm text-ivory">${escapeHTML(item.title || '')}</p>
+          </div>
+          <button type="button" class="date-del-btn shrink-0 text-[11px] text-ivory/35 transition hover:text-rose-300">Remover</button>
+        `;
+
+        const delBtn = row.querySelector('.date-del-btn');
+        wireConfirmClick(delBtn, 'Remover', 'Confirmar?', async () => {
+          try {
+            if (useCloud) {
+              await deleteDoc(doc(getColRef('dates'), item.id));
+            } else {
+              datesList = datesList.filter((d) => d.id !== item.id);
+              saveLocal(LOCAL_KEYS.dates, datesList);
+              renderCalendar();
+            }
+            showToast('Date removido.');
+            const modal = document.getElementById('dateDetailModal');
+            if (modal && !modal.classList.contains('hidden')) {
+              renderDateDetails(isoDate, 'dateDetailModalBody', 'dateDetailModalLabel');
+            }
+          } catch (err) {
+            console.error(err);
+            showToast('Erro ao remover date.', true);
+          }
+        });
+
+        container.appendChild(row);
+      });
+    }
+
     function renderCalendar() {
+      const grid = document.getElementById('calGrid');
+      const monthLabel = document.getElementById('calMonthLabel');
+      if (!grid || !monthLabel) return;
+
       const year = calCursor.getFullYear();
       const month = calCursor.getMonth();
-      const monthName = calCursor.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-      document.getElementById('calMonthLabel').textContent = monthName;
+      monthLabel.textContent = calCursor.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
-      const firstDay = new Date(year, month, 1).getDay();
+      const firstDayWeekday = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const grid = document.getElementById('calGrid');
+      const todayIso = toISODateLocal(new Date());
       const markedSet = new Set(datesList.map((d) => d.date));
 
-      let html = '';
-      for (let i = 0; i < firstDay; i++) {
-        html += `<div></div>`;
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDayWeekday; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'h-10 sm:h-11';
+        grid.appendChild(blank);
       }
+
       for (let day = 1; day <= daysInMonth; day++) {
         const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const isMarked = markedSet.has(iso);
-        const isSelected = selectedCalDate === iso;
-        html += `
-          <button
-            type="button"
-            data-cal-date="${iso}"
-            class="flex h-10 items-center justify-center rounded-xl text-xs transition sm:h-11 ${
-              isMarked
-                ? 'cal-day-marked hover:brightness-110'
-                : 'border border-transparent text-ivory/70 hover:border-champagne-300/25 hover:bg-midnight-800/70'
-            } ${isSelected ? 'ring-1 ring-champagne-200' : ''}"
-          >
-            ${day}
-          </button>
-        `;
-      }
-      grid.innerHTML = html;
+        const isSelected = iso === selectedCalDate;
+        const isToday = iso === todayIso;
 
-      grid.querySelectorAll('[data-cal-date]').forEach((btn) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(day);
+        btn.className = [
+          'flex h-10 w-full items-center justify-center rounded-xl text-xs transition sm:h-11',
+          isMarked ? 'cal-day-marked font-normal' : 'text-ivory/75 hover:bg-midnight-800/80',
+          isSelected ? 'ring-1 ring-champagne-300' : '',
+          isToday && !isMarked ? 'border border-champagne-300/35 text-champagne-200' : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
+
         btn.addEventListener('click', () => {
-          selectedCalDate = btn.dataset.calDate;
-          document.getElementById('dateInputDay').value = selectedCalDate;
+          selectedCalDate = iso;
+          const dayInput = document.getElementById('dateInputDay');
+          if (dayInput) dayInput.value = iso;
           renderCalendar();
-          renderDateDetails(selectedCalDate, window.innerWidth < 768);
+          renderDateDetails(iso, 'dateDetailDesktop', 'selectedDateLabel');
+          if (window.innerWidth < 768) {
+            renderDateDetails(iso, 'dateDetailModalBody', 'dateDetailModalLabel');
+            openModal('dateDetailModal');
+          }
         });
-      });
-    }
 
-    function renderDateDetails(iso, openMobileModal = false) {
-      const items = datesList
-        .filter((d) => d.date === iso)
-        .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-      const label = formatDateBR(iso);
+        grid.appendChild(btn);
+      }
 
-      const content = items.length
-        ? items
-            .map(
-              (d) => `
-              <div class="flex items-start justify-between gap-3 rounded-xl border border-champagne-300/20 bg-midnight-950/75 p-3.5">
-                <div>
-                  <p class="text-xs font-normal text-ivory">${escapeHTML(d.title)}</p>
-                  ${d.time ? `<p class="mt-0.5 text-[11px] text-champagne-300/85">às ${escapeHTML(d.time)}</p>` : ''}
-                </div>
-                <button type="button" data-del-date="${escapeHTML(d.id)}" class="text-[10px] text-ivory/35 hover:text-rose-300">remover</button>
-              </div>`
-            )
-            .join('')
-        : `<p class="text-xs italic text-ivory/40">Nada marcado para este dia ainda.</p>`;
-
-      document.getElementById('selectedDateLabel').textContent = label;
-      const desktopBox = document.getElementById('dateDetailDesktop');
-      desktopBox.innerHTML = content;
-      desktopBox.querySelectorAll('[data-del-date]').forEach((btn) => {
-        btn.addEventListener('click', () => deleteDateItem(btn.dataset.delDate));
-      });
-
-      if (openMobileModal) {
-        document.getElementById('dateDetailModalLabel').textContent = label;
-        const modalBody = document.getElementById('dateDetailModalBody');
-        modalBody.innerHTML = content;
-        modalBody.querySelectorAll('[data-del-date]').forEach((btn) => {
-          btn.addEventListener('click', () => deleteDateItem(btn.dataset.delDate));
-        });
-        openModal('dateDetailModal');
+      if (selectedCalDate) {
+        renderDateDetails(selectedCalDate, 'dateDetailDesktop', 'selectedDateLabel');
       }
     }
 
-    document.getElementById('calPrevBtn').addEventListener('click', () => {
-      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
-      renderCalendar();
-    });
-    document.getElementById('calNextBtn').addEventListener('click', () => {
-      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
-      renderCalendar();
-    });
+    function setupCalendarHandlers() {
+      const prevBtn = document.getElementById('calPrevBtn');
+      const nextBtn = document.getElementById('calNextBtn');
+      const form = document.getElementById('dateForm');
+      const dayInput = document.getElementById('dateInputDay');
 
-    document.getElementById('dateForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const date = document.getElementById('dateInputDay').value;
-      const time = document.getElementById('dateInputTime').value;
-      const title = document.getElementById('dateInputTitle').value.trim();
-      if (!date || !title) return;
+      if (dayInput && !dayInput.value) {
+        const todayIso = toISODateLocal(new Date());
+        dayInput.value = todayIso;
+        selectedCalDate = todayIso;
+      }
 
-      const payload = { date, time, title, createdAt: Date.now() };
-      try {
-        if (useCloud && currentUser) {
-          await addDoc(getPublicCol('dates'), payload);
-        } else {
-          datesList.push({ id: 'd-' + Date.now(), ...payload });
-          saveLocal(LOCAL_KEYS.dates, datesList);
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
           renderCalendar();
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+          renderCalendar();
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const date = document.getElementById('dateInputDay').value;
+          const time = document.getElementById('dateInputTime').value;
+          const titleInput = document.getElementById('dateInputTitle');
+          const title = titleInput.value.trim();
+          if (!date || !title) return;
+
+          try {
+            const payload = { date, time: time || '', title, createdAt: Date.now() };
+            if (useCloud) {
+              await addDoc(getColRef('dates'), payload);
+            } else {
+              datesList.push({ id: `local-${Date.now()}`, ...payload });
+              saveLocal(LOCAL_KEYS.dates, datesList);
+            }
+
+            selectedCalDate = date;
+            const [y, m] = date.split('-').map(Number);
+            if (y && m) calCursor = new Date(y, m - 1, 1);
+            titleInput.value = '';
+            document.getElementById('dateInputTime').value = '';
+            renderCalendar();
+            showToast('Date marcado no calendário.');
+          } catch (err) {
+            console.error(err);
+            showToast('Erro ao marcar date.', true);
+          }
+        });
+      }
+    }
+
+    /* =====================================================================
+       PLANOS FUTUROS (2027) — LINKS & ARQUIVOS COM CHUNKING AUTOMÁTICO
+       ===================================================================== */
+    function getFileBadge(item) {
+      if (item.type === 'link') return 'LINK';
+      const name = item.fileName || item.title || '';
+      const ext = name.includes('.') ? name.split('.').pop().toUpperCase().slice(0, 4) : 'ARQ';
+      return ext;
+    }
+
+    async function resolvePlanFileUrl(item) {
+      if (item.dataUrl) {
+        return { url: item.dataUrl, isBlob: false };
+      }
+      if (item.isChunked && useCloud) {
+        const snap = await getDocs(getPlanChunksColRef(item.id));
+        const parts = snap.docs
+          .map((d) => d.data())
+          .sort((a, b) => (a.index || 0) - (b.index || 0))
+          .map((p) => p.data || '');
+        if (!parts.length) {
+          throw new Error('Arquivo incompleto no servidor.');
         }
-        selectedCalDate = date;
-        document.getElementById('dateInputTitle').value = '';
-        document.getElementById('dateInputTime').value = '';
-        renderDateDetails(date, false);
-        showToast('Date marcado no calendário!');
+        const blob = base64ChunksToBlob(parts, item.mimeType);
+        return { url: URL.createObjectURL(blob), isBlob: true };
+      }
+      throw new Error('Arquivo indisponível neste dispositivo.');
+    }
+
+    async function openPlanPreview(item) {
+      const subEl = document.getElementById('previewSubtitle');
+      const titleEl = document.getElementById('previewTitle');
+      const bodyEl = document.getElementById('previewBody');
+      if (!bodyEl) return;
+
+      if (subEl) subEl.textContent = item.owner === 'maria' ? 'Planos 2027 · Maria' : 'Planos 2027 · Eduardo';
+      if (titleEl) titleEl.textContent = item.title || item.fileName || 'Arquivo';
+      bodyEl.innerHTML = '<p class="text-xs tracking-wide text-ivory/55">Carregando arquivo...</p>';
+      openModal('filePreviewModal');
+
+      try {
+        const { url, isBlob } = await resolvePlanFileUrl(item);
+        if (isBlob) activePreviewBlobUrl = url;
+        bodyEl.innerHTML = '';
+
+        const mime = item.mimeType || '';
+        const lowerName = (item.fileName || item.title || '').toLowerCase();
+
+        if (mime.startsWith('image/')) {
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = item.title || 'Prévia';
+          img.className = 'max-h-[74vh] max-w-full rounded-lg object-contain';
+          bodyEl.appendChild(img);
+        } else if (mime === 'application/pdf' || lowerName.endsWith('.pdf')) {
+          const iframe = document.createElement('iframe');
+          iframe.src = url;
+          iframe.title = item.title || 'PDF';
+          iframe.className = 'h-[72vh] w-full rounded-lg bg-white';
+          bodyEl.appendChild(iframe);
+        } else {
+          bodyEl.innerHTML = `
+            <div class="max-w-sm space-y-4 text-center">
+              <p class="text-sm text-ivory/75">Pré-visualização direta não disponível para este formato no navegador.</p>
+              <a href="${escapeHTML(url)}" download="${escapeHTML(item.fileName || item.title || 'arquivo')}" class="inline-flex rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs text-champagne-200 transition hover:border-champagne-300">
+                Baixar arquivo
+              </a>
+            </div>
+          `;
+        }
       } catch (err) {
         console.error(err);
-        showToast('Erro ao salvar o date.', true);
-      }
-    });
-
-    async function deleteDateItem(id) {
-      if (useCloud && currentUser) {
-        try {
-          await deleteDoc(getPublicDoc('dates', id));
-          showToast('Date removido.');
-        } catch {
-          showToast('Erro ao remover date.', true);
-        }
-      } else {
-        datesList = datesList.filter((d) => d.id !== id);
-        saveLocal(LOCAL_KEYS.dates, datesList);
-        renderCalendar();
-        if (selectedCalDate) renderDateDetails(selectedCalDate, false);
+        bodyEl.innerHTML = '<p class="text-xs text-rose-300">Não foi possível abrir este arquivo.</p>';
       }
     }
-    async function handlePlanFile(owner, file) {
-      const isImage = (file.type || '').startsWith('image/') || /\.(png|jpg|jpeg|webp)$/i.test(file.name);
 
-      if (isImage) {
-        if (file.size > MAX_IMAGE_FILE_BYTES) {
-          showToast('Essa imagem passa de 8 MB. Escolha uma foto menor ou use o link do Drive.', true);
-          return;
+    async function downloadPlanFile(item) {
+      try {
+        if (item.isChunked) showToast('Montando arquivo para download...');
+        const { url, isBlob } = await resolvePlanFileUrl(item);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = item.fileName || item.title || 'arquivo';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (isBlob) {
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
         }
-        try {
-          const compressed = await compressImage(file, 1000, 0.76);
-          await savePlanItem({
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao baixar arquivo.', true);
+      }
+    }
+
+    async function deletePlanItem(item) {
+      try {
+        if (useCloud) {
+          if (item.isChunked) {
+            const snap = await getDocs(getPlanChunksColRef(item.id));
+            await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+          }
+          await deleteDoc(doc(getColRef('plans'), item.id));
+        } else {
+          plans = plans.filter((p) => p.id !== item.id);
+          saveLocal(LOCAL_KEYS.plans, plans);
+          renderPlans();
+        }
+        showToast('Item removido.');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao remover item.', true);
+      }
+    }
+
+    async function savePlanItem(owner, itemData) {
+      const payload = { owner, ...itemData, createdAt: itemData.createdAt || Date.now() };
+      if (useCloud) {
+        await addDoc(getColRef('plans'), payload);
+      } else {
+        const next = [{ id: `local-${Date.now()}`, ...payload }, ...plans];
+        if (saveLocal(LOCAL_KEYS.plans, next)) {
+          plans = next;
+          renderPlans();
+        }
+      }
+    }
+
+    async function handlePlanFile(owner, file) {
+      if (!file) return;
+      const dropzone = document.getElementById(`dropzone-${owner}`);
+      const statusText = dropzone ? dropzone.querySelector('p') : null;
+      const originalText = statusText ? statusText.textContent : '';
+
+      const setProgress = (msg) => {
+        if (statusText) statusText.textContent = msg;
+      };
+
+      if (dropzone) dropzone.classList.add('pointer-events-none', 'opacity-75');
+      try {
+        const isImage = file.type && file.type.startsWith('image/');
+        let dataUrl = '';
+        let mimeType = file.type || 'application/octet-stream';
+
+        if (isImage) {
+          setProgress('Otimizando imagem...');
+          dataUrl = await compressImageFile(file, 1800, 0.85);
+          mimeType = dataUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+        } else {
+          setProgress('Lendo arquivo...');
+          dataUrl = await readFileAsDataURL(file);
+        }
+
+        const commaIdx = dataUrl.indexOf(',');
+        const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
+
+        if (useCloud && base64.length > CHUNK_BASE64_LEN) {
+          const totalChunks = Math.ceil(base64.length / CHUNK_BASE64_LEN);
+          const planRef = doc(getColRef('plans'));
+          const chunksCol = getPlanChunksColRef(planRef.id);
+
+          for (let i = 0; i < totalChunks; i++) {
+            const slice = base64.slice(i * CHUNK_BASE64_LEN, (i + 1) * CHUNK_BASE64_LEN);
+            await setDoc(doc(chunksCol, String(i)), { index: i, data: slice });
+            const pct = Math.round(((i + 1) / totalChunks) * 100);
+            setProgress(`Enviando... ${pct}%`);
+          }
+
+          await setDoc(planRef, {
             owner,
-            kind: 'file',
-            name: file.name,
-            size: Math.round(compressed.length * 0.75),
-            mime: 'image/jpeg',
-            dataUrl: compressed,
-            dateLabel: new Date().toLocaleDateString('pt-BR'),
+            type: 'file',
+            title: file.name,
+            fileName: file.name,
+            mimeType,
+            size: file.size,
+            isChunked: true,
+            chunkCount: totalChunks,
             createdAt: Date.now(),
           });
-        } catch {
-          showToast('Erro ao processar a imagem.', true);
+        } else {
+          setProgress('Salvando...');
+          await savePlanItem(owner, {
+            type: 'file',
+            title: file.name,
+            fileName: file.name,
+            mimeType,
+            size: file.size,
+            isChunked: false,
+            dataUrl,
+          });
         }
+
+        showToast('Arquivo salvo nos planos.');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao enviar arquivo. Tente novamente ou use um link.', true);
+      } finally {
+        if (dropzone) dropzone.classList.remove('pointer-events-none', 'opacity-75');
+        if (statusText) statusText.textContent = originalText;
+      }
+    }
+
+    function renderPlanListFor(owner) {
+      const listEl = document.getElementById(`planList-${owner}`);
+      if (!listEl) return;
+      const items = plans
+        .filter((p) => p.owner === owner)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (!items.length) {
+        listEl.innerHTML = '<p class="text-[11px] italic text-ivory/30">Nenhum arquivo ou link adicionado ainda.</p>';
         return;
       }
 
-      if (file.size > MAX_PLAN_FILE_BYTES) {
-        showToast('Esse arquivo passa de 700 KB. Que tal colar o link do Drive ou Canva?', true);
-        document.getElementById(`linkForm-${owner}`).classList.remove('hidden');
-        return;
-      }
+      listEl.innerHTML = '';
+      items.forEach((item) => {
+        const badge = getFileBadge(item);
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 rounded-xl border border-champagne-300/15 bg-midnight-950/75 px-3.5 py-3';
 
-      const reader = new FileReader();
-      reader.onerror = () => showToast('Erro ao ler o arquivo.', true);
-      reader.onload = async () => {
-        await savePlanItem({
-          owner,
-          kind: 'file',
-          name: file.name,
-          size: file.size,
-          mime: file.type || 'application/octet-stream',
-          dataUrl: reader.result,
-          dateLabel: new Date().toLocaleDateString('pt-BR'),
-          createdAt: Date.now(),
-        });
-      };
-      reader.readAsDataURL(file);
+        const meta = item.type === 'file' && item.size ? formatBytes(item.size) : '';
+        const safeUrl = item.type === 'link' ? sanitizeUrl(item.url) : '';
+
+        row.innerHTML = `
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="shrink-0 rounded-md border border-champagne-300/25 bg-midnight-900 px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] text-champagne-300">${escapeHTML(badge)}</span>
+            <div class="min-w-0">
+              <p class="truncate text-xs text-ivory/90">${escapeHTML(item.title || item.fileName || 'Item')}</p>
+              ${meta ? `<p class="text-[10px] text-ivory/40">${escapeHTML(meta)}</p>` : ''}
+            </div>
+          </div>
+          <div class="flex shrink-0 items-center gap-3 text-[11px]">
+            ${
+              item.type === 'link'
+                ? safeUrl
+                  ? `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer" class="text-champagne-300/85 transition hover:text-champagne-200">Abrir ↗</a>`
+                  : ''
+                : `<button type="button" class="plan-preview-btn text-champagne-300/85 transition hover:text-champagne-200">Visualizar</button>
+                   <button type="button" class="plan-download-btn text-ivory/60 transition hover:text-ivory">Baixar</button>`
+            }
+            <button type="button" class="plan-del-btn text-ivory/35 transition hover:text-rose-300">Remover</button>
+          </div>
+        `;
+
+        const previewBtn = row.querySelector('.plan-preview-btn');
+        if (previewBtn) previewBtn.addEventListener('click', () => openPlanPreview(item));
+
+        const downloadBtn = row.querySelector('.plan-download-btn');
+        if (downloadBtn) downloadBtn.addEventListener('click', () => downloadPlanFile(item));
+
+        const delBtn = row.querySelector('.plan-del-btn');
+        wireConfirmClick(delBtn, 'Remover', 'Confirmar?', () => deletePlanItem(item));
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderPlans() {
+      renderPlanListFor('eduardo');
+      renderPlanListFor('maria');
     }
 
     function setupPlanColumn(owner) {
@@ -1938,27 +2336,25 @@
 
       if (dropzone && fileInput) {
         dropzone.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => {
-          const file = e.target.files[0];
-          if (file) handlePlanFile(owner, file);
-          e.target.value = '';
-        });
 
-        ['dragenter', 'dragover'].forEach((evt) => {
-          dropzone.addEventListener(evt, (e) => {
-            e.preventDefault();
-            dropzone.classList.add('dropzone-active');
-          });
+        dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropzone.classList.add('dropzone-active');
         });
-        ['dragleave', 'drop'].forEach((evt) => {
-          dropzone.addEventListener(evt, (e) => {
-            e.preventDefault();
-            dropzone.classList.remove('dropzone-active');
-          });
+        dropzone.addEventListener('dragleave', () => {
+          dropzone.classList.remove('dropzone-active');
         });
         dropzone.addEventListener('drop', (e) => {
-          const file = e.dataTransfer?.files?.[0];
+          e.preventDefault();
+          dropzone.classList.remove('dropzone-active');
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
           if (file) handlePlanFile(owner, file);
+        });
+
+        fileInput.addEventListener('change', () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (file) handlePlanFile(owner, file);
+          fileInput.value = '';
         });
       }
 
@@ -1971,216 +2367,205 @@
       if (linkForm) {
         linkForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const titleEl = document.getElementById(`linkTitle-${owner}`);
-          const urlEl = document.getElementById(`linkUrl-${owner}`);
-          const name = titleEl.value.trim();
-          const url = urlEl.value.trim();
-          if (!name || !url) return;
-
-          await savePlanItem({
-            owner,
-            kind: 'link',
-            name,
-            url,
-            dateLabel: new Date().toLocaleDateString('pt-BR'),
-            createdAt: Date.now(),
-          });
-          titleEl.value = '';
-          urlEl.value = '';
-          linkForm.classList.add('hidden');
-        });
-      }
-    }
-
-    async function savePlanItem(payload) {
-      try {
-        if (useCloud && currentUser) {
-          await addDoc(getPublicCol('plans'), payload);
-        } else {
-          plans.push({ id: 'p-' + Date.now(), ...payload });
-          saveLocal(LOCAL_KEYS.plans, plans);
-          renderPlans();
-        }
-        showToast('Salvo nos planos de 2027!');
-      } catch (err) {
-        console.error(err);
-        showToast('Erro ao salvar nos planos. Tente um arquivo menor ou link.', true);
-      }
-    }
-
-    async function deletePlanItem(id) {
-      if (useCloud && currentUser) {
-        try {
-          await deleteDoc(getPublicDoc('plans', id));
-          showToast('Item removido.');
-        } catch (err) {
-          console.error(err);
-          showToast('Erro ao remover item.', true);
-        }
-      } else {
-        plans = plans.filter((p) => p.id !== id);
-        saveLocal(LOCAL_KEYS.plans, plans);
-        renderPlans();
-        showToast('Item removido.');
-      }
-    }
-
-    function renderPlans() {
-      ['eduardo', 'maria'].forEach((owner) => {
-        const container = document.getElementById(`planList-${owner}`);
-        const items = plans
-          .filter((p) => p.owner === owner)
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        if (!items.length) {
-          container.innerHTML = `<p class="text-[11px] italic text-ivory/30">Nenhum arquivo ou link ainda.</p>`;
-          return;
-        }
-
-        container.innerHTML = items
-          .map((item) => {
-            const isLink = item.kind === 'link';
-            const canPreview =
-              !isLink &&
-              ((item.mime || '').startsWith('image/') ||
-                item.mime === 'application/pdf' ||
-                /\.(png|jpg|jpeg|webp|pdf)$/i.test(item.name || ''));
-
-            const metaText = isLink
-              ? `Link externo · ${escapeHTML(item.dateLabel || '')}`
-              : `${formatBytes(item.size)} · ${escapeHTML(item.dateLabel || '')}`;
-
-            return `
-              <div class="rounded-xl border border-champagne-300/15 bg-midnight-950/80 p-3.5 space-y-2.5">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="min-w-0">
-                    <p class="truncate text-xs font-normal text-ivory">${escapeHTML(item.name)}</p>
-                    <p class="mt-0.5 text-[10px] text-ivory/40">${metaText}</p>
-                  </div>
-                  <button
-                    type="button"
-                    data-delete-plan="${escapeHTML(item.id)}"
-                    class="shrink-0 text-[10px] text-ivory/35 transition hover:text-rose-300"
-                  >
-                    remover
-                  </button>
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                  ${
-                    isLink
-                      ? `<a
-                           href="${escapeHTML(item.url)}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="rounded-full border border-champagne-300/30 px-3 py-1 text-[10px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
-                         >
-                           Abrir link ↗
-                         </a>`
-                      : `
-                        ${
-                          canPreview
-                            ? `<button
-                                 type="button"
-                                 data-preview-plan="${escapeHTML(item.id)}"
-                                 class="rounded-full border border-champagne-300/30 px-3 py-1 text-[10px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
-                               >
-                                 Visualizar
-                               </button>`
-                            : ''
-                        }
-                        <a
-                          href="${escapeHTML(item.dataUrl)}"
-                          download="${escapeHTML(item.name)}"
-                          class="rounded-full border border-champagne-300/15 px-3 py-1 text-[10px] tracking-wide text-ivory/75 transition hover:border-champagne-300/45 hover:text-ivory"
-                        >
-                          Baixar
-                        </a>
-                      `
-                  }
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-
-        container.querySelectorAll('[data-delete-plan]').forEach((btn) => {
-          btn.addEventListener('click', () => deletePlanItem(btn.dataset.deletePlan));
-        });
-
-        container.querySelectorAll('[data-preview-plan]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const item = plans.find((p) => String(p.id) === btn.dataset.previewPlan);
-            if (item) {
-              const ownerLabel = item.owner === 'eduardo' ? 'Eduardo (E)' : 'Maria (M)';
-              openFilePreview(item.name, ownerLabel, item.dataUrl, item.mime);
-            }
-          });
-        });
-      });
-    }
-
-    function openFilePreview(title, subtitle, src, mime = '') {
-      document.getElementById('previewTitle').textContent = title;
-      document.getElementById('previewSubtitle').textContent = subtitle;
-      const body = document.getElementById('previewBody');
-
-      if (mime.startsWith('image/') || /\.(png|jpg|jpeg|webp)$/i.test(title)) {
-        body.innerHTML = `<img src="${escapeHTML(src)}" alt="${escapeHTML(title)}" class="max-h-[72vh] max-w-full rounded-lg object-contain" />`;
-      } else {
-        body.innerHTML = `<iframe src="${escapeHTML(src)}" title="${escapeHTML(title)}" class="h-[72vh] w-full rounded-lg bg-white"></iframe>`;
-      }
-
-      openModal('filePreviewModal');
-    }
-
-    /* =====================================================================
-       FADE-IN AO ROLAR
-       ===================================================================== */
-    function initRevealObserver() {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) entry.target.classList.add('visible');
-          });
-        },
-        { threshold: 0.08 }
-      );
-      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-    }
-
-    /* =====================================================================
-       INICIALIZAÇÃO GERAL
-       ===================================================================== */
-    // Parallax leve no scroll para a foto do Hero
-    const heroParallaxImg = document.getElementById('heroParallaxImg');
-    if (heroParallaxImg) {
-      let ticking = false;
-      window.addEventListener(
-        'scroll',
-        () => {
-          if (!ticking) {
-            window.requestAnimationFrame(() => {
-              const offset = Math.min(window.scrollY * 0.22, 160);
-              heroParallaxImg.style.transform = `translate3d(0, -${offset}px, 0) scale(1.04)`;
-              ticking = false;
-            });
-            ticking = true;
+          const titleInput = document.getElementById(`linkTitle-${owner}`);
+          const urlInput = document.getElementById(`linkUrl-${owner}`);
+          const title = titleInput.value.trim();
+          const url = sanitizeUrl(urlInput.value.trim());
+          if (!title || !url) {
+            showToast('Informe um título e um link válido (https://...).', true);
+            return;
           }
-        },
-        { passive: true }
-      );
+          try {
+            await savePlanItem(owner, { type: 'link', title, url });
+            titleInput.value = '';
+            urlInput.value = '';
+            linkForm.classList.add('hidden');
+            showToast('Link salvo nos planos.');
+          } catch (err) {
+            console.error(err);
+            showToast('Erro ao salvar link.', true);
+          }
+        });
+      }
     }
 
-    updateCounter();
-    setInterval(updateCounter, 1000);
-    setupPlanColumn('eduardo');
-    setupPlanColumn('maria');
-    initStorage();
+    /* =====================================================================
+       INICIALIZAÇÃO DO FIREBASE & FALLBACK LOCAL
+       ===================================================================== */
+    let dataInitialized = false;
 
-    if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === 'true') {
-      showApp();
+    function initLocalFallback() {
+      useCloud = false;
+      setSyncStatus('local', 'modo local');
+      moments = loadLocal(LOCAL_KEYS.moments);
+      notes = loadLocal(LOCAL_KEYS.notes);
+      plans = loadLocal(LOCAL_KEYS.plans);
+      datesList = loadLocal(LOCAL_KEYS.dates);
+      renderTimeline();
+      renderNotes();
+      renderCalendar();
+      renderPlans();
     }
+
+    async function initData() {
+      if (dataInitialized) return;
+      dataInitialized = true;
+
+      if (!activeFirebaseConfig) {
+        initLocalFallback();
+        return;
+      }
+
+      setSyncStatus('connecting', 'conectando...');
+      try {
+        const app = initializeApp(activeFirebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        useCloud = true;
+        setSyncStatus('cloud', 'sincronizado');
+
+        const handleSnapError = (label) => (err) => {
+          console.warn(`Erro no listener (${label}):`, err);
+          setSyncStatus('local', 'sem conexão');
+        };
+
+        onSnapshot(
+          getColRef('moments'),
+          (snap) => {
+            moments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderTimeline();
+          },
+          handleSnapError('moments')
+        );
+
+        onSnapshot(
+          getColRef('notes'),
+          (snap) => {
+            notes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderNotes();
+          },
+          handleSnapError('notes')
+        );
+
+        onSnapshot(
+          getColRef('plans'),
+          (snap) => {
+            plans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderPlans();
+          },
+          handleSnapError('plans')
+        );
+
+        onSnapshot(
+          getColRef('dates'),
+          (snap) => {
+            datesList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderCalendar();
+          },
+          handleSnapError('dates')
+        );
+      } catch (err) {
+        console.warn('Firebase indisponível, usando modo local:', err);
+        initLocalFallback();
+      }
+    }
+
+    /* =====================================================================
+       TELA DE SENHA & BOOTSTRAP
+       ===================================================================== */
+    function unlockApp() {
+      const lockScreen = document.getElementById('lockScreen');
+      const appContent = document.getElementById('appContent');
+      if (lockScreen) lockScreen.classList.add('hidden');
+      if (appContent) appContent.classList.remove('hidden');
+      try {
+        sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
+      } catch {
+        // Ignora caso sessionStorage esteja indisponível
+      }
+      startCounter();
+      initVisualEffects();
+      renderTimeline();
+      renderNotes();
+      renderCalendar();
+      renderPlans();
+      initData();
+    }
+
+    function lockApp() {
+      const lockScreen = document.getElementById('lockScreen');
+      const appContent = document.getElementById('appContent');
+      const input = document.getElementById('passwordInput');
+      const errEl = document.getElementById('passwordError');
+      try {
+        sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+      } catch {
+        // Ignora caso sessionStorage esteja indisponível
+      }
+      if (appContent) appContent.classList.add('hidden');
+      if (lockScreen) lockScreen.classList.remove('hidden');
+      if (errEl) errEl.classList.add('hidden');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function bootstrap() {
+      setupModalListeners();
+      setupTimelineHandlers();
+      setupNotesHandlers();
+      setupCalendarHandlers();
+      setupPlanColumn('eduardo');
+      setupPlanColumn('maria');
+
+      const unlockForm = document.getElementById('unlockForm');
+      const lockBtn = document.getElementById('lockBtn');
+
+      if (unlockForm) {
+        unlockForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('passwordInput');
+          const errEl = document.getElementById('passwordError');
+          const lockCard = document.getElementById('lockCard');
+          if (input && input.value.trim() === SITE_PASSWORD) {
+            if (errEl) errEl.classList.add('hidden');
+            unlockApp();
+          } else {
+            if (errEl) errEl.classList.remove('hidden');
+            if (lockCard) {
+              lockCard.classList.remove('shake');
+              void lockCard.offsetWidth;
+              lockCard.classList.add('shake');
+            }
+          }
+        });
+      }
+
+      if (lockBtn) lockBtn.addEventListener('click', lockApp);
+
+      let alreadyUnlocked = false;
+      try {
+        alreadyUnlocked = sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1';
+      } catch {
+        alreadyUnlocked = false;
+      }
+
+      if (alreadyUnlocked) {
+        unlockApp();
+      }
+    }
+
+    bootstrap();
   </script>
 </body>
 </html>
