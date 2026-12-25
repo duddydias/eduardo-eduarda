@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8" />a
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>E &amp; M — Eduardo &amp; Maria Eduarda</title>
 
@@ -1019,7 +1019,7 @@
        ===================================================================== -->
   <script type="module">
     // Funções do Auth e Firestore carregadas dinamicamente em initStorage()
-    let signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail;
+    let signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, setPersistence, browserLocalPersistence;
     let collection, addDoc, deleteDoc, updateDoc, doc, getDocs, onSnapshot, setDoc;
 
     /* =====================================================================
@@ -1595,13 +1595,20 @@
         ]);
         const { initializeApp } = appMod;
         const { getAuth } = authMod;
-        ({ signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } = authMod);
+        ({ signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, setPersistence, browserLocalPersistence } = authMod);
         const { getFirestore } = fsMod;
         ({ collection, addDoc, deleteDoc, updateDoc, doc, getDocs, onSnapshot, setDoc } = fsMod);
 
         const app = initializeApp(activeFirebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
+
+        // Mantém a sessão salva permanentemente no navegador até clicar em "Sair"
+        try {
+          await setPersistence(auth, browserLocalPersistence);
+        } catch (err) {
+          console.warn('Não foi possível definir persistência local:', err);
+        }
 
         onAuthStateChanged(auth, async (user) => {
           clearTimeout(authFallbackTimer);
