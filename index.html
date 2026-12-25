@@ -200,16 +200,36 @@
         Nosso espaço
       </h1>
 
-      <form id="unlockForm" class="mt-8 space-y-5">
-        <input
-          id="passwordInput"
-          type="password"
-          autocomplete="off"
-          placeholder="senha"
-          aria-label="Senha de acesso"
-          class="w-full border-b border-champagne-300/25 bg-transparent px-2 py-3 text-center text-sm tracking-[0.28em] text-champagne-200 placeholder:tracking-[0.2em] placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/80"
-          required
-        />
+      <form id="unlockForm" action="javascript:void(0);" class="mt-8 space-y-5">
+        <div class="relative">
+          <input
+            id="passwordInput"
+            type="password"
+            autocomplete="new-password"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
+            placeholder="senha"
+            aria-label="Senha de acesso"
+            class="w-full border-b border-champagne-300/25 bg-transparent px-9 py-3 text-center text-sm tracking-[0.28em] text-champagne-200 placeholder:tracking-[0.2em] placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/80"
+            required
+          />
+          <button
+            type="button"
+            id="togglePasswordBtn"
+            aria-label="Mostrar ou ocultar senha"
+            class="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ivory/35 transition hover:text-champagne-200"
+          >
+            <svg id="eyeIconOpen" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <svg id="eyeIconClosed" class="hidden h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+            </svg>
+          </button>
+        </div>
         <p id="passwordError" class="hidden text-[11px] tracking-wide text-rose-300/85">
           Senha incorreta. Tenta de novo.
         </p>
@@ -224,762 +244,135 @@
   </div>
 
   <!-- =====================================================================
-       MODAL: VISUALIZAR MOMENTO DA LINHA DO TEMPO (FOTO INTEIRA)
+       TELA DE SENHA (SCRIPT INDEPENDENTE — FUNCIONA MESMO OFFLINE / LENTO)
        ===================================================================== -->
-  <div id="momentModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/90 px-4 py-6 backdrop-blur-md">
-    <div class="editorial-card relative w-full max-w-xl overflow-hidden rounded-2xl">
-      <button
-        type="button"
-        data-close-modal="momentModal"
-        aria-label="Fechar"
-        class="absolute right-3.5 top-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-champagne-300/20 bg-midnight-950/80 text-champagne-200 transition hover:border-champagne-300/60"
-      >
-        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
+  <script>
+    (function () {
+      var SITE_PASSWORD = '12092026EM';
+      var SESSION_UNLOCK_KEY = 'em_unlocked_v2';
+      var lockScreen = document.getElementById('lockScreen');
+      var appContent = document.getElementById('appContent');
+      var unlockForm = document.getElementById('unlockForm');
+      var passwordInput = document.getElementById('passwordInput');
+      var passwordError = document.getElementById('passwordError');
+      var lockCard = document.getElementById('lockCard');
+      var lockBtn = document.getElementById('lockBtn');
+      var toggleBtn = document.getElementById('togglePasswordBtn');
+      var eyeOpen = document.getElementById('eyeIconOpen');
+      var eyeClosed = document.getElementById('eyeIconClosed');
 
-      <div id="modalMomentImgWrap" class="flex items-center justify-center bg-midnight-950/95">
-        <img
-          id="modalMomentImage"
-          src=""
-          alt="Foto do momento"
-          class="max-h-[64vh] w-full object-contain"
-        />
-      </div>
+      function showApp() {
+        window.__emUnlocked = true;
+        if (lockScreen) {
+          lockScreen.classList.add('hidden');
+          lockScreen.classList.remove('flex');
+          lockScreen.style.display = 'none';
+        }
+        if (appContent) {
+          appContent.classList.remove('hidden');
+          appContent.style.display = 'block';
+        }
+        window.scrollTo(0, 0);
 
-      <div class="p-6 sm:p-7">
-        <p id="modalMomentDate" class="text-[11px] uppercase tracking-[0.22em] text-champagne-300"></p>
-        <h3 id="modalMomentTitle" class="mt-1.5 font-serif text-3xl font-normal text-ivory"></h3>
-        <p id="modalMomentDesc" class="mt-2.5 text-sm leading-relaxed text-ivory/75"></p>
+        if (typeof window.__emOnUnlock === 'function') {
+          window.__emOnUnlock();
+        } else {
+          try {
+            window.dispatchEvent(new CustomEvent('em:unlocked'));
+          } catch (err) {
+            // Ignora em navegadores sem CustomEvent
+          }
+          // Garante que as seções apareçam mesmo se o módulo demorar a carregar
+          setTimeout(function () {
+            if (typeof window.__emOnUnlock === 'function') return;
+            var els = document.querySelectorAll('.reveal');
+            for (var i = 0; i < els.length; i++) {
+              els[i].classList.add('visible');
+            }
+          }, 1200);
+        }
+      }
 
-        <div id="modalDeleteWrap" class="mt-5 hidden border-t border-champagne-300/15 pt-4 text-right">
-          <div class="flex items-center justify-end gap-5">
-            <button
-              type="button"
-              id="modalEditBtn"
-              class="text-[11px] tracking-wide text-champagne-300/80 transition hover:text-champagne-200"
-            >
-              Editar momento
-            </button>
-            <button
-              type="button"
-              id="modalDeleteBtn"
-              class="text-[11px] tracking-wide text-ivory/40 transition hover:text-rose-300"
-            >
-              Remover este momento
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+      if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', function () {
+          var isHidden = passwordInput.type === 'password';
+          passwordInput.type = isHidden ? 'text' : 'password';
+          if (eyeOpen) eyeOpen.classList.toggle('hidden', isHidden);
+          if (eyeClosed) eyeClosed.classList.toggle('hidden', !isHidden);
+          passwordInput.focus();
+        });
+      }
 
-  <!-- =====================================================================
-       MODAL: ADICIONAR / EDITAR MOMENTO DA LINHA DO TEMPO
-       ===================================================================== -->
-  <div id="addMomentModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/90 px-4 py-6 backdrop-blur-md">
-    <div class="editorial-card relative w-full max-w-md rounded-2xl p-6 sm:p-7">
-      <div class="mb-5 flex items-center justify-between">
-        <div>
-          <p class="text-[10px] uppercase tracking-[0.24em] text-champagne-300">Linha do tempo</p>
-          <h3 id="addMomentHeading" class="mt-0.5 font-serif text-2xl font-normal text-ivory">Novo momento</h3>
-        </div>
-        <button
-          type="button"
-          data-close-modal="addMomentModal"
-          aria-label="Fechar"
-          class="flex h-8 w-8 items-center justify-center rounded-full text-ivory/50 transition hover:bg-midnight-800 hover:text-ivory"
-        >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+      if (unlockForm && passwordInput) {
+        unlockForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var typed = (passwordInput.value || '').replace(/\s+/g, '').toUpperCase();
+          if (typed === SITE_PASSWORD) {
+            try {
+              sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
+            } catch (err) {
+              // Ignora caso sessionStorage não esteja disponível
+            }
+            if (passwordError) passwordError.classList.add('hidden');
+            passwordInput.blur();
+            showApp();
+          } else {
+            if (passwordError) passwordError.classList.remove('hidden');
+            if (lockCard) {
+              lockCard.classList.remove('shake');
+              void lockCard.offsetWidth;
+              lockCard.classList.add('shake');
+            }
+            passwordInput.value = '';
+            passwordInput.focus();
+          }
+        });
+      }
 
-      <form id="momentForm" class="space-y-4">
-        <div>
-          <label for="momentDate" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Data</label>
-          <input
-            id="momentDate"
-            type="date"
-            required
-            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory outline-none focus:border-champagne-300/65"
-          />
-        </div>
-        <div>
-          <label for="momentTitle" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Título</label>
-          <input
-            id="momentTitle"
-            type="text"
-            maxlength="80"
-            placeholder="Ex: Nosso primeiro cinema"
-            required
-            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none focus:border-champagne-300/65"
-          />
-        </div>
-        <div>
-          <label for="momentDesc" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Descrição</label>
-          <textarea
-            id="momentDesc"
-            rows="3"
-            maxlength="400"
-            placeholder="Uma lembrança curta desse dia..."
-            class="w-full resize-none rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none focus:border-champagne-300/65"
-          ></textarea>
-        </div>
+      if (lockBtn) {
+        lockBtn.addEventListener('click', function () {
+          window.__emUnlocked = false;
+          try {
+            sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+          } catch (err) {
+            // Ignora caso sessionStorage não esteja disponível
+          }
+          if (appContent) {
+            appContent.classList.add('hidden');
+            appContent.style.display = 'none';
+          }
+          if (lockScreen) {
+            lockScreen.classList.remove('hidden');
+            lockScreen.classList.add('flex');
+            lockScreen.style.display = 'flex';
+          }
+          if (passwordError) passwordError.classList.add('hidden');
+          if (passwordInput) {
+            passwordInput.type = 'password';
+            passwordInput.value = '';
+            passwordInput.focus();
+          }
+          if (eyeOpen) eyeOpen.classList.remove('hidden');
+          if (eyeClosed) eyeClosed.classList.add('hidden');
+        });
+      }
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div class="flex items-center gap-3">
-            <label
-              for="momentFile"
-              class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-champagne-300/20 px-3.5 py-1.5 text-[11px] text-ivory/65 transition hover:border-champagne-300/50 hover:text-ivory"
-            >
-              <svg class="h-3.5 w-3.5 text-champagne-300/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
-              </svg>
-              <span>Anexar foto</span>
-            </label>
-            <input id="momentFile" type="file" accept="image/*" class="hidden" />
-
-            <div id="momentPreviewWrap" class="hidden items-center gap-2">
-              <img id="momentPreviewImg" src="" alt="Prévia do momento" class="h-8 w-8 rounded-md border border-champagne-300/25 object-cover" />
-              <button type="button" id="clearMomentPhotoBtn" class="text-[11px] text-ivory/45 hover:text-rose-300">remover</button>
-            </div>
-          </div>
-
-          <button
-            id="momentSubmitBtn"
-            type="submit"
-            class="rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs text-champagne-200 transition hover:border-champagne-300 disabled:opacity-50"
-          >
-            Salvar momento
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       MODAL: DETALHES DO DATE (MOBILE / CLIQUE NO CALENDÁRIO)
-       ===================================================================== -->
-  <div id="dateDetailModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/90 px-4 py-6 backdrop-blur-md">
-    <div class="editorial-card relative w-full max-w-sm rounded-2xl p-6">
-      <div class="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <p id="dateDetailModalLabel" class="text-[10px] uppercase tracking-[0.24em] text-champagne-300"></p>
-          <h3 class="mt-0.5 font-serif text-2xl font-light text-ivory">Nossos planos do dia</h3>
-        </div>
-        <button
-          type="button"
-          data-close-modal="dateDetailModal"
-          aria-label="Fechar"
-          class="flex h-8 w-8 items-center justify-center rounded-full text-ivory/50 transition hover:bg-midnight-800 hover:text-ivory"
-        >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div id="dateDetailModalBody" class="space-y-3"></div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       MODAL: EDITAR RECADO DO MURAL
-       ===================================================================== -->
-  <div id="editNoteModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/90 px-4 py-6 backdrop-blur-md">
-    <div class="editorial-card relative w-full max-w-md rounded-2xl p-6 sm:p-7">
-      <div class="mb-5 flex items-center justify-between">
-        <div>
-          <p class="text-[10px] uppercase tracking-[0.24em] text-champagne-300">Mural do carinho</p>
-          <h3 class="mt-0.5 font-serif text-2xl font-normal text-ivory">Editar recado</h3>
-        </div>
-        <button
-          type="button"
-          data-close-modal="editNoteModal"
-          aria-label="Fechar"
-          class="flex h-8 w-8 items-center justify-center rounded-full text-ivory/50 transition hover:bg-midnight-800 hover:text-ivory"
-        >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <form id="editNoteForm" class="space-y-4">
-        <input id="editNoteId" type="hidden" />
-        <div>
-          <label for="editNoteAuthor" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Autor</label>
-          <select
-            id="editNoteAuthor"
-            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-champagne-200 outline-none focus:border-champagne-300/65"
-          >
-            <option value="Eduardo">Eduardo (E)</option>
-            <option value="Maria">Maria (M)</option>
-          </select>
-        </div>
-        <div>
-          <label for="editNoteText" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Mensagem</label>
-          <textarea
-            id="editNoteText"
-            rows="3"
-            maxlength="500"
-            required
-            class="w-full resize-none rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory outline-none focus:border-champagne-300/65"
-          ></textarea>
-        </div>
-        <div class="flex items-center justify-end gap-3 pt-2">
-          <button type="button" data-close-modal="editNoteModal" class="px-3 py-2 text-xs text-ivory/50 hover:text-ivory">Cancelar</button>
-          <button
-            id="editNoteSubmitBtn"
-            type="submit"
-            class="rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs text-champagne-200 transition hover:border-champagne-300"
-          >
-            Salvar alterações
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       MODAL: PRÉ-VISUALIZAÇÃO DE FOTO / ARQUIVO (MURAL & PLANOS 2027)
-       ===================================================================== -->
-  <div id="filePreviewModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/92 px-4 py-6 backdrop-blur-md">
-    <div class="editorial-card flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl">
-      <div class="flex items-center justify-between border-b border-champagne-300/15 px-5 py-3.5">
-        <div class="min-w-0 pr-4">
-          <p id="previewSubtitle" class="text-[10px] uppercase tracking-[0.22em] text-champagne-300"></p>
-          <h3 id="previewTitle" class="truncate text-sm font-normal text-ivory"></h3>
-        </div>
-        <button
-          type="button"
-          data-close-modal="filePreviewModal"
-          aria-label="Fechar prévia"
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ivory/55 transition hover:bg-midnight-800 hover:text-ivory"
-        >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div id="previewBody" class="flex min-h-[300px] flex-1 items-center justify-center overflow-auto bg-midnight-950 p-4"></div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       CONTEÚDO PRINCIPAL
-       ===================================================================== -->
-  <div id="appContent" class="hidden">
-
-    <!-- 2. HEADER MINIMALISTA -->
-    <header class="sticky top-0 z-30 border-b border-champagne-300/15 bg-midnight-950/85 backdrop-blur-md">
-      <div class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8">
-        <a href="#topo" class="font-serif text-xl font-light tracking-[0.16em] text-ivory">
-          E <span class="italic text-champagne-300">&amp;</span> M
-        </a>
-
-        <div class="flex items-center gap-4 sm:gap-5">
-          <!-- Indicador discreto de sincronização -->
-          <div
-            id="syncStatus"
-            title="Status de sincronização"
-            class="flex items-center gap-1.5 text-[10px] tracking-[0.12em] text-ivory/45"
-          >
-            <span id="syncDot" class="h-1.5 w-1.5 rounded-full bg-champagne-400/70"></span>
-            <span id="syncLabel">conectando...</span>
-          </div>
-
-          <!-- Botão discreto Trancar -->
-          <button
-            type="button"
-            id="lockBtn"
-            class="rounded-full border border-champagne-300/20 px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] text-champagne-300/80 transition hover:border-champagne-300/55 hover:text-champagne-200"
-          >
-            Trancar
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <main id="topo" class="mx-auto max-w-5xl space-y-28 px-5 pb-24 pt-16 sm:space-y-32 sm:px-8 sm:pt-24">
-
-      <!-- HERO, CONTADOR & PLAYLIST PRINCIPAL -->
-      <section class="reveal relative text-center">
-        <!-- Foto de fundo transparente com parallax no scroll -->
-        <div class="pointer-events-none absolute -inset-x-5 -top-12 bottom-6 z-0 overflow-hidden sm:-inset-x-8 sm:-top-16">
-          <img
-            id="heroParallaxImg"
-            src="IMG_20260823_110501.webp"
-            alt=""
-            aria-hidden="true"
-            onerror="this.style.display='none'"
-            class="h-[118%] w-full object-cover object-center opacity-[0.34]"
-          />
-          <div class="absolute inset-0 bg-gradient-to-b from-midnight-950/75 via-midnight-950/40 to-midnight-950"></div>
-        </div>
-
-        <div class="relative z-10">
-          <p class="text-[10px] uppercase tracking-[0.32em] text-champagne-300/85">
-            desde 12 · 09 · 2026
-          </p>
-
-          <h1 class="mt-5 font-serif text-5xl font-light tracking-tight text-ivory sm:text-7xl">
-            Eduardo <span class="italic text-champagne-300">&amp;</span> Maria Eduarda
-          </h1>
-
-          <!-- Ornamento fino -->
-          <div class="mx-auto mt-10 flex max-w-[200px] items-center gap-3">
-            <div class="h-px flex-1 bg-gradient-to-r from-transparent to-champagne-300/40"></div>
-            <span class="h-1 w-1 rotate-45 bg-champagne-300/70"></span>
-            <div class="h-px flex-1 bg-gradient-to-l from-transparent to-champagne-300/40"></div>
-          </div>
-
-          <!-- Contador em tempo real (anos se >0, meses, dias, horas, minutos, segundos) -->
-          <div
-            id="counterGrid"
-            class="mx-auto mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-x-7 gap-y-6 border-y border-champagne-300/15 py-8 sm:gap-x-10"
-          >
-            <div id="unitYears" class="counter-unit hidden min-w-[60px]">
-              <div id="countYears" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
-              <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Anos</div>
-            </div>
-            <div class="counter-unit min-w-[60px]">
-              <div id="countMonths" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
-              <div id="labelMonths" class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Meses</div>
-            </div>
-            <div class="counter-unit min-w-[60px]">
-              <div id="countDays" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">0</div>
-              <div id="labelDays" class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Dias</div>
-            </div>
-            <div class="counter-unit min-w-[60px]">
-              <div id="countHours" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">00</div>
-              <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Horas</div>
-            </div>
-            <div class="counter-unit min-w-[60px]">
-              <div id="countMinutes" class="counter-num font-serif text-4xl font-light text-ivory sm:text-5xl">00</div>
-              <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Minutos</div>
-            </div>
-            <div class="counter-unit min-w-[60px]">
-              <div id="countSeconds" class="counter-num font-serif text-4xl font-light text-champagne-300 sm:text-5xl">00</div>
-              <div class="mt-1 text-[10px] uppercase tracking-[0.22em] text-ivory/45">Segundos</div>
-            </div>
-          </div>
-
-          <!-- Playlist principal + Link discreto do Google Photos lado a lado -->
-          <div class="mt-10 flex flex-wrap items-center justify-center gap-3.5 sm:gap-5">
-            <a
-              href="https://music.youtube.com/playlist?list=PLVF1qyReFhJw&si=7rQoYnLAOh643-18&drli=1"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="group inline-flex items-center gap-3 rounded-full border border-champagne-300/30 bg-midnight-900/75 px-6 py-3 text-xs font-normal tracking-wide text-ivory transition hover:border-champagne-300 hover:bg-midnight-800"
-            >
-              <svg class="h-3.5 w-3.5 text-champagne-300 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
-              </svg>
-              <span>Ouvir nossa playlist</span>
-              <span class="font-serif text-sm italic text-champagne-300/75">↗</span>
-            </a>
-
-            <a
-              href="https://photos.app.goo.gl/vuJFs4vwmUtwvBaL6"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="group inline-flex items-center gap-2.5 rounded-full border border-champagne-300/20 bg-midnight-900/50 px-5 py-3 text-xs font-light tracking-wide text-ivory/80 transition hover:border-champagne-300/60 hover:text-ivory"
-            >
-              <svg class="h-3.5 w-3.5 text-champagne-300/75 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
-              </svg>
-              <span>nosso arquivo de fotos</span>
-              <span class="font-serif text-sm italic text-champagne-300/65">↗</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- =================================================================
-           3. NOSSA LINHA DO TEMPO (HORIZONTAL)
-           ================================================================= -->
-      <section id="linha-do-tempo" class="reveal space-y-10">
-        <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p class="text-[10px] uppercase tracking-[0.26em] text-champagne-300">Memórias</p>
-            <h2 class="mt-1.5 font-serif text-3xl font-light text-ivory sm:text-4xl">Nossa linha do tempo</h2>
-          </div>
-          <button
-            type="button"
-            id="openAddMomentBtn"
-            class="text-xs font-normal tracking-wide text-champagne-300/85 underline-offset-4 transition hover:text-champagne-200 hover:underline"
-          >
-            + Adicionar momento
-          </button>
-        </div>
-
-        <!-- Trilho Horizontal -->
-        <div class="relative overflow-x-auto pb-4 pt-2">
-          <div class="relative inline-flex min-w-full items-start justify-center gap-14 px-8 py-4 sm:gap-20">
-            <!-- Linha horizontal fina em dourado champanhe -->
-            <div class="pointer-events-none absolute left-4 right-4 top-[60px] h-px bg-gradient-to-r from-transparent via-champagne-300/40 to-transparent sm:top-[68px]"></div>
-
-            <!-- Nós circulares inseridos via JS -->
-            <div id="horizontalTimeline" class="relative z-10 flex items-start gap-14 sm:gap-20"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =================================================================
-           4. MURAL DO CARINHO (NOTAS & FOTOS OPCIONAIS)
-           ================================================================= -->
-      <section id="mural" class="reveal space-y-8">
-        <div>
-          <p class="text-[10px] uppercase tracking-[0.26em] text-champagne-300">Recados</p>
-          <h2 class="mt-1.5 font-serif text-3xl font-light text-ivory sm:text-4xl">Mural do carinho</h2>
-        </div>
-
-        <form id="noteForm" class="editorial-card rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="grid gap-3.5 sm:grid-cols-4">
-            <select
-              id="noteAuthor"
-              aria-label="Autor do recado"
-              class="rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-champagne-200 outline-none transition focus:border-champagne-300/65"
-            >
-              <option value="Eduardo">Eduardo (E)</option>
-              <option value="Maria">Maria (M)</option>
-            </select>
-            <input
-              id="noteText"
-              type="text"
-              maxlength="500"
-              placeholder="Escreva um recado curto..."
-              required
-              class="rounded-xl border border-champagne-300/20 bg-midnight-950 px-4 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/65 sm:col-span-3"
-            />
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-            <div class="flex items-center gap-3">
-              <label
-                for="noteFile"
-                class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-champagne-300/20 px-3.5 py-1.5 text-[11px] text-ivory/65 transition hover:border-champagne-300/50 hover:text-ivory"
-              >
-                <svg class="h-3.5 w-3.5 text-champagne-300/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
-                </svg>
-                <span>Anexar foto</span>
-              </label>
-              <input id="noteFile" type="file" accept="image/*" class="hidden" />
-
-              <div id="notePreviewWrap" class="hidden items-center gap-2">
-                <img id="notePreviewImg" src="" alt="Prévia do recado" class="h-8 w-8 rounded-md border border-champagne-300/25 object-cover" />
-                <button type="button" id="clearNotePhotoBtn" class="text-[11px] text-ivory/45 hover:text-rose-300">remover</button>
-              </div>
-            </div>
-
-            <button
-              id="noteSubmitBtn"
-              type="submit"
-              class="rounded-full border border-champagne-300/35 bg-midnight-800 px-5 py-2 text-xs font-normal tracking-wide text-champagne-200 transition hover:border-champagne-300 disabled:opacity-50"
-            >
-              Fixar recado
-            </button>
-          </div>
-        </form>
-
-        <!-- Grade de recados -->
-        <div id="notesGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
-      </section>
-
-      <!-- =================================================================
-           4.5. PRÓXIMOS DATES — CALENDÁRIO COM MARCA-TEXTO (FIREBASE)
-           ================================================================= -->
-      <section id="proximos-dates" class="reveal space-y-8">
-        <div>
-          <p class="text-[10px] uppercase tracking-[0.26em] text-champagne-300">Agenda nossa</p>
-          <h2 class="mt-1.5 font-serif text-3xl font-light text-ivory sm:text-4xl">Próximos dates</h2>
-          <p class="mt-1.5 text-xs text-ivory/50 sm:text-sm">
-            Os dias marcados guardam um plano nosso — toque para ver o que vamos fazer.
-          </p>
-        </div>
-
-        <div class="editorial-card rounded-2xl p-5 sm:p-8">
-          <div class="grid gap-8 md:grid-cols-12">
-            <!-- Calendário -->
-            <div class="md:col-span-7">
-              <div class="mb-5 flex items-center justify-between">
-                <button
-                  type="button"
-                  id="calPrevBtn"
-                  aria-label="Mês anterior"
-                  class="flex h-8 w-8 items-center justify-center rounded-full border border-champagne-300/20 text-champagne-200 transition hover:border-champagne-300/60"
-                >
-                  ‹
-                </button>
-                <h3 id="calMonthLabel" class="font-serif text-2xl font-light capitalize text-ivory"></h3>
-                <button
-                  type="button"
-                  id="calNextBtn"
-                  aria-label="Próximo mês"
-                  class="flex h-8 w-8 items-center justify-center rounded-full border border-champagne-300/20 text-champagne-200 transition hover:border-champagne-300/60"
-                >
-                  ›
-                </button>
-              </div>
-
-              <div class="mb-2 grid grid-cols-7 text-center text-[10px] uppercase tracking-[0.16em] text-ivory/40">
-                <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
-              </div>
-              <div id="calGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
-            </div>
-
-            <!-- Painel lateral (desktop) + formulário enxuto para marcar novo date -->
-            <div class="flex flex-col justify-between space-y-6 md:col-span-5 md:border-l md:border-champagne-300/15 md:pl-8">
-              <div class="hidden md:block">
-                <p id="selectedDateLabel" class="text-[10px] uppercase tracking-[0.22em] text-champagne-300">Selecione um dia</p>
-                <div id="dateDetailDesktop" class="mt-3 space-y-3 text-xs text-ivory/50">
-                  Clique em um dia do calendário para ver ou adicionar um date.
-                </div>
-              </div>
-
-              <form id="dateForm" class="space-y-3 rounded-xl border border-champagne-300/15 bg-midnight-950/60 p-4">
-                <p class="text-[10px] uppercase tracking-[0.22em] text-champagne-300/90">+ Marcar novo date</p>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <input
-                    id="dateInputDay"
-                    type="date"
-                    required
-                    class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory outline-none focus:border-champagne-300/60"
-                  />
-                  <input
-                    id="dateInputTime"
-                    type="time"
-                    class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory outline-none focus:border-champagne-300/60"
-                  />
-                </div>
-                <input
-                  id="dateInputTitle"
-                  type="text"
-                  maxlength="80"
-                  placeholder="Ex: Jantar, cinema, café..."
-                  required
-                  class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/60"
-                />
-                <button
-                  type="submit"
-                  class="w-full rounded-full border border-champagne-300/35 bg-midnight-800 px-4 py-2 text-[11px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
-                >
-                  Marcar no calendário
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =================================================================
-           5. PLANOS FUTUROS (2027) — DUAS COLUNAS + DRAG & DROP / LINKS
-           ================================================================= -->
-      <section id="planos" class="reveal space-y-8">
-        <div>
-          <p class="text-[10px] uppercase tracking-[0.26em] text-champagne-300">2027</p>
-          <h2 class="mt-1.5 font-serif text-3xl font-light text-ivory sm:text-4xl">Planos futuros</h2>
-          <p class="mt-1.5 text-xs text-ivory/50 sm:text-sm">
-            Um lado para cada um guardar slides, PDFs ou links do Canva e Drive.
-          </p>
-        </div>
-
-        <div class="editorial-card rounded-2xl p-6 sm:p-9">
-          <div class="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-0">
-
-            <!-- COLUNA ESQUERDA: EDUARDO (E) -->
-            <div class="space-y-5 md:border-r md:border-champagne-300/15 md:pr-9">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <span class="flex h-7 w-7 items-center justify-center rounded-full border border-champagne-300/35 font-serif text-sm italic text-champagne-300">E</span>
-                  <h3 class="font-serif text-2xl font-light text-ivory">Eduardo <span class="text-base text-ivory/40">(E)</span></h3>
-                </div>
-              </div>
-
-              <!-- Dropzone -->
-              <div
-                id="dropzone-eduardo"
-                class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-champagne-300/25 bg-midnight-950/60 px-5 py-8 text-center transition hover:border-champagne-300/55"
-              >
-                <svg class="mb-2.5 h-5 w-5 text-champagne-300/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                </svg>
-                <p class="text-xs text-ivory/85">Arraste seus slides aqui ou clique para escolher</p>
-                <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX, KEY e fotos · sem limite fixo</p>
-                <input id="fileInput-eduardo" type="file" accept=".pdf,.pptx,.ppt,.key,.png,.jpg,.jpeg,.webp" class="hidden" />
-              </div>
-
-              <!-- Toggle + Formulário inline de link -->
-              <div>
-                <button
-                  type="button"
-                  data-toggle-link="eduardo"
-                  class="text-[11px] tracking-wide text-champagne-300/75 underline-offset-4 transition hover:text-champagne-200 hover:underline"
-                >
-                  ou cole um link do Canva / Drive
-                </button>
-                <form id="linkForm-eduardo" class="mt-3 hidden space-y-2.5 rounded-xl border border-champagne-300/15 bg-midnight-950/70 p-3.5">
-                  <input
-                    id="linkTitle-eduardo"
-                    type="text"
-                    placeholder="Nome (ex: Metas 2027 - Canva)"
-                    required
-                    class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/60"
-                  />
-                  <div class="flex gap-2">
-                    <input
-                      id="linkUrl-eduardo"
-                      type="url"
-                      placeholder="https://..."
-                      required
-                      class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/60"
-                    />
-                    <button
-                      type="submit"
-                      class="shrink-0 rounded-lg border border-champagne-300/35 bg-midnight-800 px-3.5 py-2 text-[11px] text-champagne-200 transition hover:border-champagne-300"
-                    >
-                      Salvar
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              <!-- Lista de itens -->
-              <div id="planList-eduardo" class="space-y-2.5"></div>
-            </div>
-
-            <!-- Divisor horizontal no mobile -->
-            <div class="h-px bg-champagne-300/15 md:hidden"></div>
-
-            <!-- COLUNA DIREITA: MARIA (M) -->
-            <div class="space-y-5 md:pl-9">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <span class="flex h-7 w-7 items-center justify-center rounded-full border border-champagne-300/35 font-serif text-sm italic text-champagne-300">M</span>
-                  <h3 class="font-serif text-2xl font-light text-ivory">Maria <span class="text-base text-ivory/40">(M)</span></h3>
-                </div>
-              </div>
-
-              <!-- Dropzone -->
-              <div
-                id="dropzone-maria"
-                class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-champagne-300/25 bg-midnight-950/60 px-5 py-8 text-center transition hover:border-champagne-300/55"
-              >
-                <svg class="mb-2.5 h-5 w-5 text-champagne-300/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                </svg>
-                <p class="text-xs text-ivory/85">Arraste seus slides aqui ou clique para escolher</p>
-                <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX, KEY e fotos · sem limite fixo</p>
-                <input id="fileInput-maria" type="file" accept=".pdf,.pptx,.ppt,.key,.png,.jpg,.jpeg,.webp" class="hidden" />
-              </div>
-
-              <!-- Toggle + Formulário inline de link -->
-              <div>
-                <button
-                  type="button"
-                  data-toggle-link="maria"
-                  class="text-[11px] tracking-wide text-champagne-300/75 underline-offset-4 transition hover:text-champagne-200 hover:underline"
-                >
-                  ou cole um link do Canva / Drive
-                </button>
-                <form id="linkForm-maria" class="mt-3 hidden space-y-2.5 rounded-xl border border-champagne-300/15 bg-midnight-950/70 p-3.5">
-                  <input
-                    id="linkTitle-maria"
-                    type="text"
-                    placeholder="Nome (ex: Metas 2027 - Canva)"
-                    required
-                    class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/60"
-                  />
-                  <div class="flex gap-2">
-                    <input
-                      id="linkUrl-maria"
-                      type="url"
-                      placeholder="https://..."
-                      required
-                      class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/60"
-                    />
-                    <button
-                      type="submit"
-                      class="shrink-0 rounded-lg border border-champagne-300/35 bg-midnight-800 px-3.5 py-2 text-[11px] text-champagne-200 transition hover:border-champagne-300"
-                    >
-                      Salvar
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              <!-- Lista de itens -->
-              <div id="planList-maria" class="space-y-2.5"></div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      <!-- =================================================================
-           5.5. SORTEADOR DE DATES (EM MANUTENÇÃO)
-           ================================================================= -->
-      <section id="sorteador" class="reveal">
-        <div class="editorial-card mx-auto max-w-xl rounded-2xl p-7 text-center sm:p-9">
-          <span class="inline-flex items-center gap-2 rounded-full border border-champagne-300/25 bg-midnight-950/70 px-3.5 py-1 text-[10px] uppercase tracking-[0.22em] text-champagne-300/85">
-            <span class="h-1.5 w-1.5 rounded-full bg-champagne-300/70 animate-pulse"></span>
-            em manutenção
-          </span>
-          <h2 class="mt-4 font-serif text-3xl font-light text-ivory">Sorteador de dates</h2>
-          <p class="mt-2 text-xs leading-relaxed text-ivory/50 sm:text-sm">
-            Um botão secreto para sortear o nosso próximo rolê quando a gente não souber decidir. Em breve por aqui...
-          </p>
-          <button
-            type="button"
-            disabled
-            class="mt-6 inline-flex cursor-not-allowed items-center justify-center rounded-full border border-champagne-300/20 bg-midnight-950/60 px-6 py-2.5 text-[11px] uppercase tracking-[0.22em] text-ivory/35"
-          >
-            Indisponível por enquanto
-          </button>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- 6. FOOTER -->
-    <footer class="border-t border-champagne-300/15 py-10 text-center space-y-3">
-      <p class="font-serif text-sm font-light tracking-[0.14em] text-ivory/65">
-        2026 — loading forever...
-      </p>
-      <div>
-        <a
-          href="https://music.youtube.com/playlist?list=PLDFNOpdgbARY&si=GpTbiRbOZdpsINw9&drli=1"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="font-serif text-xs italic tracking-wider text-ivory/25 transition duration-500 hover:text-champagne-300/80"
-        >
-          para quando o dia pesar
-        </a>
-      </div>
-    </footer>
-  </div>
+      try {
+        if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === 'true') {
+          showApp();
+        }
+      } catch (err) {
+        // Ignora caso sessionStorage não esteja disponível
+      }
+    })();
+  </script>
 
   <!-- =====================================================================
        SCRIPT PRINCIPAL (FIREBASE CLOUD FIRESTORE + FALLBACK LOCAL)
        ===================================================================== -->
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      deleteDoc,
-      updateDoc,
-      doc,
-      getDocs,
-      onSnapshot,
-      setDoc
-    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    // Funções do Firestore carregadas dinamicamente em initStorage()
+    let collection, addDoc, deleteDoc, updateDoc, doc, getDocs, onSnapshot, setDoc;
 
     /* =====================================================================
        CONFIGURAÇÃO DO FIREBASE PARA GITHUB PAGES (PLANO SPARK - GRATUITO)
@@ -1008,8 +401,6 @@
         : null;
 
     // Constantes do site
-    const SITE_PASSWORD = '12092026EM';
-    const SESSION_UNLOCK_KEY = 'em_unlocked_v2';
     const START_DATE_ISO = '2026-09-12T00:00:00-03:00';
     const CHUNK_BASE64_LEN = 600000; // Múltiplo de 4 (~600 KB por parte no Firestore)
     const MAX_IMAGE_FILE_BYTES = 8 * 1024 * 1024; // 8 MB para fotos (comprimidas automaticamente)
@@ -1202,51 +593,6 @@
     });
 
     /* =====================================================================
-       1. TELA DE SENHA (PASSWORD GATE)
-       ===================================================================== */
-    function showApp() {
-      document.getElementById('lockScreen').classList.add('hidden');
-      document.getElementById('appContent').classList.remove('hidden');
-      initRevealObserver();
-    }
-
-    document.getElementById('unlockForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('passwordInput');
-      const error = document.getElementById('passwordError');
-      const card = document.getElementById('lockCard');
-
-      if (input.value.trim() === SITE_PASSWORD) {
-        try {
-          sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
-        } catch {
-          // Ignora caso sessionStorage não esteja disponível
-        }
-        error.classList.add('hidden');
-        showApp();
-      } else {
-        error.classList.remove('hidden');
-        card.classList.remove('shake');
-        void card.offsetWidth;
-        card.classList.add('shake');
-        input.value = '';
-        input.focus();
-      }
-    });
-
-    document.getElementById('lockBtn').addEventListener('click', () => {
-      try {
-        sessionStorage.removeItem(SESSION_UNLOCK_KEY);
-      } catch {
-        // Ignora caso sessionStorage não esteja disponível
-      }
-      document.getElementById('appContent').classList.add('hidden');
-      document.getElementById('lockScreen').classList.remove('hidden');
-      document.getElementById('passwordInput').value = '';
-      document.getElementById('passwordInput').focus();
-    });
-
-    /* =====================================================================
        2. CONTADOR EM TEMPO REAL (DESDE 12/09/2026)
        ===================================================================== */
     function updateCounter() {
@@ -1317,6 +663,15 @@
 
       try {
         setSyncStatus('connecting', 'conectando...');
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
+        ]);
+        const { initializeApp } = appMod;
+        const { getAuth, signInAnonymously, signInWithCustomToken } = authMod;
+        ({ collection, addDoc, deleteDoc, updateDoc, doc, getDocs, onSnapshot, setDoc } = fsMod);
+
         const app = initializeApp(activeFirebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
@@ -2313,7 +1668,16 @@
     /* =====================================================================
        FADE-IN AO ROLAR
        ===================================================================== */
+    let revealInitialized = false;
     function initRevealObserver() {
+      if (revealInitialized) return;
+      revealInitialized = true;
+
+      if (!('IntersectionObserver' in window)) {
+        document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
+        return;
+      }
+
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -2324,17 +1688,8 @@
       );
       document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
     }
-
-    /* =====================================================================
-       INICIALIZAÇÃO GERAL
-       ===================================================================== */
-    // Parallax leve no scroll para a foto do Hero
-    const heroParallaxImg = document.getElementById('heroParallaxImg');
-    if (heroParallaxImg) {
-      let ticking = false;
-      window.addEventListener(
-        'scroll',
-        () => {
+    window.__emOnUnlock = initRevealObserver;
+    window.addEventListener('em:unlocked', initRevealObserver);
           if (!ticking) {
             window.requestAnimationFrame(() => {
               const offset = Math.min(window.scrollY * 0.22, 160);
@@ -2354,12 +1709,8 @@
     setupPlanColumn('maria');
     initStorage();
 
-    try {
-      if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === 'true') {
-        showApp();
-      }
-    } catch {
-      // Ignora caso sessionStorage não esteja disponível
+    if (window.__emUnlocked) {
+      initRevealObserver();
     }
   </script>
 </body>
