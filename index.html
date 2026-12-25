@@ -192,8 +192,8 @@
        ===================================================================== -->
   <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-midnight-950 px-6">
     <div id="lockCard" class="w-full max-w-xs text-center">
-      <div class="mx-auto mb-7 flex h-14 w-14 items-center justify-center rounded-full border border-champagne-300/30">
-        <span class="font-serif text-xl font-light italic tracking-wider text-champagne-300">E &amp; M</span>
+      <div class="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-full border border-champagne-300/30">
+        <span class="whitespace-nowrap font-serif text-lg font-light italic tracking-wider text-champagne-300">E &amp; M</span>
       </div>
 
       <h1 class="font-serif text-3xl font-light tracking-wide text-ivory">
@@ -1035,23 +1035,8 @@
       measurementId: 'G-MWC6WYELCS'
     };
 
-    /* =====================================================================
-       E-MAILS AUTORIZADOS (TROQUE PELOS DOIS E-MAILS REAIS, EM MINÚSCULAS)
-       Obs.: a trava de segurança real fica nas Regras do Firestore.
-       ===================================================================== */
-    const ALLOWED_EMAILS = [
-      'email_dela@exemplo.com',
-      'seu_email@exemplo.com',
-    ].map((e) => e.trim().toLowerCase());
-
-    function isUsingPlaceholderEmails() {
-      return ALLOWED_EMAILS.some((e) => e.endsWith('@exemplo.com'));
-    }
-
-    function isEmailAllowed(email) {
-      if (!email || isUsingPlaceholderEmails()) return false;
-      return ALLOWED_EMAILS.includes(String(email).trim().toLowerCase());
-    }
+    // O controle de acesso (somente os dois e-mails) fica no Firebase Authentication
+    // e nas Regras do Firestore, sem expor os e-mails no código público do GitHub.
 
     // Detecta ambiente integrado (canvas) ou hospedagem standalone (GitHub Pages)
     const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
@@ -1533,14 +1518,6 @@
           showAuthError('Conectando ao servidor, aguarde um instante...');
           return;
         }
-        if (isUsingPlaceholderEmails()) {
-          showAuthError('Configure os dois e-mails autorizados no código antes de entrar.');
-          return;
-        }
-        if (!isEmailAllowed(email)) {
-          showAuthError('Este e-mail não tem permissão para acessar este espaço.');
-          return;
-        }
 
         unlockBtnEl.disabled = true;
         unlockBtnEl.textContent = 'Entrando...';
@@ -1569,13 +1546,9 @@
           showAuthError('Conectando ao servidor, aguarde um instante...');
           return;
         }
-        if (!isEmailAllowed(email)) {
-          showAuthError('Este e-mail não tem permissão para acessar este espaço.');
-          return;
-        }
         try {
           await sendPasswordResetEmail(auth, email);
-          showAuthSuccess('Enviamos um link para redefinir sua senha no seu e-mail.');
+          showAuthSuccess('Se este e-mail estiver cadastrado, enviamos um link para redefinir sua senha.');
         } catch (err) {
           console.error('Erro ao redefinir senha:', err);
           showAuthError(getAuthErrorMessage(err));
@@ -1643,18 +1616,6 @@
 
           // Encerra sessões anônimas antigas que possam ter ficado salvas no navegador
           if (user.isAnonymous) {
-            await signOut(auth);
-            return;
-          }
-
-          if (isUsingPlaceholderEmails()) {
-            pendingAuthError = 'Configure os dois e-mails autorizados no código antes de entrar.';
-            await signOut(auth);
-            return;
-          }
-
-          if (!isEmailAllowed(user.email)) {
-            pendingAuthError = 'Este e-mail não tem permissão para acessar este espaço.';
             await signOut(auth);
             return;
           }
