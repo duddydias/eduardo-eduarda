@@ -1040,8 +1040,8 @@
        Obs.: a trava de segurança real fica nas Regras do Firestore.
        ===================================================================== */
     const ALLOWED_EMAILS = [
-      'eduardo.dias.paula@gmail.com',
-      'eduardamonteiroa@gmail.com',
+      'email_dela@exemplo.com',
+      'seu_email@exemplo.com',
     ].map((e) => e.trim().toLowerCase());
 
     function isUsingPlaceholderEmails() {
@@ -1110,6 +1110,189 @@
       plans: 'em_plans_v1',
       dates: 'em_dates_v1',
     };
+
+    /* =====================================================================
+       UTILITÁRIOS GERAIS
+       ===================================================================== */
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('border-rose-400/40', isError);
+      el.classList.toggle('text-rose-200', isError);
+      el.classList.toggle('border-champagne-300/30', !isError);
+      el.classList.toggle('text-ivory', !isError);
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-4');
+      }, 3200);
+    }
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      if (label) label.textContent = text;
+      if (dot) {
+        dot.className = 'h-1.5 w-1.5 rounded-full';
+        if (mode === 'cloud') dot.classList.add('bg-emerald-400');
+        else if (mode === 'local') dot.classList.add('bg-champagne-400/75');
+        else dot.classList.add('bg-champagne-300/50', 'animate-pulse');
+      }
+    }
+
+    function loadLocal(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocal(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+        return true;
+      } catch {
+        showToast('Armazenamento local cheio. Use fotos menores.', true);
+        return false;
+      }
+    }
+
+    function compressImage(file, maxSize = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+      if (id === 'filePreviewModal' && activePreviewBlobUrl) {
+        URL.revokeObjectURL(activePreviewBlobUrl);
+        activePreviewBlobUrl = null;
+      }
+    }
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+
+    ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach(closeModal);
+      }
+    });
+
+    /* =====================================================================
+       2. CONTADOR EM TEMPO REAL (DESDE 12/09/2026)
+       ===================================================================== */
+    function updateCounter() {
+      const start = new Date(START_DATE_ISO);
+      const now = new Date();
+      if (now < start) return;
+
+      let years = now.getFullYear() - start.getFullYear();
+      let months = now.getMonth() - start.getMonth();
+      let days = now.getDate() - start.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        days += prevMonthDays;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      const unitYears = document.getElementById('unitYears');
+      if (unitYears) {
+        if (years > 0) {
+          unitYears.classList.remove('hidden');
+          document.getElementById('countYears').textContent = years;
+        } else {
+          unitYears.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('countMonths').textContent = months;
+      document.getElementById('labelMonths').textContent = months === 1 ? 'Mês' : 'Meses';
+      document.getElementById('countDays').textContent = days;
+      document.getElementById('labelDays').textContent = days === 1 ? 'Dia' : 'Dias';
+      document.getElementById('countHours').textContent = String(now.getHours()).padStart(2, '0');
+      document.getElementById('countMinutes').textContent = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('countSeconds').textContent = String(now.getSeconds()).padStart(2, '0');
+    }
 
     /* =====================================================================
        CONEXÃO FIREBASE, LOGIN & CONTROLE DE ACESSO
@@ -1423,6 +1606,13 @@
         return;
       }
 
+      // Garante que a tela de "verificando acesso..." nunca trave para sempre
+      const authFallbackTimer = setTimeout(() => {
+        if (authCheckingEl && !authCheckingEl.classList.contains('hidden')) {
+          showLockScreen('Demorou para responder. Verifique sua internet ou tente entrar abaixo.');
+        }
+      }, 6000);
+
       try {
         setSyncStatus('connecting', 'conectando...');
         const [appMod, authMod, fsMod] = await Promise.all([
@@ -1441,6 +1631,7 @@
         db = getFirestore(app);
 
         onAuthStateChanged(auth, async (user) => {
+          clearTimeout(authFallbackTimer);
           if (!user) {
             detachListeners();
             setSyncStatus('local', 'desconectado');
@@ -1475,6 +1666,7 @@
           attachListeners();
         });
       } catch (err) {
+        clearTimeout(authFallbackTimer);
         console.error('Erro ao inicializar Firebase:', err);
         setSyncStatus('local', 'sem conexão');
         showLockScreen('Não foi possível conectar ao servidor de login. Verifique sua internet e recarregue.');
