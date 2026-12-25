@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />a
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>E &amp; M — Eduardo &amp; Maria Eduarda</title>
 
@@ -95,7 +95,7 @@
       transform: translateY(0);
     }
 
-    /* Animação horizontal de erro na senha */
+    /* Animação horizontal de erro no login */
     @keyframes gentleShake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-7px); }
@@ -129,10 +129,20 @@
       background: rgba(223, 196, 152, 0.4);
     }
 
-    /* Ajuste visual do input date no modo escuro */
-    input[type="date"]::-webkit-calendar-picker-indicator {
+    /* Ajuste visual dos inputs date/time no modo escuro */
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
       filter: invert(0.85) sepia(0.25) saturate(0.8) hue-rotate(5deg);
       cursor: pointer;
+    }
+
+    /* Remove fundo branco do autopreenchimento nos campos de login */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #EFE1C6;
+      -webkit-box-shadow: 0 0 0px 1000px #070d19 inset;
+      transition: background-color 5000s ease-in-out 0s;
     }
 
     /* Animação leve no hover dos blocos do contador (desktop) */
@@ -188,85 +198,86 @@
   ></div>
 
   <!-- =====================================================================
-       1. TELA DE LOGIN (E-MAIL E SENHA — ACESSO RESTRITO)
+       1. TELA DE LOGIN (E-MAIL E SENHA — FIREBASE AUTH)
        ===================================================================== -->
   <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-midnight-950 px-6">
     <div id="lockCard" class="w-full max-w-xs text-center">
-      <div class="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-full border border-champagne-300/30">
+      <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-champagne-300/30">
         <span class="whitespace-nowrap font-serif text-lg font-light italic tracking-wider text-champagne-300">E &amp; M</span>
       </div>
 
       <h1 class="font-serif text-3xl font-light tracking-wide text-ivory">
         Nosso espaço
       </h1>
-      <p class="mt-2 text-[10px] uppercase tracking-[0.26em] text-champagne-300/65">
-        acesso restrito
+      <p class="mt-2 text-[10px] uppercase tracking-[0.26em] text-ivory/40">
+        Acesso restrito
       </p>
 
-      <!-- Estado inicial enquanto verifica se já há sessão ativa -->
-      <p id="authChecking" class="mt-10 text-xs tracking-[0.16em] text-ivory/45 animate-pulse">
-        verificando acesso...
-      </p>
+      <!-- Estado inicial enquanto o Firebase verifica a sessão -->
+      <div id="authChecking" class="mt-10 flex items-center justify-center gap-2 text-[11px] tracking-[0.16em] text-ivory/45">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-champagne-300/70"></span>
+        <span>verificando acesso...</span>
+      </div>
 
-      <form id="unlockForm" novalidate class="mt-8 hidden space-y-5">
+      <!-- Formulário de login -->
+      <form id="unlockForm" class="mt-8 hidden space-y-5" novalidate>
         <div>
           <input
             id="emailInput"
             type="email"
             autocomplete="email"
-            autocapitalize="off"
-            autocorrect="off"
-            spellcheck="false"
-            enterkeyhint="next"
-            placeholder="seu e-mail"
+            inputmode="email"
+            placeholder="e-mail"
             aria-label="E-mail de acesso"
-            class="w-full border-b border-champagne-300/25 bg-transparent px-3 py-3 text-center text-sm tracking-wide text-champagne-200 placeholder:tracking-[0.18em] placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/80"
+            class="w-full border-b border-champagne-300/25 bg-transparent px-2 py-3 text-center text-sm tracking-[0.06em] text-champagne-200 placeholder:tracking-[0.2em] placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/80"
             required
           />
         </div>
+
         <div class="relative">
           <input
             id="passwordInput"
             type="password"
             autocomplete="current-password"
-            autocapitalize="off"
-            autocorrect="off"
-            spellcheck="false"
-            enterkeyhint="go"
-            placeholder="sua senha"
+            placeholder="senha"
             aria-label="Senha de acesso"
-            class="w-full border-b border-champagne-300/25 bg-transparent px-9 py-3 text-center text-sm tracking-[0.22em] text-champagne-200 placeholder:tracking-[0.18em] placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/80"
+            class="w-full border-b border-champagne-300/25 bg-transparent px-9 py-3 text-center text-sm tracking-[0.24em] text-champagne-200 placeholder:tracking-[0.2em] placeholder:text-ivory/25 outline-none transition focus:border-champagne-300/80"
             required
           />
           <button
             type="button"
             id="togglePasswordBtn"
             aria-label="Mostrar ou ocultar senha"
-            class="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ivory/35 transition hover:text-champagne-200"
+            class="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 text-ivory/35 transition hover:text-champagne-300"
           >
-            <svg id="eyeIconOpen" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <!-- Olho aberto -->
+            <svg id="eyeIconShow" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <svg id="eyeIconClosed" class="hidden h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <!-- Olho riscado -->
+            <svg id="eyeIconHide" class="hidden h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
             </svg>
           </button>
         </div>
-        <p id="passwordError" class="hidden text-[11px] leading-relaxed tracking-wide text-rose-300/90"></p>
-        <p id="authSuccess" class="hidden text-[11px] leading-relaxed tracking-wide text-emerald-300/90"></p>
+
+        <p id="passwordError" class="hidden text-[11px] leading-relaxed tracking-wide text-rose-300/85"></p>
+        <p id="passwordInfo" class="hidden text-[11px] leading-relaxed tracking-wide text-emerald-300/85"></p>
+
         <button
           id="unlockBtn"
           type="submit"
-          class="inline-flex w-full items-center justify-center rounded-full border border-champagne-300/35 bg-midnight-900/70 px-6 py-3 text-[11px] font-normal uppercase tracking-[0.24em] text-champagne-200 transition hover:border-champagne-300 hover:bg-midnight-800 active:scale-[0.99] disabled:opacity-50"
+          class="inline-flex w-full items-center justify-center rounded-full border border-champagne-300/35 bg-midnight-900/70 px-6 py-3 text-[11px] font-normal uppercase tracking-[0.24em] text-champagne-200 transition hover:border-champagne-300 hover:bg-midnight-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
         >
           Entrar
         </button>
-        <div>
+
+        <div class="pt-1">
           <button
             type="button"
             id="forgotPasswordBtn"
-            class="text-[11px] tracking-wide text-ivory/35 underline-offset-4 transition hover:text-champagne-300/80 hover:underline"
+            class="text-[11px] tracking-wide text-ivory/35 transition hover:text-champagne-300/80"
           >
             esqueci minha senha
           </button>
@@ -486,7 +497,7 @@
           <button
             id="editNoteSubmitBtn"
             type="submit"
-            class="rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs text-champagne-200 transition hover:border-champagne-300"
+            class="rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs text-champagne-200 transition hover:border-champagne-300 disabled:opacity-50"
           >
             Salvar alterações
           </button>
@@ -517,6 +528,74 @@
         </button>
       </div>
       <div id="previewBody" class="flex min-h-[300px] flex-1 items-center justify-center overflow-auto bg-midnight-950 p-4"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: GERENCIAR LINKS PROTEGIDOS (CARREGADOS APÓS O LOGIN)
+       ===================================================================== -->
+  <div id="linksModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/90 px-4 py-6 backdrop-blur-md">
+    <div class="editorial-card relative w-full max-w-md rounded-2xl p-6 sm:p-7">
+      <div class="mb-5 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.24em] text-champagne-300">Privacidade</p>
+          <h3 class="mt-0.5 font-serif text-2xl font-normal text-ivory">Gerenciar links</h3>
+        </div>
+        <button
+          type="button"
+          data-close-modal="linksModal"
+          aria-label="Fechar"
+          class="flex h-8 w-8 items-center justify-center rounded-full text-ivory/50 transition hover:bg-midnight-800 hover:text-ivory"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="mb-4 text-xs leading-relaxed text-ivory/50">
+        Estes endereços ficam guardados apenas no banco protegido e só são carregados depois do login.
+      </p>
+
+      <form id="linksForm" class="space-y-4">
+        <div>
+          <label for="linkInputPlaylist" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Nossa playlist</label>
+          <input
+            id="linkInputPlaylist"
+            type="url"
+            placeholder="https://music.youtube.com/..."
+            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none focus:border-champagne-300/65"
+          />
+        </div>
+        <div>
+          <label for="linkInputPhotos" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Nosso arquivo de fotos</label>
+          <input
+            id="linkInputPhotos"
+            type="url"
+            placeholder="https://photos.app.goo.gl/..."
+            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none focus:border-champagne-300/65"
+          />
+        </div>
+        <div>
+          <label for="linkInputFooterPlaylist" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Para quando o dia pesar</label>
+          <input
+            id="linkInputFooterPlaylist"
+            type="url"
+            placeholder="https://music.youtube.com/..."
+            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none focus:border-champagne-300/65"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" data-close-modal="linksModal" class="px-3 py-2 text-xs text-ivory/50 hover:text-ivory">Cancelar</button>
+          <button
+            id="saveLinksBtn"
+            type="submit"
+            class="rounded-full border border-champagne-300/40 bg-midnight-800 px-5 py-2 text-xs text-champagne-200 transition hover:border-champagne-300 disabled:opacity-50"
+          >
+            Salvar links
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -566,6 +645,7 @@
             src="IMG_20260823_110501.webp"
             alt=""
             aria-hidden="true"
+            onerror="this.style.display='none'"
             class="h-[118%] w-full object-cover object-center opacity-[0.34]"
           />
           <div class="absolute inset-0 bg-gradient-to-b from-midnight-950/75 via-midnight-950/40 to-midnight-950"></div>
@@ -618,12 +698,12 @@
             </div>
           </div>
 
-          <!-- Playlist principal + Link discreto do Google Photos lado a lado -->
+          <!-- Playlist principal + Link discreto do Google Photos lado a lado (carregados após login) -->
           <div class="mt-10 flex flex-wrap items-center justify-center gap-3.5 sm:gap-5">
             <a
-              href="https://music.youtube.com/playlist?list=PLVF1qyReFhJw&si=7rQoYnLAOh643-18&drli=1"
-              target="_blank"
-              rel="noopener noreferrer"
+              id="heroPlaylistLink"
+              href="#"
+              data-protected-link="playlist"
               class="group inline-flex items-center gap-3 rounded-full border border-champagne-300/30 bg-midnight-900/75 px-6 py-3 text-xs font-normal tracking-wide text-ivory transition hover:border-champagne-300 hover:bg-midnight-800"
             >
               <svg class="h-3.5 w-3.5 text-champagne-300 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
@@ -634,9 +714,9 @@
             </a>
 
             <a
-              href="https://photos.app.goo.gl/vuJFs4vwmUtwvBaL6"
-              target="_blank"
-              rel="noopener noreferrer"
+              id="heroPhotosLink"
+              href="#"
+              data-protected-link="photos"
               class="group inline-flex items-center gap-2.5 rounded-full border border-champagne-300/20 bg-midnight-900/50 px-5 py-3 text-xs font-light tracking-wide text-ivory/80 transition hover:border-champagne-300/60 hover:text-ivory"
             >
               <svg class="h-3.5 w-3.5 text-champagne-300/75 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -859,7 +939,7 @@
                 <svg class="mb-2.5 h-5 w-5 text-champagne-300/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                 </svg>
-                <p class="text-xs text-ivory/85">Arraste seus slides aqui ou clique para escolher</p>
+                <p id="dropzoneText-eduardo" class="text-xs text-ivory/85">Arraste seus slides aqui ou clique para escolher</p>
                 <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX, KEY e fotos · sem limite fixo</p>
                 <input id="fileInput-eduardo" type="file" accept=".pdf,.pptx,.ppt,.key,.png,.jpg,.jpeg,.webp" class="hidden" />
               </div>
@@ -923,7 +1003,7 @@
                 <svg class="mb-2.5 h-5 w-5 text-champagne-300/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                 </svg>
-                <p class="text-xs text-ivory/85">Arraste seus slides aqui ou clique para escolher</p>
+                <p id="dropzoneText-maria" class="text-xs text-ivory/85">Arraste seus slides aqui ou clique para escolher</p>
                 <p class="mt-1 text-[10px] tracking-wide text-ivory/40">PDF, PPTX, KEY e fotos · sem limite fixo</p>
                 <input id="fileInput-maria" type="file" accept=".pdf,.pptx,.ppt,.key,.png,.jpg,.jpeg,.webp" class="hidden" />
               </div>
@@ -1001,15 +1081,22 @@
       <p class="font-serif text-sm font-light tracking-[0.14em] text-ivory/65">
         2026 — loading forever...
       </p>
-      <div>
+      <div class="flex flex-col items-center gap-2.5">
         <a
-          href="https://music.youtube.com/playlist?list=PLDFNOpdgbARY&si=GpTbiRbOZdpsINw9&drli=1"
-          target="_blank"
-          rel="noopener noreferrer"
+          id="footerPlaylistLink"
+          href="#"
+          data-protected-link="footerPlaylist"
           class="font-serif text-xs italic tracking-wider text-ivory/25 transition duration-500 hover:text-champagne-300/80"
         >
           para quando o dia pesar
         </a>
+        <button
+          type="button"
+          id="openLinksModalBtn"
+          class="text-[10px] tracking-[0.16em] text-ivory/20 transition hover:text-champagne-300/70"
+        >
+          gerenciar links
+        </button>
       </div>
     </footer>
   </div>
@@ -1018,12 +1105,35 @@
        SCRIPT PRINCIPAL (AUTENTICAÇÃO + FIREBASE CLOUD FIRESTORE)
        ===================================================================== -->
   <script type="module">
-    // Funções do Auth e Firestore carregadas dinamicamente em initStorage()
-    let signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, setPersistence, browserLocalPersistence;
-    let collection, addDoc, deleteDoc, updateDoc, doc, getDocs, onSnapshot, setDoc;
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      setPersistence,
+      browserLocalPersistence,
+      signInWithEmailAndPassword,
+      signOut,
+      sendPasswordResetEmail,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      updateDoc,
+      doc,
+      getDocs,
+      onSnapshot,
+      setDoc
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
     /* =====================================================================
-       CONFIGURAÇÃO DO FIREBASE PARA GITHUB PAGES (PLANO SPARK - GRATUITO)
+       CONFIGURAÇÃO DO FIREBASE (GITHUB PAGES — PLANO SPARK)
+       ---------------------------------------------------------------------
+       O controle de acesso é feito no servidor do Google:
+       - Contas cadastradas em Authentication > Users
+       - Regras do Firestore restringindo leitura/escrita aos dois e-mails
+       Nenhum e-mail ou senha fica exposto neste arquivo HTML.
        ===================================================================== */
     const STANDALONE_FIREBASE_CONFIG = {
       apiKey: 'AIzaSyDZtpK2t2vdc1aNR6K_TWc7-mjsZ3eZjTg',
@@ -1035,10 +1145,6 @@
       measurementId: 'G-MWC6WYELCS'
     };
 
-    // O controle de acesso (somente os dois e-mails) fica no Firebase Authentication
-    // e nas Regras do Firestore, sem expor os e-mails no código público do GitHub.
-
-    // Detecta ambiente integrado (canvas) ou hospedagem standalone (GitHub Pages)
     const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
     const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'eduardo-e-maria';
     const isStandaloneConfigured =
@@ -1054,7 +1160,14 @@
     // Constantes do site
     const START_DATE_ISO = '2026-09-12T00:00:00-03:00';
     const CHUNK_BASE64_LEN = 600000; // Múltiplo de 4 (~600 KB por parte no Firestore)
-    const MAX_IMAGE_FILE_BYTES = 8 * 1024 * 1024; // 8 MB para fotos (comprimidas automaticamente)
+    const ALL_MODAL_IDS = [
+      'momentModal',
+      'addMomentModal',
+      'filePreviewModal',
+      'dateDetailModal',
+      'editNoteModal',
+      'linksModal',
+    ];
 
     // Fallback SVG elegante caso a foto inicial não esteja na pasta
     const FALLBACK_PHOTO_SVG =
@@ -1076,25 +1189,19 @@
     let currentUser = null;
     let useCloud = false;
     let unsubscribers = [];
-    let pendingAuthError = '';
+    let activePreviewBlobUrl = null;
+    let revealObserver = null;
 
     let moments = [];
     let notes = [];
     let plans = [];
     let datesList = [];
+    let protectedLinks = { playlist: '', photos: '', footerPlaylist: '' };
     let editingMomentId = null;
     let calCursor = new Date();
     let selectedCalDate = '';
     let pendingMomentImage = '';
     let pendingNoteImage = '';
-    let activePreviewBlobUrl = null;
-
-    const LOCAL_KEYS = {
-      moments: 'em_moments_v1',
-      notes: 'em_notes_v1',
-      plans: 'em_plans_v1',
-      dates: 'em_dates_v1',
-    };
 
     /* =====================================================================
        UTILITÁRIOS GERAIS
@@ -1138,69 +1245,105 @@
       toastTimer = setTimeout(() => {
         el.classList.remove('opacity-100', 'translate-y-0');
         el.classList.add('opacity-0', 'translate-y-4');
-      }, 3200);
+      }, 3400);
     }
 
     function setSyncStatus(mode, text) {
       const dot = document.getElementById('syncDot');
       const label = document.getElementById('syncLabel');
       if (label) label.textContent = text;
-      if (dot) {
-        dot.className = 'h-1.5 w-1.5 rounded-full';
-        if (mode === 'cloud') dot.classList.add('bg-emerald-400');
-        else if (mode === 'local') dot.classList.add('bg-champagne-400/75');
-        else dot.classList.add('bg-champagne-300/50', 'animate-pulse');
-      }
+      if (!dot) return;
+      dot.className = 'h-1.5 w-1.5 rounded-full';
+      if (mode === 'cloud') dot.classList.add('bg-emerald-400');
+      else if (mode === 'error') dot.classList.add('bg-rose-400');
+      else dot.classList.add('bg-champagne-300/50', 'animate-pulse');
     }
 
-    function loadLocal(key) {
+    function isSafeHttpUrl(raw) {
+      if (!raw) return false;
       try {
-        return JSON.parse(localStorage.getItem(key) || '[]');
+        const parsed = new URL(raw);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
       } catch {
-        return [];
-      }
-    }
-
-    function saveLocal(key, data) {
-      try {
-        localStorage.setItem(key, JSON.stringify(data));
-        return true;
-      } catch {
-        showToast('Armazenamento local cheio. Use fotos menores.', true);
         return false;
       }
     }
 
-    function compressImage(file, maxSize = 900, quality = 0.72) {
+    function readFileAsDataURL(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxSize || height > maxSize) {
-              if (width > height) {
-                height = Math.round((height * maxSize) / width);
-                width = maxSize;
-              } else {
-                width = Math.round((width * maxSize) / height);
-                height = maxSize;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = reader.result;
-        };
+        reader.onerror = () => reject(new Error('Falha ao ler arquivo.'));
+        reader.onload = () => resolve(String(reader.result || ''));
         reader.readAsDataURL(file);
       });
     }
 
+    /**
+     * Comprime uma imagem no navegador para reduzir espaço no Firestore
+     * mantendo boa qualidade visual.
+     */
+    async function compressImage(file, maxSize = 1000, initialQuality = 0.78, targetBase64Len = 720000) {
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onerror = () => reject(new Error('Imagem inválida.'));
+          el.onload = () => resolve(el);
+          el.src = objectUrl;
+        });
+
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+        if (width > maxSize || height > maxSize) {
+          if (width > height) {
+            height = Math.max(1, Math.round((height * maxSize) / width));
+            width = maxSize;
+          } else {
+            width = Math.max(1, Math.round((width * maxSize) / height));
+            height = maxSize;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        let quality = initialQuality;
+        let dataUrl = '';
+
+        for (let attempt = 0; attempt < 6; attempt++) {
+          canvas.width = width;
+          canvas.height = height;
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+          if (!targetBase64Len || dataUrl.length <= targetBase64Len) break;
+          quality = Math.max(0.45, quality - 0.1);
+          if (attempt >= 3) {
+            width = Math.max(360, Math.round(width * 0.8));
+            height = Math.max(360, Math.round(height * 0.8));
+          }
+        }
+
+        return dataUrl;
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    function base64ChunksToBlob(chunks, mimeType) {
+      const byteArrays = chunks.map((b64) => {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      });
+      return new Blob(byteArrays, { type: mimeType || 'application/octet-stream' });
+    }
+
+    /* =====================================================================
+       MODAIS & ESC
+       ===================================================================== */
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -1213,9 +1356,14 @@
       if (!el) return;
       el.classList.add('hidden');
       el.classList.remove('flex');
-      if (id === 'filePreviewModal' && activePreviewBlobUrl) {
-        URL.revokeObjectURL(activePreviewBlobUrl);
-        activePreviewBlobUrl = null;
+
+      if (id === 'filePreviewModal') {
+        const body = document.getElementById('previewBody');
+        if (body) body.innerHTML = '';
+        if (activePreviewBlobUrl) {
+          URL.revokeObjectURL(activePreviewBlobUrl);
+          activePreviewBlobUrl = null;
+        }
       }
     }
 
@@ -1223,7 +1371,7 @@
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
     });
 
-    ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach((id) => {
+    ALL_MODAL_IDS.forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener('click', (e) => {
@@ -1234,7 +1382,199 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach(closeModal);
+        ALL_MODAL_IDS.forEach(closeModal);
+      }
+    });
+
+    /* =====================================================================
+       1. TELA DE LOGIN (E-MAIL E SENHA)
+       ===================================================================== */
+    function setAuthMessage(errorMsg = '', infoMsg = '') {
+      const errEl = document.getElementById('passwordError');
+      const infoEl = document.getElementById('passwordInfo');
+      if (errEl) {
+        if (errorMsg) {
+          errEl.textContent = errorMsg;
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+      }
+      if (infoEl) {
+        if (infoMsg) {
+          infoEl.textContent = infoMsg;
+          infoEl.classList.remove('hidden');
+        } else {
+          infoEl.textContent = '';
+          infoEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function shakeLockCard() {
+      const card = document.getElementById('lockCard');
+      if (!card) return;
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+    }
+
+    function showLockScreen(errorMsg = '') {
+      const lockScreen = document.getElementById('lockScreen');
+      const appContent = document.getElementById('appContent');
+      const checking = document.getElementById('authChecking');
+      const form = document.getElementById('unlockForm');
+
+      if (appContent) {
+        appContent.classList.add('hidden');
+        appContent.style.display = 'none';
+      }
+      if (checking) checking.classList.add('hidden');
+      if (form) form.classList.remove('hidden');
+      if (lockScreen) {
+        lockScreen.classList.remove('hidden');
+        lockScreen.classList.add('flex');
+        lockScreen.style.display = 'flex';
+      }
+      if (errorMsg) {
+        setAuthMessage(errorMsg, '');
+        shakeLockCard();
+      }
+    }
+
+    function showApp() {
+      const lockScreen = document.getElementById('lockScreen');
+      const appContent = document.getElementById('appContent');
+
+      if (lockScreen) {
+        lockScreen.classList.add('hidden');
+        lockScreen.classList.remove('flex');
+        lockScreen.style.display = 'none';
+      }
+      if (appContent) {
+        appContent.classList.remove('hidden');
+        appContent.style.display = 'block';
+      }
+
+      setAuthMessage('', '');
+      initRevealObserver();
+      renderTimeline();
+      renderCalendar();
+      renderProtectedLinks();
+    }
+
+    function mapAuthError(err) {
+      const code = err?.code || '';
+      switch (code) {
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found':
+          return 'E-mail ou senha incorretos.';
+        case 'auth/invalid-email':
+          return 'Digite um e-mail válido.';
+        case 'auth/user-disabled':
+          return 'Esta conta foi desativada.';
+        case 'auth/too-many-requests':
+          return 'Muitas tentativas seguidas. Aguarde alguns minutos.';
+        case 'auth/network-request-failed':
+          return 'Sem conexão com a internet. Tente novamente.';
+        default:
+          return 'Não foi possível entrar agora. Tente novamente.';
+      }
+    }
+
+    // Mostrar/ocultar senha
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    if (togglePasswordBtn) {
+      togglePasswordBtn.addEventListener('click', () => {
+        const input = document.getElementById('passwordInput');
+        const showIcon = document.getElementById('eyeIconShow');
+        const hideIcon = document.getElementById('eyeIconHide');
+        if (!input) return;
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        if (showIcon) showIcon.classList.toggle('hidden', isHidden);
+        if (hideIcon) hideIcon.classList.toggle('hidden', !isHidden);
+        input.focus();
+      });
+    }
+
+    // Envio do login
+    document.getElementById('unlockForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthMessage('', '');
+
+      const email = (document.getElementById('emailInput')?.value || '').trim();
+      const password = document.getElementById('passwordInput')?.value || '';
+      const btn = document.getElementById('unlockBtn');
+
+      if (!email || !password) {
+        setAuthMessage('Preencha seu e-mail e sua senha.');
+        shakeLockCard();
+        return;
+      }
+
+      if (!auth) {
+        setAuthMessage('Serviço de autenticação indisponível. Recarregue a página.');
+        shakeLockCard();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        document.getElementById('passwordInput').value = '';
+      } catch (err) {
+        console.warn('Falha no login:', err?.code || err);
+        setAuthMessage(mapAuthError(err));
+        shakeLockCard();
+        const passInput = document.getElementById('passwordInput');
+        if (passInput) {
+          passInput.value = '';
+          passInput.focus();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+      }
+    });
+
+    // Esqueci minha senha
+    document.getElementById('forgotPasswordBtn').addEventListener('click', async () => {
+      setAuthMessage('', '');
+      const email = (document.getElementById('emailInput')?.value || '').trim();
+      if (!email) {
+        setAuthMessage('Digite seu e-mail acima para receber o link de redefinição.');
+        document.getElementById('emailInput')?.focus();
+        return;
+      }
+      if (!auth) {
+        setAuthMessage('Serviço indisponível. Recarregue a página.');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        setAuthMessage('', 'Enviamos um link de redefinição para o seu e-mail (confira também o spam).');
+      } catch (err) {
+        console.warn('Erro ao enviar redefinição:', err?.code || err);
+        setAuthMessage(mapAuthError(err));
+      }
+    });
+
+    // Botão Sair
+    document.getElementById('lockBtn').addEventListener('click', async () => {
+      try {
+        if (auth) await signOut(auth);
+      } catch (err) {
+        console.error('Erro ao sair:', err);
+      } finally {
+        detachListeners();
+        const passInput = document.getElementById('passwordInput');
+        if (passInput) passInput.value = '';
+        showLockScreen();
       }
     });
 
@@ -1280,119 +1620,8 @@
     }
 
     /* =====================================================================
-       CONEXÃO FIREBASE, LOGIN & CONTROLE DE ACESSO
+       FIRESTORE & LINKS PROTEGIDOS
        ===================================================================== */
-    const lockScreenEl = document.getElementById('lockScreen');
-    const appContentEl = document.getElementById('appContent');
-    const authCheckingEl = document.getElementById('authChecking');
-    const unlockFormEl = document.getElementById('unlockForm');
-    const unlockBtnEl = document.getElementById('unlockBtn');
-    const emailInputEl = document.getElementById('emailInput');
-    const passwordInputEl = document.getElementById('passwordInput');
-    const passwordErrorEl = document.getElementById('passwordError');
-    const authSuccessEl = document.getElementById('authSuccess');
-    const lockCardEl = document.getElementById('lockCard');
-    const lockBtnEl = document.getElementById('lockBtn');
-    const togglePasswordBtnEl = document.getElementById('togglePasswordBtn');
-    const eyeOpenEl = document.getElementById('eyeIconOpen');
-    const eyeClosedEl = document.getElementById('eyeIconClosed');
-    const forgotPasswordBtnEl = document.getElementById('forgotPasswordBtn');
-
-    function hideAuthMessages() {
-      if (passwordErrorEl) passwordErrorEl.classList.add('hidden');
-      if (authSuccessEl) authSuccessEl.classList.add('hidden');
-    }
-
-    function showAuthError(msg) {
-      if (authSuccessEl) authSuccessEl.classList.add('hidden');
-      if (passwordErrorEl) {
-        passwordErrorEl.textContent = msg;
-        passwordErrorEl.classList.remove('hidden');
-      }
-      if (lockCardEl) {
-        lockCardEl.classList.remove('shake');
-        void lockCardEl.offsetWidth;
-        lockCardEl.classList.add('shake');
-      }
-    }
-
-    function showAuthSuccess(msg) {
-      if (passwordErrorEl) passwordErrorEl.classList.add('hidden');
-      if (authSuccessEl) {
-        authSuccessEl.textContent = msg;
-        authSuccessEl.classList.remove('hidden');
-      }
-    }
-
-    function getAuthErrorMessage(err) {
-      const code = err?.code || '';
-      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-        return 'E-mail ou senha incorretos.';
-      }
-      if (code === 'auth/invalid-email') return 'Digite um e-mail válido.';
-      if (code === 'auth/too-many-requests') return 'Muitas tentativas seguidas. Aguarde um instante e tente de novo.';
-      if (code === 'auth/network-request-failed') return 'Sem conexão com a internet. Verifique e tente novamente.';
-      if (code === 'auth/operation-not-allowed') return 'Login por e-mail ainda não foi ativado no Firebase.';
-      if (code === 'auth/user-disabled') return 'Esta conta foi desativada.';
-      return 'Não foi possível entrar. Tente novamente.';
-    }
-
-    function showApp() {
-      hideAuthMessages();
-      if (lockScreenEl) {
-        lockScreenEl.classList.add('hidden');
-        lockScreenEl.classList.remove('flex');
-        lockScreenEl.style.setProperty('display', 'none', 'important');
-      }
-      if (appContentEl) {
-        appContentEl.classList.remove('hidden');
-        appContentEl.style.setProperty('display', 'block', 'important');
-      }
-      if (passwordInputEl) {
-        passwordInputEl.value = '';
-        passwordInputEl.type = 'password';
-        passwordInputEl.blur();
-      }
-      if (eyeOpenEl) eyeOpenEl.classList.remove('hidden');
-      if (eyeClosedEl) eyeClosedEl.classList.add('hidden');
-      if (unlockBtnEl) {
-        unlockBtnEl.disabled = false;
-        unlockBtnEl.textContent = 'Entrar';
-      }
-      try {
-        window.scrollTo(0, 0);
-      } catch {
-        // Ignora caso scrollTo não seja suportado
-      }
-      renderTimeline();
-      renderCalendar();
-      initRevealObserver();
-      window.requestAnimationFrame(initRevealObserver);
-    }
-
-    function showLockScreen(errorMsg = '') {
-      if (authCheckingEl) authCheckingEl.classList.add('hidden');
-      if (unlockFormEl) unlockFormEl.classList.remove('hidden');
-      if (appContentEl) {
-        appContentEl.classList.add('hidden');
-        appContentEl.style.setProperty('display', 'none', 'important');
-      }
-      if (lockScreenEl) {
-        lockScreenEl.classList.remove('hidden');
-        lockScreenEl.classList.add('flex');
-        lockScreenEl.style.setProperty('display', 'flex', 'important');
-      }
-      if (unlockBtnEl) {
-        unlockBtnEl.disabled = false;
-        unlockBtnEl.textContent = 'Entrar';
-      }
-      if (errorMsg) {
-        showAuthError(errorMsg);
-      } else {
-        hideAuthMessages();
-      }
-    }
-
     function getPublicCol(name) {
       return collection(db, 'artifacts', appId, 'public', 'data', name);
     }
@@ -1403,6 +1632,112 @@
 
     function getPlanChunksCol(planId) {
       return collection(db, 'artifacts', appId, 'public', 'data', 'plans', planId, 'chunks');
+    }
+
+    function renderProtectedLinks() {
+      const mapping = [
+        { id: 'heroPlaylistLink', key: 'playlist' },
+        { id: 'heroPhotosLink', key: 'photos' },
+        { id: 'footerPlaylistLink', key: 'footerPlaylist' },
+      ];
+      mapping.forEach(({ id, key }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const rawUrl = String(protectedLinks[key] || '').trim();
+        if (isSafeHttpUrl(rawUrl)) {
+          el.href = rawUrl;
+          el.dataset.configured = 'true';
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        } else {
+          el.href = '#';
+          el.dataset.configured = 'false';
+          el.removeAttribute('target');
+          el.removeAttribute('rel');
+        }
+      });
+    }
+
+    function openLinksModal() {
+      const pEl = document.getElementById('linkInputPlaylist');
+      const phEl = document.getElementById('linkInputPhotos');
+      const fEl = document.getElementById('linkInputFooterPlaylist');
+      if (pEl) pEl.value = protectedLinks.playlist || '';
+      if (phEl) phEl.value = protectedLinks.photos || '';
+      if (fEl) fEl.value = protectedLinks.footerPlaylist || '';
+      openModal('linksModal');
+    }
+
+    function setupProtectedLinks() {
+      ['heroPlaylistLink', 'heroPhotosLink', 'footerPlaylistLink'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', (e) => {
+          if (el.dataset.configured !== 'true') {
+            e.preventDefault();
+            if (currentUser) {
+              openLinksModal();
+              showToast('Cole o link aqui para ativar este botão.');
+            }
+          }
+        });
+      });
+
+      const openBtn = document.getElementById('openLinksModalBtn');
+      if (openBtn) {
+        openBtn.addEventListener('click', () => {
+          if (!currentUser) return;
+          openLinksModal();
+        });
+      }
+
+      const form = document.getElementById('linksForm');
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!useCloud || !currentUser) {
+            showToast('Faça login para salvar os links.', true);
+            return;
+          }
+
+          const playlist = (document.getElementById('linkInputPlaylist')?.value || '').trim();
+          const photos = (document.getElementById('linkInputPhotos')?.value || '').trim();
+          const footerPlaylist = (document.getElementById('linkInputFooterPlaylist')?.value || '').trim();
+
+          if (
+            (playlist && !isSafeHttpUrl(playlist)) ||
+            (photos && !isSafeHttpUrl(photos)) ||
+            (footerPlaylist && !isSafeHttpUrl(footerPlaylist))
+          ) {
+            showToast('Use links válidos começando com https://', true);
+            return;
+          }
+
+          const btn = document.getElementById('saveLinksBtn');
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Salvando...';
+          }
+
+          try {
+            await setDoc(
+              getPublicDoc('settings', 'links'),
+              { playlist, photos, footerPlaylist, updatedAt: Date.now() },
+              { merge: true }
+            );
+            closeModal('linksModal');
+            showToast('Links salvos com segurança!');
+          } catch (err) {
+            console.error('Erro ao salvar links:', err);
+            showToast('Não foi possível salvar os links. Confira sua conexão.', true);
+          } finally {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = 'Salvar links';
+            }
+          }
+        });
+      }
     }
 
     function detachListeners() {
@@ -1420,32 +1755,42 @@
       notes = [];
       plans = [];
       datesList = [];
+      protectedLinks = { playlist: '', photos: '', footerPlaylist: '' };
       selectedCalDate = '';
-      ['momentModal', 'addMomentModal', 'filePreviewModal', 'dateDetailModal', 'editNoteModal'].forEach(closeModal);
+      ALL_MODAL_IDS.forEach(closeModal);
       renderTimeline();
       renderNotes();
       renderPlans();
       renderCalendar();
+      renderProtectedLinks();
     }
 
-    function attachListeners() {
-      // Evita listeners duplicados
-      unsubscribers.forEach((unsub) => {
-        try {
-          if (typeof unsub === 'function') unsub();
-        } catch {
-          // Ignora
-        }
-      });
-      unsubscribers = [];
+    function attachListeners(user) {
+      if (currentUser && currentUser.uid === user.uid && unsubscribers.length > 0) {
+        return;
+      }
+      detachListeners();
+      currentUser = user;
+      useCloud = true;
+      setSyncStatus('cloud', 'sincronizado');
 
-      const onSnapErr = (label) => (err) => {
-        console.error(`Erro ao sincronizar ${label}:`, err);
+      let deniedHandled = false;
+      const onSnapErr = (label) => async (err) => {
+        console.warn(`Erro no listener (${label}):`, err);
         if (err?.code === 'permission-denied') {
-          setSyncStatus('local', 'sem permissão');
-          showToast('Sem permissão no banco. Confira as regras do Firestore.', true);
+          setSyncStatus('error', 'sem permissão');
+          if (!deniedHandled) {
+            deniedHandled = true;
+            try {
+              if (auth) await signOut(auth);
+            } catch {
+              // Ignora erro ao encerrar sessão sem permissão
+            }
+            detachListeners();
+            showLockScreen('Este e-mail não tem permissão para acessar este espaço.');
+          }
         } else {
-          setSyncStatus('local', 'sem conexão');
+          setSyncStatus('connecting', 'reconectando...');
         }
       };
 
@@ -1453,6 +1798,7 @@
         onSnapshot(
           getPublicCol('moments'),
           (snap) => {
+            setSyncStatus('cloud', 'sincronizado');
             moments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
             renderTimeline();
           },
@@ -1482,162 +1828,73 @@
             if (selectedCalDate) renderDateDetails(selectedCalDate, false);
           },
           onSnapErr('dates')
+        ),
+        onSnapshot(
+          getPublicDoc('settings', 'links'),
+          (snap) => {
+            const data = snap.exists() ? snap.data() : {};
+            protectedLinks = {
+              playlist: typeof data.playlist === 'string' ? data.playlist : '',
+              photos: typeof data.photos === 'string' ? data.photos : '',
+              footerPlaylist: typeof data.footerPlaylist === 'string' ? data.footerPlaylist : '',
+            };
+            renderProtectedLinks();
+          },
+          onSnapErr('links')
         )
       );
     }
 
-    if (togglePasswordBtnEl && passwordInputEl) {
-      togglePasswordBtnEl.addEventListener('click', () => {
-        const isHidden = passwordInputEl.type === 'password';
-        passwordInputEl.type = isHidden ? 'text' : 'password';
-        if (eyeOpenEl) eyeOpenEl.classList.toggle('hidden', isHidden);
-        if (eyeClosedEl) eyeClosedEl.classList.toggle('hidden', !isHidden);
-        passwordInputEl.focus();
-      });
-    }
-
-    if (unlockFormEl) {
-      unlockFormEl.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        hideAuthMessages();
-
-        const email = (emailInputEl?.value || '').trim().toLowerCase();
-        const password = passwordInputEl?.value || '';
-
-        if (!email) {
-          showAuthError('Digite seu e-mail para entrar.');
-          emailInputEl?.focus();
-          return;
-        }
-        if (!password) {
-          showAuthError('Digite sua senha para entrar.');
-          passwordInputEl?.focus();
-          return;
-        }
-        if (!auth || !signInWithEmailAndPassword) {
-          showAuthError('Conectando ao servidor, aguarde um instante...');
-          return;
-        }
-
-        unlockBtnEl.disabled = true;
-        unlockBtnEl.textContent = 'Entrando...';
-        try {
-          await signInWithEmailAndPassword(auth, email, password);
-          // onAuthStateChanged abre o site automaticamente
-        } catch (err) {
-          console.error('Erro no login:', err);
-          showAuthError(getAuthErrorMessage(err));
-          unlockBtnEl.disabled = false;
-          unlockBtnEl.textContent = 'Entrar';
-          passwordInputEl?.focus();
-        }
-      });
-    }
-
-    if (forgotPasswordBtnEl) {
-      forgotPasswordBtnEl.addEventListener('click', async () => {
-        const email = (emailInputEl?.value || '').trim().toLowerCase();
-        if (!email) {
-          showAuthError('Digite seu e-mail acima primeiro para receber o link de redefinição.');
-          emailInputEl?.focus();
-          return;
-        }
-        if (!auth || !sendPasswordResetEmail) {
-          showAuthError('Conectando ao servidor, aguarde um instante...');
-          return;
-        }
-        try {
-          await sendPasswordResetEmail(auth, email);
-          showAuthSuccess('Se este e-mail estiver cadastrado, enviamos um link para redefinir sua senha.');
-        } catch (err) {
-          console.error('Erro ao redefinir senha:', err);
-          showAuthError(getAuthErrorMessage(err));
-        }
-      });
-    }
-
-    if (lockBtnEl) {
-      lockBtnEl.addEventListener('click', async () => {
-        try {
-          if (auth && signOut) {
-            await signOut(auth);
-          } else {
-            detachListeners();
-            showLockScreen();
-          }
-          showToast('Você saiu da conta.');
-        } catch (err) {
-          console.error('Erro ao sair:', err);
-          showToast('Não foi possível sair. Tente novamente.', true);
-        }
-      });
-    }
-
     async function initStorage() {
       if (!activeFirebaseConfig) {
-        showLockScreen('Configuração do Firebase ausente.');
+        showLockScreen('Configuração do Firebase não encontrada.');
         return;
       }
 
-      // Garante que a tela de "verificando acesso..." nunca trave para sempre
-      const authFallbackTimer = setTimeout(() => {
-        if (authCheckingEl && !authCheckingEl.classList.contains('hidden')) {
-          showLockScreen('Demorou para responder. Verifique sua internet ou tente entrar abaixo.');
+      // Garante que a tela nunca fique presa em "verificando acesso..."
+      const authTimeout = setTimeout(() => {
+        if (!currentUser) {
+          showLockScreen();
         }
       }, 6000);
 
       try {
         setSyncStatus('connecting', 'conectando...');
-        const [appMod, authMod, fsMod] = await Promise.all([
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
-        ]);
-        const { initializeApp } = appMod;
-        const { getAuth } = authMod;
-        ({ signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, setPersistence, browserLocalPersistence } = authMod);
-        const { getFirestore } = fsMod;
-        ({ collection, addDoc, deleteDoc, updateDoc, doc, getDocs, onSnapshot, setDoc } = fsMod);
-
         const app = initializeApp(activeFirebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        // Mantém a sessão salva permanentemente no navegador até clicar em "Sair"
         try {
           await setPersistence(auth, browserLocalPersistence);
-        } catch (err) {
-          console.warn('Não foi possível definir persistência local:', err);
+        } catch (persistErr) {
+          console.warn('Não foi possível fixar persistência local:', persistErr);
         }
 
         onAuthStateChanged(auth, async (user) => {
-          clearTimeout(authFallbackTimer);
-          if (!user) {
-            detachListeners();
-            setSyncStatus('local', 'desconectado');
-            const msg = pendingAuthError;
-            pendingAuthError = '';
-            showLockScreen(msg);
+          clearTimeout(authTimeout);
+
+          if (user && !user.isAnonymous && user.email) {
+            attachListeners(user);
+            showApp();
             return;
           }
 
-          // Encerra sessões anônimas antigas que possam ter ficado salvas no navegador
-          if (user.isAnonymous) {
-            await signOut(auth);
-            return;
+          if (user && user.isAnonymous) {
+            try {
+              await signOut(auth);
+            } catch {
+              // Ignora erro ao encerrar sessão anônima antiga
+            }
           }
 
-          currentUser = user;
-          useCloud = true;
-          setSyncStatus('cloud', 'sincronizado');
-          showApp();
-          attachListeners();
+          detachListeners();
+          showLockScreen();
         });
       } catch (err) {
-        clearTimeout(authFallbackTimer);
-        console.error('Erro ao inicializar Firebase:', err);
-        setSyncStatus('local', 'sem conexão');
-        showLockScreen('Não foi possível conectar ao servidor de login. Verifique sua internet e recarregue.');
+        clearTimeout(authTimeout);
+        console.error('Erro ao iniciar Firebase:', err);
+        setSyncStatus('error', 'erro de conexão');
+        showLockScreen('Não foi possível conectar ao servidor. Recarregue a página.');
       }
     }
 
@@ -1645,18 +1902,25 @@
        3. LINHA DO TEMPO HORIZONTAL
        ===================================================================== */
     function getAllMomentsSorted() {
-      return [SEED_MOMENT, ...moments].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const merged = [SEED_MOMENT, ...moments.filter((m) => m.id !== SEED_MOMENT.id)];
+      return merged.sort((a, b) => {
+        const cmp = String(a.date || '').localeCompare(String(b.date || ''));
+        if (cmp !== 0) return cmp;
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
     }
 
     function renderTimeline() {
       const container = document.getElementById('horizontalTimeline');
+      if (!container) return;
       const all = getAllMomentsSorted();
 
       container.innerHTML = all
         .map((m) => {
-          const thumbHTML = m.image
+          const imgSrc = m.image || m.photo || '';
+          const thumbHTML = imgSrc
             ? `<img
-                 src="${escapeHTML(m.image)}"
+                 src="${escapeHTML(imgSrc)}"
                  alt="${escapeHTML(m.title)}"
                  data-fallback="true"
                  class="h-full w-full rounded-full object-cover object-center transition duration-500 group-hover:brightness-110"
@@ -1701,22 +1965,25 @@
       const m = getAllMomentsSorted().find((item) => String(item.id) === String(id));
       if (!m) return;
 
+      const imgSrc = m.image || m.photo || '';
+      const caption = m.caption || m.description || m.desc || '';
       const imgWrap = document.getElementById('modalMomentImgWrap');
       const img = document.getElementById('modalMomentImage');
-      if (m.image) {
+
+      if (imgSrc) {
         imgWrap.classList.remove('hidden');
         img.onerror = () => {
           img.onerror = null;
           img.src = FALLBACK_PHOTO_SVG;
         };
-        img.src = m.image;
+        img.src = imgSrc;
       } else {
         imgWrap.classList.add('hidden');
       }
 
       document.getElementById('modalMomentDate').textContent = formatDateBR(m.date);
-      document.getElementById('modalMomentTitle').textContent = m.title;
-      document.getElementById('modalMomentDesc').textContent = m.caption || '';
+      document.getElementById('modalMomentTitle').textContent = m.title || '';
+      document.getElementById('modalMomentDesc').textContent = caption;
 
       const delWrap = document.getElementById('modalDeleteWrap');
       const delBtn = document.getElementById('modalDeleteBtn');
@@ -1730,8 +1997,8 @@
           document.getElementById('addMomentHeading').textContent = 'Editar momento';
           document.getElementById('momentDate').value = m.date || '';
           document.getElementById('momentTitle').value = m.title || '';
-          document.getElementById('momentDesc').value = m.caption || '';
-          pendingMomentImage = m.image || '';
+          document.getElementById('momentDesc').value = caption;
+          pendingMomentImage = imgSrc;
           if (pendingMomentImage) {
             document.getElementById('momentPreviewImg').src = pendingMomentImage;
             document.getElementById('momentPreviewWrap').classList.remove('hidden');
@@ -1754,23 +2021,23 @@
     }
 
     async function deleteMoment(id) {
-      if (useCloud && currentUser) {
-        try {
-          await deleteDoc(getPublicDoc('moments', id));
-          showToast('Momento removido.');
-        } catch (err) {
-          console.error(err);
-          showToast('Não foi possível remover o momento.', true);
-        }
-      } else {
-        moments = moments.filter((m) => m.id !== id);
-        saveLocal(LOCAL_KEYS.moments, moments);
-        renderTimeline();
+      if (!useCloud || !currentUser) return;
+      try {
+        await deleteDoc(getPublicDoc('moments', id));
         showToast('Momento removido.');
+      } catch (err) {
+        console.error(err);
+        showToast('Não foi possível remover o momento.', true);
       }
     }
 
-    // Modal de adicionar momento
+    function clearMomentPhoto() {
+      pendingMomentImage = '';
+      document.getElementById('momentFile').value = '';
+      document.getElementById('momentPreviewWrap').classList.add('hidden');
+      document.getElementById('momentPreviewWrap').classList.remove('flex');
+    }
+
     document.getElementById('openAddMomentBtn').addEventListener('click', () => {
       editingMomentId = null;
       document.getElementById('addMomentHeading').textContent = 'Novo momento';
@@ -1780,35 +2047,27 @@
       openModal('addMomentModal');
     });
 
-    function clearMomentPhoto() {
-      pendingMomentImage = '';
-      document.getElementById('momentFile').value = '';
-      document.getElementById('momentPreviewWrap').classList.add('hidden');
-      document.getElementById('momentPreviewWrap').classList.remove('flex');
-    }
-
     document.getElementById('clearMomentPhotoBtn').addEventListener('click', clearMomentPhoto);
 
     document.getElementById('momentFile').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      if (file.size > MAX_IMAGE_FILE_BYTES) {
-        showToast('Escolha uma foto de até 8 MB.', true);
-        e.target.value = '';
-        return;
-      }
       try {
-        pendingMomentImage = await compressImage(file, 1000, 0.76);
+        showToast('Preparando foto...');
+        pendingMomentImage = await compressImage(file, 1000, 0.78, 720000);
         document.getElementById('momentPreviewImg').src = pendingMomentImage;
         document.getElementById('momentPreviewWrap').classList.remove('hidden');
         document.getElementById('momentPreviewWrap').classList.add('flex');
-      } catch {
+      } catch (err) {
+        console.error(err);
         showToast('Não foi possível processar essa imagem.', true);
       }
     });
 
     document.getElementById('momentForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!useCloud || !currentUser) return;
+
       const btn = document.getElementById('momentSubmitBtn');
       const date = document.getElementById('momentDate').value;
       const title = document.getElementById('momentTitle').value.trim();
@@ -1827,23 +2086,11 @@
 
       try {
         if (editingMomentId) {
-          if (useCloud && currentUser) {
-            await updateDoc(getPublicDoc('moments', editingMomentId), payload);
-          } else {
-            moments = moments.map((m) => (m.id === editingMomentId ? { ...m, ...payload } : m));
-            saveLocal(LOCAL_KEYS.moments, moments);
-            renderTimeline();
-          }
+          await updateDoc(getPublicDoc('moments', editingMomentId), payload);
           showToast('Momento atualizado.');
         } else {
           payload.createdAt = Date.now();
-          if (useCloud && currentUser) {
-            await addDoc(getPublicCol('moments'), payload);
-          } else {
-            moments.push({ id: 'm-' + Date.now(), ...payload });
-            saveLocal(LOCAL_KEYS.moments, moments);
-            renderTimeline();
-          }
+          await addDoc(getPublicCol('moments'), payload);
           showToast('Momento guardado na linha do tempo.');
         }
         editingMomentId = null;
@@ -1862,6 +2109,7 @@
        ===================================================================== */
     function renderNotes() {
       const grid = document.getElementById('notesGrid');
+      if (!grid) return;
       const sorted = [...notes].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       if (!sorted.length) {
@@ -1872,6 +2120,8 @@
       grid.innerHTML = sorted
         .map((n) => {
           const initial = (n.author || 'E').charAt(0).toUpperCase();
+          const dateLabel =
+            n.dateLabel || (n.createdAt ? new Date(n.createdAt).toLocaleDateString('pt-BR') : '');
           const photoHTML = n.image
             ? `<button type="button" data-preview-note-img="${escapeHTML(n.id)}" class="mt-3.5 block w-full overflow-hidden rounded-xl border border-champagne-300/15">
                  <img src="${escapeHTML(n.image)}" alt="Foto do recado" class="max-h-52 w-full object-cover transition duration-500 hover:scale-[1.03]" />
@@ -1886,9 +2136,9 @@
               </div>
               <div class="mt-5 flex items-center justify-between border-t border-champagne-300/10 pt-3 text-[11px]">
                 <div class="flex items-center gap-2">
-                  <span class="flex h-5 w-5 items-center justify-center rounded-full border border-champagne-300/35 font-serif text-[11px] italic text-champagne-300">${initial}</span>
+                  <span class="flex h-5 w-5 items-center justify-center rounded-full border border-champagne-300/35 font-serif text-[11px] italic text-champagne-300">${escapeHTML(initial)}</span>
                   <span class="text-champagne-300/90">${escapeHTML(n.author)}</span>
-                  <span class="text-ivory/35">· ${escapeHTML(n.dateLabel || '')}</span>
+                  <span class="text-ivory/35">· ${escapeHTML(dateLabel)}</span>
                 </div>
                 <div class="flex items-center gap-3">
                   <button
@@ -1949,23 +2199,22 @@
     document.getElementById('noteFile').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      if (file.size > MAX_IMAGE_FILE_BYTES) {
-        showToast('Escolha uma foto de até 8 MB.', true);
-        e.target.value = '';
-        return;
-      }
       try {
-        pendingNoteImage = await compressImage(file, 1000, 0.76);
+        showToast('Preparando foto...');
+        pendingNoteImage = await compressImage(file, 1000, 0.78, 720000);
         document.getElementById('notePreviewImg').src = pendingNoteImage;
         document.getElementById('notePreviewWrap').classList.remove('hidden');
         document.getElementById('notePreviewWrap').classList.add('flex');
-      } catch {
+      } catch (err) {
+        console.error(err);
         showToast('Erro ao processar a foto.', true);
       }
     });
 
     document.getElementById('noteForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!useCloud || !currentUser) return;
+
       const btn = document.getElementById('noteSubmitBtn');
       const author = document.getElementById('noteAuthor').value;
       const text = document.getElementById('noteText').value.trim();
@@ -1983,13 +2232,7 @@
       };
 
       try {
-        if (useCloud && currentUser) {
-          await addDoc(getPublicCol('notes'), payload);
-        } else {
-          notes.push({ id: 'n-' + Date.now(), ...payload });
-          saveLocal(LOCAL_KEYS.notes, notes);
-          renderNotes();
-        }
+        await addDoc(getPublicCol('notes'), payload);
         document.getElementById('noteText').value = '';
         clearNotePhoto();
         showToast('Recado fixado.');
@@ -2003,21 +2246,19 @@
     });
 
     async function deleteNote(id) {
-      if (useCloud && currentUser) {
-        try {
-          await deleteDoc(getPublicDoc('notes', id));
-        } catch {
-          showToast('Erro ao apagar recado.', true);
-        }
-      } else {
-        notes = notes.filter((n) => n.id !== id);
-        saveLocal(LOCAL_KEYS.notes, notes);
-        renderNotes();
+      if (!useCloud || !currentUser) return;
+      try {
+        await deleteDoc(getPublicDoc('notes', id));
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao apagar recado.', true);
       }
     }
 
     document.getElementById('editNoteForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!useCloud || !currentUser) return;
+
       const id = document.getElementById('editNoteId').value;
       const author = document.getElementById('editNoteAuthor').value;
       const text = document.getElementById('editNoteText').value.trim();
@@ -2026,13 +2267,7 @@
       const btn = document.getElementById('editNoteSubmitBtn');
       btn.disabled = true;
       try {
-        if (useCloud && currentUser) {
-          await updateDoc(getPublicDoc('notes', id), { author, text });
-        } else {
-          notes = notes.map((n) => (n.id === id ? { ...n, author, text } : n));
-          saveLocal(LOCAL_KEYS.notes, notes);
-          renderNotes();
-        }
+        await updateDoc(getPublicDoc('notes', id), { author, text });
         closeModal('editNoteModal');
         showToast('Recado atualizado.');
       } catch (err) {
@@ -2047,14 +2282,16 @@
        4.5. CALENDÁRIO DE PRÓXIMOS DATES (FIREBASE)
        ===================================================================== */
     function renderCalendar() {
+      const grid = document.getElementById('calGrid');
+      const monthLabel = document.getElementById('calMonthLabel');
+      if (!grid || !monthLabel) return;
+
       const year = calCursor.getFullYear();
       const month = calCursor.getMonth();
-      const monthName = calCursor.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-      document.getElementById('calMonthLabel').textContent = monthName;
+      monthLabel.textContent = calCursor.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
       const firstDay = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const grid = document.getElementById('calGrid');
       const markedSet = new Set(datesList.map((d) => d.date));
 
       let html = '';
@@ -2119,14 +2356,15 @@
         btn.addEventListener('click', () => deleteDateItem(btn.dataset.delDate));
       });
 
-      if (openMobileModal) {
+      const mobileModal = document.getElementById('dateDetailModal');
+      if (openMobileModal || (mobileModal && !mobileModal.classList.contains('hidden'))) {
         document.getElementById('dateDetailModalLabel').textContent = label;
         const modalBody = document.getElementById('dateDetailModalBody');
         modalBody.innerHTML = content;
         modalBody.querySelectorAll('[data-del-date]').forEach((btn) => {
           btn.addEventListener('click', () => deleteDateItem(btn.dataset.delDate));
         });
-        openModal('dateDetailModal');
+        if (openMobileModal) openModal('dateDetailModal');
       }
     }
 
@@ -2141,6 +2379,8 @@
 
     document.getElementById('dateForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!useCloud || !currentUser) return;
+
       const date = document.getElementById('dateInputDay').value;
       const time = document.getElementById('dateInputTime').value;
       const title = document.getElementById('dateInputTitle').value.trim();
@@ -2148,16 +2388,13 @@
 
       const payload = { date, time, title, createdAt: Date.now() };
       try {
-        if (useCloud && currentUser) {
-          await addDoc(getPublicCol('dates'), payload);
-        } else {
-          datesList.push({ id: 'd-' + Date.now(), ...payload });
-          saveLocal(LOCAL_KEYS.dates, datesList);
-          renderCalendar();
-        }
+        await addDoc(getPublicCol('dates'), payload);
         selectedCalDate = date;
+        const [y, m] = date.split('-').map(Number);
+        if (y && m) calCursor = new Date(y, m - 1, 1);
         document.getElementById('dateInputTitle').value = '';
         document.getElementById('dateInputTime').value = '';
+        renderCalendar();
         renderDateDetails(date, false);
         showToast('Date marcado no calendário!');
       } catch (err) {
@@ -2167,50 +2404,34 @@
     });
 
     async function deleteDateItem(id) {
-      if (useCloud && currentUser) {
-        try {
-          await deleteDoc(getPublicDoc('dates', id));
-          showToast('Date removido.');
-        } catch {
-          showToast('Erro ao remover date.', true);
-        }
-      } else {
-        datesList = datesList.filter((d) => d.id !== id);
-        saveLocal(LOCAL_KEYS.dates, datesList);
-        renderCalendar();
-        if (selectedCalDate) renderDateDetails(selectedCalDate, false);
+      if (!useCloud || !currentUser) return;
+      try {
+        await deleteDoc(getPublicDoc('dates', id));
+        showToast('Date removido.');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao remover date.', true);
       }
     }
 
     /* =====================================================================
-       5. PLANOS FUTUROS (2027) — LINKS & UPLOAD COM DIVISÃO EM PARTES
+       5. PLANOS FUTUROS (2027) — SEM LIMITE FIXO (CHUNKING AUTOMÁTICO)
        ===================================================================== */
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Erro ao ler o arquivo.'));
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.readAsDataURL(file);
-      });
+    function normalizePlanItem(item) {
+      const kind = item.kind || item.type || 'file';
+      const name = item.name || item.title || item.fileName || 'Arquivo';
+      const mime = item.mime || item.mimeType || 'application/octet-stream';
+      const dateLabel =
+        item.dateLabel || (item.createdAt ? new Date(item.createdAt).toLocaleDateString('pt-BR') : '');
+      return { ...item, kind, name, mime, dateLabel };
     }
 
-    function base64ChunksToBlob(chunks, mime) {
-      const byteArrays = chunks.map((b64) => {
-        const binary = atob(b64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        return bytes;
-      });
-      return new Blob(byteArrays, { type: mime || 'application/octet-stream' });
-    }
-
-    async function resolvePlanFileUrl(item) {
+    async function resolvePlanFileUrl(rawItem) {
+      const item = normalizePlanItem(rawItem);
       if (item.dataUrl) {
-        return { url: item.dataUrl, isBlob: false };
+        return { url: item.dataUrl, isBlob: false, item };
       }
-      if (item.isChunked && useCloud) {
+      if (item.isChunked && useCloud && currentUser) {
         const snap = await getDocs(getPlanChunksCol(item.id));
         const parts = snap.docs
           .map((d) => d.data())
@@ -2220,50 +2441,81 @@
           throw new Error('Arquivo incompleto no servidor.');
         }
         const blob = base64ChunksToBlob(parts, item.mime);
-        return { url: URL.createObjectURL(blob), isBlob: true };
+        return { url: URL.createObjectURL(blob), isBlob: true, item };
       }
-      throw new Error('Arquivo indisponível neste dispositivo.');
+      throw new Error('Arquivo indisponível.');
     }
 
-    async function downloadPlanFile(item) {
+    async function openPlanPreview(rawItem) {
+      const item = normalizePlanItem(rawItem);
+      const ownerLabel = item.owner === 'eduardo' ? 'Eduardo (E)' : 'Maria (M)';
+
+      document.getElementById('previewTitle').textContent = item.name;
+      document.getElementById('previewSubtitle').textContent = ownerLabel;
+      const body = document.getElementById('previewBody');
+      body.innerHTML = `<p class="text-xs tracking-wide text-ivory/55">Carregando arquivo...</p>`;
+      openModal('filePreviewModal');
+
       try {
-        if (item.isChunked) showToast('Preparando arquivo para download...');
+        const { url, isBlob } = await resolvePlanFileUrl(item);
+        if (isBlob) activePreviewBlobUrl = url;
+        openFilePreview(item.name, ownerLabel, url, item.mime, isBlob);
+      } catch (err) {
+        console.error(err);
+        body.innerHTML = `<p class="text-xs text-rose-300">Não foi possível abrir este arquivo.</p>`;
+      }
+    }
+
+    async function downloadPlanFile(rawItem) {
+      const item = normalizePlanItem(rawItem);
+      try {
+        if (item.isChunked) showToast('Montando arquivo para download...');
         const { url, isBlob } = await resolvePlanFileUrl(item);
         const a = document.createElement('a');
         a.href = url;
-        a.download = item.name || 'arquivo';
+        a.download = item.name;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 15000);
+        if (isBlob) {
+          setTimeout(() => URL.revokeObjectURL(url), 15000);
+        }
       } catch (err) {
         console.error(err);
-        showToast('Erro ao baixar o arquivo.', true);
+        showToast('Erro ao baixar arquivo.', true);
       }
     }
 
     async function handlePlanFile(owner, file) {
+      if (!file) return;
+      if (!useCloud || !currentUser) {
+        showToast('Faça login para enviar arquivos.', true);
+        return;
+      }
+
       const dropzone = document.getElementById(`dropzone-${owner}`);
-      const statusText = dropzone ? dropzone.querySelector('p') : null;
-      const originalText = statusText ? statusText.textContent : '';
+      const statusText = document.getElementById(`dropzoneText-${owner}`);
+      const originalText = 'Arraste seus slides aqui ou clique para escolher';
+
       const setProgress = (msg) => {
         if (statusText) statusText.textContent = msg;
       };
 
-      const isImage = (file.type || '').startsWith('image/') || /\.(png|jpg|jpeg|webp)$/i.test(file.name);
       if (dropzone) dropzone.classList.add('pointer-events-none', 'opacity-75');
 
-      let uploadedPlanId = null;
       try {
+        const isImage =
+          (file.type || '').startsWith('image/') || /\.(png|jpg|jpeg|webp)$/i.test(file.name);
+
         let dataUrl = '';
         let mime = file.type || 'application/octet-stream';
-        let size = file.size;
+        let finalSize = file.size;
 
         if (isImage) {
           setProgress('Otimizando imagem...');
-          dataUrl = await compressImage(file, 1400, 0.8);
+          dataUrl = await compressImage(file, 1600, 0.84, 720000);
           mime = 'image/jpeg';
-          size = Math.round(dataUrl.length * 0.75);
+          finalSize = Math.round(dataUrl.length * 0.75);
         } else {
           setProgress('Lendo arquivo...');
           dataUrl = await readFileAsDataURL(file);
@@ -2271,62 +2523,62 @@
 
         const commaIdx = dataUrl.indexOf(',');
         const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
+        const dateLabel = new Date().toLocaleDateString('pt-BR');
 
-        // Arquivos maiores que ~600 KB são divididos em partes na subcoleção do Firestore
-        if (useCloud && currentUser && base64.length > CHUNK_BASE64_LEN) {
+        if (base64.length > CHUNK_BASE64_LEN) {
           const totalChunks = Math.ceil(base64.length / CHUNK_BASE64_LEN);
           const planRef = doc(getPublicCol('plans'));
-          uploadedPlanId = planRef.id;
           const chunksCol = getPlanChunksCol(planRef.id);
+          const uploadedRefs = [];
 
-          for (let i = 0; i < totalChunks; i++) {
-            const slice = base64.slice(i * CHUNK_BASE64_LEN, (i + 1) * CHUNK_BASE64_LEN);
-            await setDoc(doc(chunksCol, String(i)), { index: i, data: slice });
-            const pct = Math.round(((i + 1) / totalChunks) * 100);
-            setProgress(`Enviando... ${pct}%`);
+          try {
+            for (let i = 0; i < totalChunks; i++) {
+              const slice = base64.slice(i * CHUNK_BASE64_LEN, (i + 1) * CHUNK_BASE64_LEN);
+              const chunkRef = doc(chunksCol, String(i));
+              await setDoc(chunkRef, { index: i, data: slice });
+              uploadedRefs.push(chunkRef);
+              const pct = Math.round(((i + 1) / totalChunks) * 100);
+              setProgress(`Enviando... ${pct}%`);
+            }
+
+            await setDoc(planRef, {
+              owner,
+              kind: 'file',
+              name: file.name,
+              size: finalSize,
+              mime,
+              isChunked: true,
+              chunkCount: totalChunks,
+              dateLabel,
+              createdAt: Date.now(),
+            });
+          } catch (uploadErr) {
+            // Limpa partes já enviadas caso a transmissão seja interrompida
+            await Promise.allSettled(uploadedRefs.map((ref) => deleteDoc(ref)));
+            throw uploadErr;
           }
-
-          await setDoc(planRef, {
-            owner,
-            kind: 'file',
-            name: file.name,
-            size,
-            mime,
-            isChunked: true,
-            chunkCount: totalChunks,
-            dateLabel: new Date().toLocaleDateString('pt-BR'),
-            createdAt: Date.now(),
-          });
-          uploadedPlanId = null;
-          showToast('Salvo nos planos de 2027!');
         } else {
           setProgress('Salvando...');
-          await savePlanItem({
+          await addDoc(getPublicCol('plans'), {
             owner,
             kind: 'file',
             name: file.name,
-            size,
+            size: finalSize,
             mime,
             isChunked: false,
             dataUrl,
-            dateLabel: new Date().toLocaleDateString('pt-BR'),
+            dateLabel,
             createdAt: Date.now(),
           });
         }
+
+        showToast('Salvo nos planos de 2027!');
       } catch (err) {
         console.error(err);
-        if (uploadedPlanId && useCloud && currentUser) {
-          try {
-            const snap = await getDocs(getPlanChunksCol(uploadedPlanId));
-            await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
-          } catch {
-            // Ignora falha na limpeza parcial
-          }
-        }
-        showToast('Erro ao enviar o arquivo. Tente novamente ou use um link.', true);
+        showToast('Erro ao enviar arquivo. Tente novamente ou use um link do Drive/Canva.', true);
       } finally {
         if (dropzone) dropzone.classList.remove('pointer-events-none', 'opacity-75');
-        if (statusText) statusText.textContent = originalText;
+        setProgress(originalText);
       }
     }
 
@@ -2371,71 +2623,62 @@
       if (linkForm) {
         linkForm.addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (!useCloud || !currentUser) return;
+
           const titleEl = document.getElementById(`linkTitle-${owner}`);
           const urlEl = document.getElementById(`linkUrl-${owner}`);
           const name = titleEl.value.trim();
           const url = urlEl.value.trim();
-          if (!name || !url) return;
+          if (!name || !isSafeHttpUrl(url)) {
+            showToast('Informe um nome e um link válido (https://...).', true);
+            return;
+          }
 
-          await savePlanItem({
-            owner,
-            kind: 'link',
-            name,
-            url,
-            dateLabel: new Date().toLocaleDateString('pt-BR'),
-            createdAt: Date.now(),
-          });
-          titleEl.value = '';
-          urlEl.value = '';
-          linkForm.classList.add('hidden');
+          try {
+            await addDoc(getPublicCol('plans'), {
+              owner,
+              kind: 'link',
+              name,
+              url,
+              dateLabel: new Date().toLocaleDateString('pt-BR'),
+              createdAt: Date.now(),
+            });
+            titleEl.value = '';
+            urlEl.value = '';
+            linkForm.classList.add('hidden');
+            showToast('Salvo nos planos de 2027!');
+          } catch (err) {
+            console.error(err);
+            showToast('Erro ao salvar o link.', true);
+          }
         });
       }
     }
 
-    async function savePlanItem(payload) {
+    async function deletePlanItem(id) {
+      if (!useCloud || !currentUser) return;
+      const item = plans.find((p) => String(p.id) === String(id));
       try {
-        if (useCloud && currentUser) {
-          await addDoc(getPublicCol('plans'), payload);
-        } else {
-          const next = [...plans, { id: 'p-' + Date.now(), ...payload }];
-          if (!saveLocal(LOCAL_KEYS.plans, next)) return;
-          plans = next;
-          renderPlans();
+        if (item?.isChunked) {
+          const snap = await getDocs(getPlanChunksCol(id));
+          await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
         }
-        showToast('Salvo nos planos de 2027!');
+        await deleteDoc(getPublicDoc('plans', id));
+        showToast('Item removido.');
       } catch (err) {
         console.error(err);
-        showToast('Erro ao salvar nos planos. Tente um arquivo menor ou link.', true);
-      }
-    }
-
-    async function deletePlanItem(id) {
-      const target = plans.find((p) => String(p.id) === String(id));
-      if (useCloud && currentUser) {
-        try {
-          if (target && target.isChunked) {
-            const snap = await getDocs(getPlanChunksCol(id));
-            await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
-          }
-          await deleteDoc(getPublicDoc('plans', id));
-          showToast('Item removido.');
-        } catch (err) {
-          console.error(err);
-          showToast('Erro ao remover item.', true);
-        }
-      } else {
-        plans = plans.filter((p) => p.id !== id);
-        saveLocal(LOCAL_KEYS.plans, plans);
-        renderPlans();
-        showToast('Item removido.');
+        showToast('Erro ao remover item.', true);
       }
     }
 
     function renderPlans() {
       ['eduardo', 'maria'].forEach((owner) => {
         const container = document.getElementById(`planList-${owner}`);
+        if (!container) return;
+
         const items = plans
           .filter((p) => p.owner === owner)
+          .map(normalizePlanItem)
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
         if (!items.length) {
@@ -2453,8 +2696,10 @@
                 /\.(png|jpg|jpeg|webp|pdf)$/i.test(item.name || ''));
 
             const metaText = isLink
-              ? `Link externo · ${escapeHTML(item.dateLabel || '')}`
-              : `${formatBytes(item.size)} · ${escapeHTML(item.dateLabel || '')}`;
+              ? `Link externo · ${escapeHTML(item.dateLabel)}`
+              : `${formatBytes(item.size)} · ${escapeHTML(item.dateLabel)}`;
+
+            const safeUrl = isLink && isSafeHttpUrl(item.url) ? item.url : '#';
 
             return `
               <div class="rounded-xl border border-champagne-300/15 bg-midnight-950/80 p-3.5 space-y-2.5">
@@ -2476,7 +2721,7 @@
                   ${
                     isLink
                       ? `<a
-                           href="${escapeHTML(item.url)}"
+                           href="${escapeHTML(safeUrl)}"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="rounded-full border border-champagne-300/30 px-3 py-1 text-[10px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
@@ -2514,51 +2759,45 @@
           btn.addEventListener('click', () => deletePlanItem(btn.dataset.deletePlan));
         });
 
+        container.querySelectorAll('[data-preview-plan]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = plans.find((p) => String(p.id) === btn.dataset.previewPlan);
+            if (item) openPlanPreview(item);
+          });
+        });
+
         container.querySelectorAll('[data-download-plan]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const item = plans.find((p) => String(p.id) === btn.dataset.downloadPlan);
             if (item) downloadPlanFile(item);
           });
         });
-
-        container.querySelectorAll('[data-preview-plan]').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            const item = plans.find((p) => String(p.id) === btn.dataset.previewPlan);
-            if (!item) return;
-            const ownerLabel = item.owner === 'eduardo' ? 'Eduardo (E)' : 'Maria (M)';
-            if (item.isChunked) {
-              document.getElementById('previewTitle').textContent = item.name;
-              document.getElementById('previewSubtitle').textContent = ownerLabel;
-              document.getElementById('previewBody').innerHTML =
-                '<p class="text-xs tracking-wide text-ivory/55">Carregando arquivo...</p>';
-              openModal('filePreviewModal');
-              try {
-                const { url, isBlob } = await resolvePlanFileUrl(item);
-                if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
-                if (isBlob) activePreviewBlobUrl = url;
-                openFilePreview(item.name, ownerLabel, url, item.mime);
-              } catch (err) {
-                console.error(err);
-                document.getElementById('previewBody').innerHTML =
-                  '<p class="text-xs text-rose-300">Não foi possível abrir este arquivo.</p>';
-              }
-            } else {
-              openFilePreview(item.name, ownerLabel, item.dataUrl, item.mime);
-            }
-          });
-        });
       });
     }
 
-    function openFilePreview(title, subtitle, src, mime = '') {
+    function openFilePreview(title, subtitle, src, mime = '', keepBlob = false) {
+      if (!keepBlob && activePreviewBlobUrl && activePreviewBlobUrl !== src) {
+        URL.revokeObjectURL(activePreviewBlobUrl);
+        activePreviewBlobUrl = null;
+      }
+
       document.getElementById('previewTitle').textContent = title;
       document.getElementById('previewSubtitle').textContent = subtitle;
       const body = document.getElementById('previewBody');
+      body.innerHTML = '';
 
       if (mime.startsWith('image/') || /\.(png|jpg|jpeg|webp)$/i.test(title)) {
-        body.innerHTML = `<img src="${escapeHTML(src)}" alt="${escapeHTML(title)}" class="max-h-[72vh] max-w-full rounded-lg object-contain" />`;
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = title;
+        img.className = 'max-h-[72vh] max-w-full rounded-lg object-contain';
+        body.appendChild(img);
       } else {
-        body.innerHTML = `<iframe src="${escapeHTML(src)}" title="${escapeHTML(title)}" class="h-[72vh] w-full rounded-lg bg-white"></iframe>`;
+        const iframe = document.createElement('iframe');
+        iframe.src = src;
+        iframe.title = title;
+        iframe.className = 'h-[72vh] w-full rounded-lg bg-white';
+        body.appendChild(iframe);
       }
 
       openModal('filePreviewModal');
@@ -2567,49 +2806,44 @@
     /* =====================================================================
        FADE-IN AO ROLAR
        ===================================================================== */
-    let revealInitialized = false;
     function initRevealObserver() {
-      const els = document.querySelectorAll('.reveal');
-      const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-      els.forEach((el, idx) => {
-        if (idx === 0 || el.getBoundingClientRect().top < vh * 1.15) {
-          el.classList.add('visible');
-        }
-      });
-
-      if (revealInitialized) return;
-      revealInitialized = true;
-
+      const elements = document.querySelectorAll('.reveal');
       if (!('IntersectionObserver' in window)) {
-        els.forEach((el) => el.classList.add('visible'));
+        elements.forEach((el) => el.classList.add('visible'));
         return;
       }
 
-      const observer = new IntersectionObserver(
+      if (revealObserver) revealObserver.disconnect();
+      revealObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) entry.target.classList.add('visible');
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              revealObserver.unobserve(entry.target);
+            }
           });
         },
-        { threshold: 0.01 }
+        { threshold: 0.04 }
       );
-      els.forEach((el) => observer.observe(el));
+
+      elements.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.96) {
+          el.classList.add('visible');
+        } else {
+          revealObserver.observe(el);
+        }
+      });
     }
 
     /* =====================================================================
        INICIALIZAÇÃO GERAL
        ===================================================================== */
-    // Parallax leve no scroll para a foto do Hero (oculta caso a imagem ainda não exista)
+    // Parallax leve no scroll para a foto do Hero
     const heroParallaxImg = document.getElementById('heroParallaxImg');
-    if (heroParallaxImg) {
-      const hideBrokenHero = () => {
-        heroParallaxImg.style.display = 'none';
-      };
-      heroParallaxImg.addEventListener('error', hideBrokenHero, { once: true });
-      if (heroParallaxImg.complete && heroParallaxImg.naturalWidth === 0) {
-        hideBrokenHero();
-      }
-
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (heroParallaxImg && !prefersReducedMotion) {
       let ticking = false;
       window.addEventListener(
         'scroll',
@@ -2631,6 +2865,8 @@
     setInterval(updateCounter, 1000);
     setupPlanColumn('eduardo');
     setupPlanColumn('maria');
+    setupProtectedLinks();
+    renderProtectedLinks();
     initStorage();
   </script>
 </body>
