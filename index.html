@@ -200,7 +200,7 @@
         Nosso espaço
       </h1>
 
-      <form id="unlockForm" action="javascript:void(0);" class="mt-8 space-y-5">
+      <form id="unlockForm" novalidate class="mt-8 space-y-5">
         <div class="relative">
           <input
             id="passwordInput"
@@ -234,6 +234,7 @@
           Senha incorreta. Tenta de novo.
         </p>
         <button
+          id="unlockBtn"
           type="submit"
           class="inline-flex w-full items-center justify-center rounded-full border border-champagne-300/35 bg-midnight-900/70 px-6 py-3 text-[11px] font-normal uppercase tracking-[0.24em] text-champagne-200 transition hover:border-champagne-300 hover:bg-midnight-800 active:scale-[0.99]"
         >
@@ -992,6 +993,7 @@
       var lockScreen = document.getElementById('lockScreen');
       var appContent = document.getElementById('appContent');
       var unlockForm = document.getElementById('unlockForm');
+      var unlockBtn = document.getElementById('unlockBtn');
       var passwordInput = document.getElementById('passwordInput');
       var passwordError = document.getElementById('passwordError');
       var lockCard = document.getElementById('lockCard');
@@ -999,19 +1001,56 @@
       var toggleBtn = document.getElementById('togglePasswordBtn');
       var eyeOpen = document.getElementById('eyeIconOpen');
       var eyeClosed = document.getElementById('eyeIconClosed');
+      var lastAttemptAt = 0;
+
+      function showPasswordError(msg) {
+        if (passwordError) {
+          passwordError.textContent = msg || 'Senha incorreta. Tenta de novo.';
+          passwordError.classList.remove('hidden');
+          passwordError.style.display = 'block';
+        }
+        if (lockCard) {
+          lockCard.classList.remove('shake');
+          void lockCard.offsetWidth;
+          lockCard.classList.add('shake');
+        }
+      }
+
+      function revealVisibleNow() {
+        var els = document.querySelectorAll('.reveal');
+        var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        for (var i = 0; i < els.length; i++) {
+          var rect = els[i].getBoundingClientRect();
+          if (i === 0 || rect.top < vh * 1.15) {
+            els[i].classList.add('visible');
+          }
+        }
+      }
 
       function showApp() {
         window.__emUnlocked = true;
         if (lockScreen) {
           lockScreen.classList.add('hidden');
           lockScreen.classList.remove('flex');
-          lockScreen.style.display = 'none';
+          lockScreen.setAttribute('hidden', '');
+          lockScreen.style.setProperty('display', 'none', 'important');
         }
         if (appContent) {
           appContent.classList.remove('hidden');
-          appContent.style.display = 'block';
+          appContent.removeAttribute('hidden');
+          appContent.style.setProperty('display', 'block', 'important');
         }
-        window.scrollTo(0, 0);
+        try {
+          window.scrollTo(0, 0);
+        } catch (err) {
+          // Ignora caso scrollTo não seja suportado
+        }
+
+        // Mostra imediatamente o conteúdo já visível na tela (sem tela escura)
+        revealVisibleNow();
+        if (typeof window.requestAnimationFrame === 'function') {
+          window.requestAnimationFrame(revealVisibleNow);
+        }
 
         if (typeof window.__emOnUnlock === 'function') {
           window.__emOnUnlock();
@@ -1028,7 +1067,45 @@
             for (var i = 0; i < els.length; i++) {
               els[i].classList.add('visible');
             }
-          }, 1200);
+          }, 900);
+        }
+      }
+
+      function tryUnlock(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        var now = Date.now();
+        if (now - lastAttemptAt < 120) return;
+        lastAttemptAt = now;
+
+        try {
+          var raw = passwordInput ? String(passwordInput.value || '') : '';
+          var typed = raw.replace(/[\s\u200B-\u200D\uFEFF]+/g, '').toUpperCase();
+          if (!typed) {
+            showPasswordError('Digite a senha para entrar.');
+            if (passwordInput) passwordInput.focus();
+            return;
+          }
+          if (typed === SITE_PASSWORD) {
+            try {
+              sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
+            } catch (err) {
+              // Ignora caso sessionStorage não esteja disponível
+            }
+            if (passwordError) {
+              passwordError.classList.add('hidden');
+              passwordError.style.display = 'none';
+            }
+            if (passwordInput) passwordInput.blur();
+            showApp();
+          } else {
+            showPasswordError('Senha incorreta. Tenta de novo.');
+            if (passwordInput) {
+              passwordInput.value = '';
+              passwordInput.focus();
+            }
+          }
+        } catch (err) {
+          showPasswordError('Erro ao abrir: ' + (err && err.message ? err.message : 'tente novamente'));
         }
       }
 
@@ -1042,30 +1119,12 @@
         });
       }
 
-      if (unlockForm && passwordInput) {
-        unlockForm.addEventListener('submit', function (e) {
-          e.preventDefault();
-          var typed = (passwordInput.value || '').replace(/\s+/g, '').toUpperCase();
-          if (typed === SITE_PASSWORD) {
-            try {
-              sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
-            } catch (err) {
-              // Ignora caso sessionStorage não esteja disponível
-            }
-            if (passwordError) passwordError.classList.add('hidden');
-            passwordInput.blur();
-            showApp();
-          } else {
-            if (passwordError) passwordError.classList.remove('hidden');
-            if (lockCard) {
-              lockCard.classList.remove('shake');
-              void lockCard.offsetWidth;
-              lockCard.classList.add('shake');
-            }
-            passwordInput.value = '';
-            passwordInput.focus();
-          }
-        });
+      if (unlockForm) {
+        unlockForm.addEventListener('submit', tryUnlock);
+      }
+
+      if (unlockBtn) {
+        unlockBtn.addEventListener('click', tryUnlock);
       }
 
       if (lockBtn) {
@@ -1078,14 +1137,19 @@
           }
           if (appContent) {
             appContent.classList.add('hidden');
-            appContent.style.display = 'none';
+            appContent.setAttribute('hidden', '');
+            appContent.style.setProperty('display', 'none', 'important');
           }
           if (lockScreen) {
             lockScreen.classList.remove('hidden');
             lockScreen.classList.add('flex');
-            lockScreen.style.display = 'flex';
+            lockScreen.removeAttribute('hidden');
+            lockScreen.style.setProperty('display', 'flex', 'important');
           }
-          if (passwordError) passwordError.classList.add('hidden');
+          if (passwordError) {
+            passwordError.classList.add('hidden');
+            passwordError.style.display = 'none';
+          }
           if (passwordInput) {
             passwordInput.type = 'password';
             passwordInput.value = '';
@@ -2410,11 +2474,19 @@
        ===================================================================== */
     let revealInitialized = false;
     function initRevealObserver() {
+      const els = document.querySelectorAll('.reveal');
+      const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      els.forEach((el, idx) => {
+        if (idx === 0 || el.getBoundingClientRect().top < vh * 1.15) {
+          el.classList.add('visible');
+        }
+      });
+
       if (revealInitialized) return;
       revealInitialized = true;
 
       if (!('IntersectionObserver' in window)) {
-        document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
+        els.forEach((el) => el.classList.add('visible'));
         return;
       }
 
@@ -2424,9 +2496,9 @@
             if (entry.isIntersecting) entry.target.classList.add('visible');
           });
         },
-        { threshold: 0.08 }
+        { threshold: 0.01 }
       );
-      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+      els.forEach((el) => observer.observe(el));
     }
     window.__emOnUnlock = initRevealObserver;
     window.addEventListener('em:unlocked', initRevealObserver);
@@ -2466,6 +2538,8 @@
     setInterval(updateCounter, 1000);
     setupPlanColumn('eduardo');
     setupPlanColumn('maria');
+    renderTimeline();
+    renderCalendar();
     initStorage();
 
     if (window.__emUnlocked) {
