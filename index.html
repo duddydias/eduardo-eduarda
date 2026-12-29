@@ -171,16 +171,64 @@
       border: 1px solid rgba(223, 196, 152, 0.52);
       color: #EFE1C6;
     }
-    .cal-day-marked::after {
+    .cal-day-idea {
+      position: relative;
+      background: rgba(16, 29, 53, 0.55);
+      border: 1px dashed rgba(223, 196, 152, 0.42);
+      color: #EAE6DF;
+    }
+    /* Marcador inequívoco do dia de hoje (independe de selecionado/marcado) */
+    .cal-today-marker::before {
       content: '';
       position: absolute;
-      bottom: 4px;
-      left: 50%;
-      width: 4px;
-      height: 4px;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
       border-radius: 999px;
-      background: #DFC498;
-      transform: translateX(-50%);
+      background: #EFE1C6;
+      box-shadow: 0 0 6px rgba(239, 225, 198, 0.75);
+      pointer-events: none;
+    }
+    /* Dia que contém apenas marco especial (bem distinto de dates comuns) */
+    .cal-day-milestone {
+      position: relative;
+      background: radial-gradient(circle at 50% 0%, rgba(223, 196, 152, 0.22), rgba(201, 169, 110, 0.04) 76%);
+      border: 1px solid rgba(223, 196, 152, 0.36);
+      box-shadow: inset 0 0 0 2px rgba(7, 13, 25, 0.65);
+      color: #EFE1C6;
+    }
+    .cal-day-milestone:hover {
+      border-color: rgba(223, 196, 152, 0.65);
+      background: radial-gradient(circle at 50% 0%, rgba(223, 196, 152, 0.3), rgba(201, 169, 110, 0.08) 78%);
+    }
+    /* Indicador discreto de marco quando divide o dia com um date comum */
+    .cal-milestone-dot {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 7px;
+      line-height: 1;
+      color: rgba(239, 225, 198, 0.95);
+      pointer-events: none;
+    }
+    /* Transição suave ao alternar abas (segmented control) */
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .cal-tab-panel {
+      animation: tabFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Bottom sheet suave no mobile */
+    @keyframes sheetSlideUp {
+      from { transform: translateY(32px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @media (max-width: 639px) {
+      .bottom-sheet-panel {
+        animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
     }
   </style>
 </head>
@@ -424,10 +472,12 @@
   </div>
 
   <!-- =====================================================================
-       MODAL: DETALHES DO DATE (MOBILE / CLIQUE NO CALENDÁRIO)
+       MODAL / BOTTOM SHEET: DETALHES DO DATE (MOBILE / CLIQUE NO CALENDÁRIO)
        ===================================================================== -->
-  <div id="dateDetailModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-midnight-950/90 px-4 py-6 backdrop-blur-md">
-    <div class="editorial-card relative w-full max-w-sm rounded-2xl p-6">
+  <div id="dateDetailModal" class="fixed inset-0 z-40 hidden items-end justify-center bg-midnight-950/88 p-0 backdrop-blur-md sm:items-center sm:px-4 sm:py-6">
+    <div class="editorial-card bottom-sheet-panel relative max-h-[84vh] w-full max-w-md overflow-y-auto rounded-t-3xl px-5 pb-7 pt-3 sm:rounded-2xl sm:p-6">
+      <!-- Puxador visual do bottom sheet (mobile) -->
+      <div class="mx-auto mb-3.5 h-1 w-10 rounded-full bg-champagne-300/25 sm:hidden" aria-hidden="true"></div>
       <div class="mb-4 flex items-start justify-between gap-3">
         <div>
           <p id="dateDetailModalLabel" class="text-[10px] uppercase tracking-[0.24em] text-champagne-300"></p>
@@ -445,6 +495,13 @@
         </button>
       </div>
       <div id="dateDetailModalBody" class="space-y-3"></div>
+      <button
+        type="button"
+        id="dateSheetAddBtn"
+        class="mt-4 w-full rounded-full border border-champagne-300/25 bg-midnight-950/70 px-4 py-2 text-[11px] tracking-wide text-champagne-200 transition hover:border-champagne-300/65"
+      >
+        + Marcar algo neste dia
+      </button>
     </div>
   </div>
 
@@ -582,6 +639,15 @@
             id="linkInputFooterPlaylist"
             type="url"
             placeholder="https://music.youtube.com/..."
+            class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none focus:border-champagne-300/65"
+          />
+        </div>
+        <div>
+          <label for="linkInputDiscordWebhook" class="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-ivory/55">Discord Webhook (aviso de dates)</label>
+          <input
+            id="linkInputDiscordWebhook"
+            type="url"
+            placeholder="https://discord.com/api/webhooks/..."
             class="w-full rounded-xl border border-champagne-300/20 bg-midnight-950 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory/25 outline-none focus:border-champagne-300/65"
           />
         </div>
@@ -822,30 +888,39 @@
       </section>
 
       <!-- =================================================================
-           4.5. PRÓXIMOS DATES — CALENDÁRIO COM MARCA-TEXTO (FIREBASE)
+           4.5. PRÓXIMOS DATES — CALENDÁRIO COMPLETO DE CASAL (FIREBASE)
            ================================================================= -->
       <section id="proximos-dates" class="reveal space-y-8">
         <div>
           <p class="text-[10px] uppercase tracking-[0.26em] text-champagne-300">Agenda nossa</p>
           <h2 class="mt-1.5 font-serif text-3xl font-light text-ivory sm:text-4xl">Próximos dates</h2>
           <p class="mt-1.5 text-xs text-ivory/50 sm:text-sm">
-            Os dias marcados guardam um plano nosso — toque para ver o que vamos fazer.
+            Atalhos rápidos, confirmações entre nós dois, combinados e ideias soltas num só lugar.
           </p>
         </div>
 
-        <div class="editorial-card rounded-2xl p-5 sm:p-8">
+        <div class="editorial-card rounded-2xl p-5 sm:p-8 space-y-8">
           <div class="grid gap-8 md:grid-cols-12">
             <!-- Calendário -->
             <div class="md:col-span-7">
-              <div class="mb-5 flex items-center justify-between">
-                <button
-                  type="button"
-                  id="calPrevBtn"
-                  aria-label="Mês anterior"
-                  class="flex h-8 w-8 items-center justify-center rounded-full border border-champagne-300/20 text-champagne-200 transition hover:border-champagne-300/60"
-                >
-                  ‹
-                </button>
+              <div class="mb-5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    id="calPrevBtn"
+                    aria-label="Mês anterior"
+                    class="flex h-8 w-8 items-center justify-center rounded-full border border-champagne-300/20 text-champagne-200 transition hover:border-champagne-300/60"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    id="calTodayBtn"
+                    class="rounded-full border border-champagne-300/20 px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-ivory/70 transition hover:border-champagne-300/60 hover:text-champagne-200"
+                  >
+                    Hoje
+                  </button>
+                </div>
                 <h3 id="calMonthLabel" class="font-serif text-2xl font-light capitalize text-ivory"></h3>
                 <button
                   type="button"
@@ -861,19 +936,98 @@
                 <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
               </div>
               <div id="calGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+
+              <!-- Legenda discreta -->
+              <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] tracking-wide text-ivory/45">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="h-1.5 w-1.5 rounded-full bg-champagne-300"></span>
+                  confirmado
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="h-1.5 w-1.5 rounded-full border border-champagne-300/80"></span>
+                  ideia
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="h-1.5 w-1.5 rounded-full bg-champagne-200 shadow-[0_0_5px_rgba(239,225,198,0.8)]"></span>
+                  hoje
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <span class="text-[9px] text-champagne-300/90">✦</span>
+                  marco
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="h-2.5 w-2.5 rounded border border-ivory/20 opacity-40"></span>
+                  passado
+                </span>
+              </div>
             </div>
 
-            <!-- Painel lateral (desktop) + formulário enxuto para marcar novo date -->
+            <!-- Painel lateral (desktop) + formulário para criar/editar/agendar date -->
             <div class="flex flex-col justify-between space-y-6 md:col-span-5 md:border-l md:border-champagne-300/15 md:pl-8">
               <div class="hidden md:block">
                 <p id="selectedDateLabel" class="text-[10px] uppercase tracking-[0.22em] text-champagne-300">Selecione um dia</p>
                 <div id="dateDetailDesktop" class="mt-3 space-y-3 text-xs text-ivory/50">
-                  Clique em um dia do calendário para ver ou adicionar um date.
+                  Clique em um dia do calendário para ver marcos, planos ou virar memória.
                 </div>
               </div>
 
               <form id="dateForm" class="space-y-3 rounded-xl border border-champagne-300/15 bg-midnight-950/60 p-4">
-                <p class="text-[10px] uppercase tracking-[0.22em] text-champagne-300/90">+ Marcar novo date</p>
+                <div class="flex items-center justify-between gap-2">
+                  <p id="dateFormTitle" class="text-[10px] uppercase tracking-[0.22em] text-champagne-300/90">+ Marcar novo date</p>
+                  <button
+                    type="button"
+                    id="dateCancelEditBtn"
+                    class="hidden text-[10px] tracking-wide text-ivory/45 underline-offset-4 transition hover:text-champagne-200 hover:underline"
+                  >
+                    cancelar
+                  </button>
+                </div>
+
+                <input id="dateEditId" type="hidden" />
+                <input id="dateEditMode" type="hidden" value="" />
+                <input id="dateInputProposedBy" type="hidden" value="eduardo" />
+
+                <!-- Entrada rápida em linguagem natural -->
+                <div class="space-y-1.5">
+                  <div class="flex gap-1.5">
+                    <input
+                      id="dateQuickInput"
+                      type="text"
+                      maxlength="180"
+                      placeholder="Atalho: sexta 20h jantar no centro"
+                      aria-label="Entrada rápida de date"
+                      class="w-full rounded-lg border border-champagne-300/15 bg-midnight-900/75 px-3 py-1.5 text-[11px] text-champagne-200 placeholder:text-ivory/30 outline-none transition focus:border-champagne-300/55"
+                    />
+                    <button
+                      type="button"
+                      id="dateQuickApplyBtn"
+                      class="shrink-0 rounded-lg border border-champagne-300/25 px-2.5 py-1.5 text-[10px] tracking-wide text-champagne-200/90 transition hover:border-champagne-300 hover:bg-midnight-800"
+                    >
+                      Usar
+                    </button>
+                  </div>
+                  <p id="dateQuickPreview" class="hidden rounded-lg border border-champagne-300/15 bg-midnight-900/55 px-2.5 py-1 text-[10px] text-champagne-300/85"></p>
+                </div>
+
+                <div class="h-px bg-champagne-300/10"></div>
+
+                <input
+                  id="dateInputTitle"
+                  type="text"
+                  maxlength="80"
+                  placeholder="Ex: Jantar, cinema, café..."
+                  required
+                  class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/60"
+                />
+
+                <!-- Chips de atalho de data -->
+                <div class="flex flex-wrap items-center gap-1.5" aria-label="Atalhos de data">
+                  <button type="button" data-quick-date="today" class="rounded-full border border-champagne-300/20 px-2.5 py-0.5 text-[10px] text-ivory/65 transition hover:border-champagne-300/60 hover:text-champagne-200">Hoje</button>
+                  <button type="button" data-quick-date="tomorrow" class="rounded-full border border-champagne-300/20 px-2.5 py-0.5 text-[10px] text-ivory/65 transition hover:border-champagne-300/60 hover:text-champagne-200">Amanhã</button>
+                  <button type="button" data-quick-date="friday" class="rounded-full border border-champagne-300/20 px-2.5 py-0.5 text-[10px] text-ivory/65 transition hover:border-champagne-300/60 hover:text-champagne-200">Sexta</button>
+                  <button type="button" data-quick-date="weekend" class="rounded-full border border-champagne-300/20 px-2.5 py-0.5 text-[10px] text-ivory/65 transition hover:border-champagne-300/60 hover:text-champagne-200">Próx. fds</button>
+                </div>
+
                 <div class="grid grid-cols-2 gap-2.5">
                   <input
                     id="dateInputDay"
@@ -887,21 +1041,267 @@
                     class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory outline-none focus:border-champagne-300/60"
                   />
                 </div>
-                <input
-                  id="dateInputTitle"
-                  type="text"
-                  maxlength="80"
-                  placeholder="Ex: Jantar, cinema, café..."
-                  required
-                  class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/60"
-                />
+
+                <!-- Chips de atalho de horário -->
+                <div class="flex flex-wrap items-center gap-1.5" aria-label="Atalhos de horário">
+                  <button type="button" data-quick-time="19:30" class="rounded-full border border-champagne-300/15 px-2.5 py-0.5 text-[10px] text-ivory/60 transition hover:border-champagne-300/55 hover:text-champagne-200">19:30</button>
+                  <button type="button" data-quick-time="20:00" class="rounded-full border border-champagne-300/15 px-2.5 py-0.5 text-[10px] text-ivory/60 transition hover:border-champagne-300/55 hover:text-champagne-200">20:00</button>
+                  <button type="button" data-quick-time="21:00" class="rounded-full border border-champagne-300/15 px-2.5 py-0.5 text-[10px] text-ivory/60 transition hover:border-champagne-300/55 hover:text-champagne-200">21:00</button>
+                  <button type="button" data-quick-time="" class="rounded-full border border-champagne-300/10 px-2 py-0.5 text-[10px] text-ivory/35 transition hover:border-champagne-300/35 hover:text-ivory/70">limpar</button>
+                </div>
+
+                <!-- Status + quem propôs -->
+                <div class="flex items-center gap-2">
+                  <select
+                    id="dateInputStatus"
+                    aria-label="Tipo ou status"
+                    class="flex-1 rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-champagne-200 outline-none focus:border-champagne-300/60"
+                  >
+                    <option value="confirmado">Date confirmado</option>
+                    <option value="ideia">Ideia / A confirmar</option>
+                    <option value="marco">✦ Marco especial</option>
+                  </select>
+
+                  <div class="flex shrink-0 items-center gap-1 rounded-lg border border-champagne-300/20 bg-midnight-900 p-1" role="group" aria-label="Quem propôs">
+                    <span class="px-1.5 text-[9px] uppercase tracking-wider text-ivory/40">de</span>
+                    <button
+                      type="button"
+                      data-proposer="eduardo"
+                      class="flex h-6 w-6 items-center justify-center rounded-md font-serif text-xs italic transition"
+                      title="Proposto por Eduardo"
+                    >
+                      E
+                    </button>
+                    <button
+                      type="button"
+                      data-proposer="maria"
+                      class="flex h-6 w-6 items-center justify-center rounded-md font-serif text-xs italic transition"
+                      title="Proposto por Maria"
+                    >
+                      M
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Extras recolhíveis (local e recorrência) -->
+                <div>
+                  <button
+                    type="button"
+                    id="dateExtrasToggle"
+                    class="text-[10px] tracking-wide text-champagne-300/75 transition hover:text-champagne-200"
+                  >
+                    + local e recorrência
+                  </button>
+                  <div id="dateExtrasWrap" class="mt-2.5 hidden space-y-2.5">
+                    <input
+                      id="dateInputLocation"
+                      type="text"
+                      maxlength="240"
+                      placeholder="Local ou link do Maps (opcional)"
+                      class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/60"
+                    />
+                    <select
+                      id="dateInputRecurrence"
+                      aria-label="Recorrência"
+                      class="w-full rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory/80 outline-none focus:border-champagne-300/60"
+                    >
+                      <option value="none">Não repete</option>
+                      <option value="monthly">Repetir todo mês (marco)</option>
+                      <option value="yearly">Repetir todo ano (marco / aniversário)</option>
+                    </select>
+                    <!-- Exibido apenas ao editar um registro antigo que já possui observação -->
+                    <div id="dateNotesEditWrap" class="hidden">
+                      <textarea
+                        id="dateInputNotes"
+                        rows="2"
+                        maxlength="300"
+                        placeholder="Observação salva"
+                        class="w-full resize-none rounded-lg border border-champagne-300/20 bg-midnight-900 px-3 py-2 text-xs text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/60"
+                      ></textarea>
+                    </div>
+                  </div>
+                </div>
+
                 <button
+                  id="dateSubmitBtn"
                   type="submit"
-                  class="w-full rounded-full border border-champagne-300/35 bg-midnight-800 px-4 py-2 text-[11px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
+                  class="w-full rounded-full border border-champagne-300/35 bg-midnight-800 px-4 py-2 text-[11px] tracking-wide text-champagne-200 transition hover:border-champagne-300 disabled:opacity-50"
                 >
                   Marcar no calendário
                 </button>
               </form>
+            </div>
+          </div>
+
+          <!-- Abas modernas no lugar da lista (Próximos | Ideias & Reels | Marcos) -->
+          <div class="border-t border-champagne-300/15 pt-7 space-y-5">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <!-- Segmented control -->
+              <div
+                class="inline-flex w-full items-center gap-1 overflow-x-auto rounded-full border border-champagne-300/15 bg-midnight-950/85 p-1 sm:w-auto"
+                role="tablist"
+                aria-label="Visualizações da agenda"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  data-cal-tab="dates"
+                  aria-selected="true"
+                  class="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] tracking-wide transition sm:flex-initial"
+                >
+                  <span>Próximos</span>
+                  <span id="tabCountDates" class="rounded-full bg-champagne-300/15 px-1.5 py-[1px] text-[9px] text-champagne-200/90">0</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  data-cal-tab="ideas"
+                  aria-selected="false"
+                  class="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] tracking-wide transition sm:flex-initial"
+                >
+                  <span>Ideias &amp; Reels</span>
+                  <span id="tabCountIdeas" class="rounded-full bg-champagne-300/15 px-1.5 py-[1px] text-[9px] text-champagne-200/90">0</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  data-cal-tab="milestones"
+                  aria-selected="false"
+                  class="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] tracking-wide transition sm:flex-initial"
+                >
+                  <span>✦ Marcos</span>
+                  <span id="tabCountMilestones" class="rounded-full bg-champagne-300/15 px-1.5 py-[1px] text-[9px] text-champagne-200/90">0</span>
+                </button>
+              </div>
+
+              <!-- Ações contextuais da aba Próximos -->
+              <div id="datesTabControls" class="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  id="exportAllIcsBtn"
+                  class="hidden rounded-full border border-champagne-300/20 px-3 py-1 text-[10px] tracking-wide text-ivory/65 transition hover:border-champagne-300/55 hover:text-champagne-200"
+                  title="Baixar todos os próximos dates em um único arquivo .ics"
+                >
+                  ↓ Exportar (.ics)
+                </button>
+                <select
+                  id="dateFilterStatus"
+                  aria-label="Filtrar próximos dates"
+                  class="rounded-full border border-champagne-300/20 bg-midnight-950 px-3 py-1 text-[11px] text-ivory/80 outline-none focus:border-champagne-300/60"
+                >
+                  <option value="todos">Todos</option>
+                  <option value="confirmado">Confirmados</option>
+                  <option value="ideia">Ideias</option>
+                </select>
+              </div>
+
+              <!-- Ações contextuais da aba Ideias & Reels -->
+              <div id="ideasTabControls" class="hidden items-center justify-end gap-1 rounded-full border border-champagne-300/15 bg-midnight-950/75 p-0.5 self-end sm:self-auto" role="group" aria-label="Filtrar ideias por status">
+                <button type="button" data-ideas-status="todos" class="rounded-full px-2.5 py-1 text-[10px] tracking-wide transition">Todos</button>
+                <button type="button" data-ideas-status="todo" class="rounded-full px-2.5 py-1 text-[10px] tracking-wide transition">A fazer</button>
+                <button type="button" data-ideas-status="done" class="rounded-full px-2.5 py-1 text-[10px] tracking-wide transition">Feitos</button>
+              </div>
+
+              <!-- Ações contextuais da aba Marcos -->
+              <div id="milestonesTabControls" class="hidden items-center justify-end">
+                <button
+                  type="button"
+                  id="addMilestoneQuickBtn"
+                  class="rounded-full border border-champagne-300/35 bg-champagne-300/10 px-3.5 py-1 text-[10px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
+                >
+                  + Novo marco
+                </button>
+              </div>
+            </div>
+
+            <!-- PAINEL 1: PRÓXIMOS DATES -->
+            <div id="calPanelDates" class="cal-tab-panel space-y-4">
+              <div id="upcomingDatesList" class="grid gap-3.5 sm:grid-cols-2"></div>
+              <div id="upcomingDatesPagination" class="hidden items-center justify-center gap-4 pt-2">
+                <button
+                  type="button"
+                  id="upcomingPrevBtn"
+                  aria-label="Página anterior"
+                  class="flex h-7 w-7 items-center justify-center rounded-full border border-champagne-300/20 text-xs text-champagne-200 transition hover:border-champagne-300/60 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  ‹
+                </button>
+                <span id="upcomingPageLabel" class="text-[11px] tracking-[0.14em] text-ivory/55">1 de 1</span>
+                <button
+                  type="button"
+                  id="upcomingNextBtn"
+                  aria-label="Próxima página"
+                  class="flex h-7 w-7 items-center justify-center rounded-full border border-champagne-300/20 text-xs text-champagne-200 transition hover:border-champagne-300/60 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+
+            <!-- PAINEL 2: IDEIAS & REELS (moderno, inline, sem observação inicial) -->
+            <div id="calPanelIdeas" class="cal-tab-panel hidden space-y-4">
+              <form id="ideaForm" class="rounded-2xl border border-champagne-300/[0.18] bg-midnight-950/75 p-3.5 sm:p-4 space-y-3 shadow-inner">
+                <div class="grid gap-2 sm:grid-cols-12">
+                  <input
+                    id="ideaInputTitle"
+                    type="text"
+                    maxlength="100"
+                    required
+                    placeholder="Salvar ideia: trend de dança, foto no espelho, café novo..."
+                    class="rounded-xl border border-champagne-300/15 bg-midnight-900/90 px-3.5 py-2.5 text-xs text-ivory placeholder:text-ivory/30 outline-none transition focus:border-champagne-300/60 sm:col-span-6"
+                  />
+                  <input
+                    id="ideaInputLocation"
+                    type="text"
+                    maxlength="240"
+                    placeholder="Link do Reel, TikTok, YouTube ou Maps (opcional)"
+                    class="rounded-xl border border-champagne-300/15 bg-midnight-900/90 px-3.5 py-2.5 text-xs text-ivory placeholder:text-ivory/30 outline-none transition focus:border-champagne-300/60 sm:col-span-6"
+                  />
+                </div>
+                <input id="ideaInputCategory" type="hidden" value="danca" />
+
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                  <!-- Chips de categoria no formulário -->
+                  <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Categoria da ideia">
+                    <button type="button" data-idea-cat="danca" class="rounded-full border px-3 py-1 text-[10px] tracking-wide transition">Dança</button>
+                    <button type="button" data-idea-cat="foto" class="rounded-full border px-3 py-1 text-[10px] tracking-wide transition">Foto</button>
+                    <button type="button" data-idea-cat="date" class="rounded-full border px-3 py-1 text-[10px] tracking-wide transition">Date / Lugar</button>
+                    <button type="button" data-idea-cat="outro" class="rounded-full border px-3 py-1 text-[10px] tracking-wide transition">Outro</button>
+                  </div>
+
+                  <div class="flex items-center gap-2 ml-auto">
+                    <div class="flex items-center gap-1 rounded-full border border-champagne-300/15 bg-midnight-900 px-1 py-0.5" role="group" aria-label="Quem salvou">
+                      <span class="pl-1.5 pr-0.5 text-[9px] uppercase tracking-wider text-ivory/35">de</span>
+                      <button type="button" data-idea-proposer="eduardo" class="flex h-6 w-6 items-center justify-center rounded-full font-serif text-xs italic transition">E</button>
+                      <button type="button" data-idea-proposer="maria" class="flex h-6 w-6 items-center justify-center rounded-full font-serif text-xs italic transition">M</button>
+                    </div>
+                    <button
+                      id="ideaSubmitBtn"
+                      type="submit"
+                      class="rounded-full border border-champagne-300/40 bg-champagne-300/15 px-4 py-1.5 text-[11px] font-normal tracking-wide text-champagne-200 transition hover:border-champagne-300 hover:bg-champagne-300/25 disabled:opacity-50"
+                    >
+                      Guardar
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- Filtro por categoria -->
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Filtrar ideias por categoria">
+                <button type="button" data-ideas-filter="todos" class="shrink-0 rounded-full border px-3 py-1 text-[10px] tracking-wide transition">Todos</button>
+                <button type="button" data-ideas-filter="danca" class="shrink-0 rounded-full border px-3 py-1 text-[10px] tracking-wide transition">Dança</button>
+                <button type="button" data-ideas-filter="foto" class="shrink-0 rounded-full border px-3 py-1 text-[10px] tracking-wide transition">Foto</button>
+                <button type="button" data-ideas-filter="date" class="shrink-0 rounded-full border px-3 py-1 text-[10px] tracking-wide transition">Date / Lugar</button>
+                <button type="button" data-ideas-filter="outro" class="shrink-0 rounded-full border px-3 py-1 text-[10px] tracking-wide transition">Outro</button>
+              </div>
+
+              <!-- Grade bento editorial -->
+              <div id="ideasList" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+            </div>
+
+            <!-- PAINEL 3: MARCOS ESPECIAIS -->
+            <div id="calPanelMilestones" class="cal-tab-panel hidden space-y-3">
+              <div id="milestonesList" class="grid gap-3 sm:grid-cols-2"></div>
             </div>
           </div>
         </div>
@@ -1196,7 +1596,7 @@
     let notes = [];
     let plans = [];
     let datesList = [];
-    let protectedLinks = { playlist: '', photos: '', footerPlaylist: '' };
+    let protectedLinks = { playlist: '', photos: '', footerPlaylist: '', discordWebhook: '' };
     let editingMomentId = null;
     let calCursor = new Date();
     let selectedCalDate = '';
@@ -1662,9 +2062,11 @@
       const pEl = document.getElementById('linkInputPlaylist');
       const phEl = document.getElementById('linkInputPhotos');
       const fEl = document.getElementById('linkInputFooterPlaylist');
+      const dEl = document.getElementById('linkInputDiscordWebhook');
       if (pEl) pEl.value = protectedLinks.playlist || '';
       if (phEl) phEl.value = protectedLinks.photos || '';
       if (fEl) fEl.value = protectedLinks.footerPlaylist || '';
+      if (dEl) dEl.value = protectedLinks.discordWebhook || '';
       openModal('linksModal');
     }
 
@@ -1703,11 +2105,13 @@
           const playlist = (document.getElementById('linkInputPlaylist')?.value || '').trim();
           const photos = (document.getElementById('linkInputPhotos')?.value || '').trim();
           const footerPlaylist = (document.getElementById('linkInputFooterPlaylist')?.value || '').trim();
+          const discordWebhook = (document.getElementById('linkInputDiscordWebhook')?.value || '').trim();
 
           if (
             (playlist && !isSafeHttpUrl(playlist)) ||
             (photos && !isSafeHttpUrl(photos)) ||
-            (footerPlaylist && !isSafeHttpUrl(footerPlaylist))
+            (footerPlaylist && !isSafeHttpUrl(footerPlaylist)) ||
+            (discordWebhook && !isSafeHttpUrl(discordWebhook))
           ) {
             showToast('Use links válidos começando com https://', true);
             return;
@@ -1722,7 +2126,7 @@
           try {
             await setDoc(
               getPublicDoc('settings', 'links'),
-              { playlist, photos, footerPlaylist, updatedAt: Date.now() },
+              { playlist, photos, footerPlaylist, discordWebhook, updatedAt: Date.now() },
               { merge: true }
             );
             closeModal('linksModal');
@@ -1755,8 +2159,15 @@
       notes = [];
       plans = [];
       datesList = [];
-      protectedLinks = { playlist: '', photos: '', footerPlaylist: '' };
+      protectedLinks = { playlist: '', photos: '', footerPlaylist: '', discordWebhook: '' };
       selectedCalDate = '';
+      upcomingPage = 1;
+      activeCalTab = 'dates';
+      editingDateId = '';
+      ideasCategoryFilter = 'todos';
+      ideasStatusFilter = 'todos';
+      expandedThreads.clear();
+      resetDateForm();
       ALL_MODAL_IDS.forEach(closeModal);
       renderTimeline();
       renderNotes();
@@ -1837,6 +2248,7 @@
               playlist: typeof data.playlist === 'string' ? data.playlist : '',
               photos: typeof data.photos === 'string' ? data.photos : '',
               footerPlaylist: typeof data.footerPlaylist === 'string' ? data.footerPlaylist : '',
+              discordWebhook: typeof data.discordWebhook === 'string' ? data.discordWebhook : '',
             };
             renderProtectedLinks();
           },
@@ -2279,8 +2691,1256 @@
     });
 
     /* =====================================================================
-       4.5. CALENDÁRIO DE PRÓXIMOS DATES (FIREBASE)
+       4.5. CALENDÁRIO COMPLETO DE CASAL (FIREBASE)
        ===================================================================== */
+    const UPCOMING_PAGE_SIZE = 4;
+    const LAST_AUTHOR_KEY = 'em_last_author';
+    let upcomingPage = 1;
+    let editingDateId = '';
+    let extrasExpanded = false;
+    const IDEA_CATEGORIES = {
+      date: 'Date / Lugar',
+      danca: 'Dança',
+      foto: 'Foto',
+      outro: 'Outro',
+    };
+    let activeCalTab = 'dates';
+    let ideasCategoryFilter = 'todos';
+    let ideasStatusFilter = 'todos';
+    let ideaFormCategoryTouched = false;
+    let expandedThreads = new Set();
+    let threadDraftAuthors = {};
+
+    function getSavedAuthor() {
+      try {
+        const stored = localStorage.getItem(LAST_AUTHOR_KEY);
+        return stored === 'maria' ? 'maria' : 'eduardo';
+      } catch {
+        return 'eduardo';
+      }
+    }
+
+    function setSavedAuthor(who) {
+      const normalized = who === 'maria' ? 'maria' : 'eduardo';
+      try {
+        localStorage.setItem(LAST_AUTHOR_KEY, normalized);
+      } catch {
+        // Ignora erro de localStorage bloqueado
+      }
+      return normalized;
+    }
+
+    function authorInitial(who) {
+      return who === 'maria' ? 'M' : 'E';
+    }
+
+    function authorName(who) {
+      return who === 'maria' ? 'Maria' : 'Eduardo';
+    }
+
+    function isScheduledDate(d) {
+      return !d.unscheduled && Boolean(d.date && /^\d{4}-\d{2}-\d{2}$/.test(d.date));
+    }
+
+    function isMilestoneDate(d) {
+      return Boolean(d && (d.status === 'marco' || (d.recurrence && d.recurrence !== 'none')));
+    }
+
+    function getLocalIsoDate(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function addDaysIso(days) {
+      const dt = new Date();
+      dt.setHours(0, 0, 0, 0);
+      dt.setDate(dt.getDate() + days);
+      return getLocalIsoDate(dt);
+    }
+
+    function getNextWeekdayIso(targetDow, allowToday = false) {
+      const dt = new Date();
+      dt.setHours(0, 0, 0, 0);
+      let diff = (targetDow - dt.getDay() + 7) % 7;
+      if (diff === 0 && !allowToday) diff = 7;
+      dt.setDate(dt.getDate() + diff);
+      return getLocalIsoDate(dt);
+    }
+
+    function isValidDateParts(y, m, d) {
+      if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+      const test = new Date(y, m - 1, d);
+      return test.getFullYear() === y && test.getMonth() === m - 1 && test.getDate() === d;
+    }
+
+    function daysUntilLabel(iso) {
+      if (!iso) return '';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const [y, m, d] = iso.split('-').map(Number);
+      const target = new Date(y, m - 1, d);
+      const diff = Math.round((target - today) / 86400000);
+      if (diff === 0) return 'hoje';
+      if (diff === 1) return 'amanhã';
+      if (diff > 1) return `em ${diff} dias`;
+      return '';
+    }
+
+    function toCalDateTime(dateStr, timeStr = '19:00', addHours = 0) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const [hh, mm] = (timeStr || '19:00').split(':').map(Number);
+      const dt = new Date(y, m - 1, d, hh + addHours, mm);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+    }
+
+    function buildGoogleCalendarUrl(item) {
+      const start = toCalDateTime(item.date, item.time, 0);
+      const end = toCalDateTime(item.date, item.time, 2);
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: item.title || 'Date',
+        dates: `${start}/${end}`,
+        details: item.notes || '',
+        location: item.location || '',
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function buildVEventLines(item) {
+      const start = toCalDateTime(item.date, item.time, 0);
+      const end = toCalDateTime(item.date, item.time, 2);
+      const esc = (s = '') =>
+        String(s).replace(/\\/g, '\\\\').replace(/[\n\r]+/g, '\\n').replace(/[,;]/g, '\\$&');
+      const lines = [
+        'BEGIN:VEVENT',
+        `UID:${item.id || Date.now()}@duddydias.github.io`,
+        `DTSTART:${start}`,
+        `DTEND:${end}`,
+        `SUMMARY:${esc(item.title || 'Date')}`,
+        `DESCRIPTION:${esc(item.notes || '')}`,
+        `LOCATION:${esc(item.location || '')}`,
+      ];
+      if (item.recurrence === 'monthly') lines.push('RRULE:FREQ=MONTHLY');
+      if (item.recurrence === 'yearly') lines.push('RRULE:FREQ=YEARLY');
+      lines.push(
+        'BEGIN:VALARM',
+        'TRIGGER:-PT1H',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Lembrete de date',
+        'END:VALARM',
+        'END:VEVENT'
+      );
+      return lines;
+    }
+
+    function triggerIcsDownload(filename, events) {
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//E&M//Calendario//PT-BR',
+        ...events.flatMap(buildVEventLines),
+        'END:VCALENDAR',
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+
+    function downloadDateIcs(item) {
+      const slug = (item.title || 'date').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'date';
+      triggerIcsDownload(`${slug}.ics`, [item]);
+    }
+
+    function downloadAllUpcomingIcs(items) {
+      if (!items.length) return;
+      triggerIcsDownload('proximos-dates-e-m.ics', items);
+      showToast(`${items.length} ${items.length === 1 ? 'date exportado' : 'dates exportados'} (.ics)`);
+    }
+
+    async function notifyDiscord(text) {
+      const webhookUrl = String(protectedLinks.discordWebhook || '').trim();
+      if (!webhookUrl || !isSafeHttpUrl(webhookUrl)) return;
+      try {
+        await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: text }),
+        });
+      } catch {
+        // Não bloqueia o salvamento no Firestore se a notificação falhar
+      }
+    }
+
+    /* ----- Entrada rápida em linguagem natural (PT-BR) ----- */
+    function parseQuickDateInput(raw) {
+      let text = String(raw || '').trim();
+      if (!text) return null;
+
+      let date = '';
+      let time = '';
+      let location = '';
+      let status = '';
+
+      // 1. URL (Maps/Reel) vira local
+      const urlMatch = text.match(/https?:\/\/\S+/i);
+      if (urlMatch) {
+        location = urlMatch[0];
+        text = text.replace(urlMatch[0], ' ');
+      }
+
+      // 2. Palavra-chave de status no início ou entre parênteses no fim
+      if (/^\s*marco\b[\s:,-]*/i.test(text)) {
+        status = 'marco';
+        text = text.replace(/^\s*marco\b[\s:,-]*/i, ' ');
+      } else if (/\s*\(\s*marco\s*\)\s*$/i.test(text)) {
+        status = 'marco';
+        text = text.replace(/\s*\(\s*marco\s*\)\s*$/i, ' ');
+      } else if (/^\s*(?:ideia|talvez)\b[\s:,-]*/i.test(text)) {
+        status = 'ideia';
+        text = text.replace(/^\s*(?:ideia|talvez)\b[\s:,-]*/i, ' ');
+      } else if (/\s*\(\s*(?:ideia|talvez)\s*\)\s*$/i.test(text)) {
+        status = 'ideia';
+        text = text.replace(/\s*\(\s*(?:ideia|talvez)\s*\)\s*$/i, ' ');
+      }
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const todayIso = getLocalIsoDate();
+      const now = new Date();
+
+      // 3. Datas relativas e explícitas (remove trecho casado antes de buscar hora)
+      const dayAfterRe = /(?:(?:no|na|para)\s+)?\bdepois\s+de\s+amanh[aã](?=$|[\s,.;:!?)/])/i;
+      const tomorrowRe = /(?:(?:para)\s+)?\bamanh[aã](?=$|[\s,.;:!?)/])/i;
+      const todayRe = /(?:(?:para)\s+)?\bhoje\b/i;
+      const ddmmyyRe = /(?:(?:no|na|em|para)\s+)?\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?\b/i;
+      const diaNRe = /(?:(?:no|na|para)\s+)?\bdia\s+(\d{1,2})\b/i;
+      const weekdayRe = /(?:(?:na|no|para|pr[oó]xim[oa]|ess[ae]|est[ae])\s+)?\b(domingo|segunda(?:-feira)?|ter[cç]a(?:-feira)?|quarta(?:-feira)?|quinta(?:-feira)?|sexta(?:-feira)?|s[aá]bado)\b/i;
+      const weekendRe = /(?:(?:no|na|para|pr[oó]ximo|esse|este)\s+)?\b(?:fim\s+de\s+semana|fds)\b/i;
+
+      let m;
+      if ((m = text.match(dayAfterRe))) {
+        date = addDaysIso(2);
+        text = text.replace(m[0], ' ');
+      } else if ((m = text.match(tomorrowRe))) {
+        date = addDaysIso(1);
+        text = text.replace(m[0], ' ');
+      } else if ((m = text.match(todayRe))) {
+        date = todayIso;
+        text = text.replace(m[0], ' ');
+      } else if ((m = text.match(ddmmyyRe))) {
+        const dNum = Number(m[1]);
+        const mNum = Number(m[2]);
+        let yNum = m[3] ? Number(m[3]) : now.getFullYear();
+        if (m[3] && yNum < 100) yNum += 2000;
+        if (!m[3] && isValidDateParts(yNum, mNum, dNum)) {
+          const candidate = `${yNum}-${pad(mNum)}-${pad(dNum)}`;
+          if (candidate < todayIso) yNum += 1;
+        }
+        if (isValidDateParts(yNum, mNum, dNum)) {
+          date = `${yNum}-${pad(mNum)}-${pad(dNum)}`;
+          text = text.replace(m[0], ' ');
+        }
+      } else if ((m = text.match(diaNRe))) {
+        const dNum = Number(m[1]);
+        let yNum = now.getFullYear();
+        let mNum = now.getMonth() + 1;
+        if (dNum >= 1 && dNum <= 31) {
+          let candidate = `${yNum}-${pad(mNum)}-${pad(dNum)}`;
+          if (!isValidDateParts(yNum, mNum, dNum) || candidate < todayIso) {
+            mNum += 1;
+            if (mNum > 12) {
+              mNum = 1;
+              yNum += 1;
+            }
+          }
+          if (isValidDateParts(yNum, mNum, dNum)) {
+            date = `${yNum}-${pad(mNum)}-${pad(dNum)}`;
+            text = text.replace(m[0], ' ');
+          }
+        }
+      } else if ((m = text.match(weekdayRe))) {
+        const key = m[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace('-feira', '');
+        const map = { domingo: 0, segunda: 1, terca: 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6 };
+        if (key in map) {
+          date = getNextWeekdayIso(map[key], false);
+          text = text.replace(m[0], ' ');
+        }
+      } else if ((m = text.match(weekendRe))) {
+        date = getNextWeekdayIso(6, false);
+        text = text.replace(m[0], ' ');
+      }
+
+      // 4. Horários
+      const noonRe = /(?:[aà]s\s+)?\bmeio[\s-]?dia\b/i;
+      const midnightRe = /(?:[aà]s\s+)?\bmeia[\s-]?noite\b/i;
+      const hFormatRe = /(?:[aà]s\s+)?\b(\d{1,2})\s*h\s*(\d{2})?\b/i;
+      const colonRe = /(?:[aà]s\s+)?\b(\d{1,2}):(\d{2})\b/;
+      const asHourRe = /\b[aà]s\s+(\d{1,2})\b/i;
+
+      if ((m = text.match(noonRe))) {
+        time = '12:00';
+        text = text.replace(m[0], ' ');
+      } else if ((m = text.match(midnightRe))) {
+        time = '00:00';
+        text = text.replace(m[0], ' ');
+      } else if ((m = text.match(hFormatRe))) {
+        const hh = Number(m[1]);
+        const mm = m[2] ? Number(m[2]) : 0;
+        if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+          time = `${pad(hh)}:${pad(mm)}`;
+          text = text.replace(m[0], ' ');
+        }
+      } else if ((m = text.match(colonRe))) {
+        const hh = Number(m[1]);
+        const mm = Number(m[2]);
+        if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+          time = `${pad(hh)}:${pad(mm)}`;
+          text = text.replace(m[0], ' ');
+        }
+      } else if ((m = text.match(asHourRe))) {
+        const hh = Number(m[1]);
+        if (hh >= 0 && hh <= 23) {
+          time = `${pad(hh)}:00`;
+          text = text.replace(m[0], ' ');
+        }
+      }
+
+      // 5. Limpeza e separação de local opcional ("jantar no centro")
+      let title = text
+        .replace(/\s+/g, ' ')
+        .replace(/^[,;:\-·\s]+|[,;:\-·\s]+$/g, '')
+        .replace(/^(?:para|de|no|na|em|[aà]s)\s+(?=.{3,})/i, (match) => {
+          return /^em\s+/i.test(match) ? match : '';
+        })
+        .trim();
+
+      if (!location) {
+        const locMatch = title.match(/^(.{3,}?)\s+(?:no|na|em)\s+(.{2,})$/i);
+        if (locMatch && locMatch[2].trim().toLowerCase() !== 'casa') {
+          title = locMatch[1].trim();
+          location = locMatch[2].trim();
+        }
+      }
+
+      if (title) {
+        title = title.charAt(0).toUpperCase() + title.slice(1);
+      }
+
+      if (!date && !time && !title && !location && !status) return null;
+      return { date, time, title, location, status };
+    }
+
+    function updateQuickPreview() {
+      const input = document.getElementById('dateQuickInput');
+      const preview = document.getElementById('dateQuickPreview');
+      if (!input || !preview) return;
+      const parsed = parseQuickDateInput(input.value);
+      if (!parsed) {
+        preview.classList.add('hidden');
+        preview.textContent = '';
+        return;
+      }
+      const parts = [];
+      if (parsed.date) parts.push(formatDateBR(parsed.date));
+      if (parsed.time) parts.push(parsed.time);
+      if (parsed.title) parts.push(parsed.title);
+      if (parsed.location) parts.push(parsed.location);
+      if (parsed.status === 'ideia') parts.push('ideia');
+      if (parsed.status === 'marco') parts.push('✦ marco');
+      preview.textContent = parts.length ? `↳ ${parts.join(' · ')}` : '';
+      preview.classList.toggle('hidden', !parts.length);
+    }
+
+    function applyQuickDateInput() {
+      const input = document.getElementById('dateQuickInput');
+      if (!input) return;
+      const parsed = parseQuickDateInput(input.value);
+      if (!parsed) {
+        showToast('Digite algo como: sexta 20h jantar no centro');
+        return;
+      }
+      if (parsed.title) document.getElementById('dateInputTitle').value = parsed.title;
+      if (parsed.date) {
+        document.getElementById('dateInputDay').value = parsed.date;
+        selectedCalDate = parsed.date;
+        const [y, m] = parsed.date.split('-').map(Number);
+        if (y && m) calCursor = new Date(y, m - 1, 1);
+      }
+      if (parsed.time) document.getElementById('dateInputTime').value = parsed.time;
+      if (parsed.status) {
+        document.getElementById('dateInputStatus').value = parsed.status;
+        syncDateFormModeUI();
+      }
+      if (parsed.location) {
+        document.getElementById('dateInputLocation').value = parsed.location;
+        setExtrasExpanded(true);
+      }
+      input.value = '';
+      updateQuickPreview();
+      syncDateFormChips();
+      renderCalendar();
+      showToast('Atalho aplicado — confira e salve!');
+    }
+
+    /* ----- Marcos recorrentes & especiais (camada distinta dos dates) ----- */
+    function getMilestonesForDate(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return [];
+      const [y, m, d] = iso.split('-').map(Number);
+      const out = [];
+
+      // 1. Mêsversário e aniversário de namoro (todo dia 12 a partir de 12/09/2026)
+      const monthsDiff = (y - 2026) * 12 + (m - 9);
+      if (d === 12 && monthsDiff >= 0) {
+        if (monthsDiff === 0) {
+          out.push({ title: 'Início do nosso namoro', kind: 'auto', recurrence: 'yearly' });
+        } else if (monthsDiff % 12 === 0) {
+          const yrs = monthsDiff / 12;
+          out.push({ title: `${yrs} ${yrs === 1 ? 'ano' : 'anos'} juntos`, kind: 'auto', recurrence: 'yearly' });
+        } else {
+          out.push({ title: `${monthsDiff} ${monthsDiff === 1 ? 'mês' : 'meses'} juntos`, kind: 'auto', recurrence: 'monthly' });
+        }
+      }
+
+      // 2. Primeiro date (30/07)
+      if (m === 7 && d === 30 && y >= 2026) {
+        const yrs = y - 2026;
+        if (yrs === 0) {
+          out.push({ title: 'Nosso primeiro date', kind: 'auto', recurrence: 'yearly' });
+        } else {
+          out.push({ title: `${yrs} ${yrs === 1 ? 'ano' : 'anos'} do primeiro date`, kind: 'auto', recurrence: 'yearly' });
+        }
+      }
+
+      // 3. Marcos criados por vocês (data única, mensal ou anual — incluindo o dia original!)
+      datesList.forEach((item) => {
+        if (!isScheduledDate(item) || !isMilestoneDate(item)) return;
+        const rec = item.recurrence || 'none';
+        const [iy, im, id] = item.date.split('-').map(Number);
+
+        let matches = false;
+        let displayTitle = item.title;
+
+        if (rec === 'none') {
+          matches = item.date === iso;
+        } else if (rec === 'monthly' && iso >= item.date) {
+          const daysInCurMonth = new Date(y, m, 0).getDate();
+          const targetDay = Math.min(id, daysInCurMonth);
+          matches = targetDay === d;
+        } else if (rec === 'yearly' && iso >= item.date) {
+          const isLeap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+          const targetDay = im === 2 && id === 29 && !isLeap ? 28 : id;
+          if (im === m && targetDay === d) {
+            matches = true;
+            const yrs = y - iy;
+            if (yrs > 0) {
+              displayTitle = `${item.title} (${yrs} ${yrs === 1 ? 'ano' : 'anos'})`;
+            }
+          }
+        }
+
+        if (matches) {
+          out.push({
+            id: item.id,
+            title: displayTitle,
+            kind: 'custom',
+            editable: true,
+            recurrence: rec,
+            time: item.time || '',
+            location: item.location || '',
+            notes: item.notes || '',
+            originDate: item.date,
+          });
+        }
+      });
+
+      return out;
+    }
+
+    function getNextOccurrenceIso(baseIso, recurrence = 'none', fromIso = getLocalIsoDate()) {
+      if (!baseIso || !/^\d{4}-\d{2}-\d{2}$/.test(baseIso)) return '';
+      if (!recurrence || recurrence === 'none') return baseIso;
+      const pad = (n) => String(n).padStart(2, '0');
+      const [by, bm, bd] = baseIso.split('-').map(Number);
+      const startRef = baseIso > fromIso ? baseIso : fromIso;
+      const [fy, fm] = startRef.split('-').map(Number);
+
+      if (recurrence === 'monthly') {
+        let y = fy;
+        let m = fm;
+        for (let i = 0; i < 24; i++) {
+          const days = new Date(y, m, 0).getDate();
+          const cand = `${y}-${pad(m)}-${pad(Math.min(bd, days))}`;
+          if (cand >= startRef) return cand;
+          m += 1;
+          if (m > 12) { m = 1; y += 1; }
+        }
+      }
+
+      if (recurrence === 'yearly') {
+        for (let offset = 0; offset < 5; offset++) {
+          const y = Math.max(by, fy) + offset;
+          const isLeap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+          const day = bm === 2 && bd === 29 && !isLeap ? 28 : bd;
+          const cand = `${y}-${pad(bm)}-${pad(day)}`;
+          if (cand >= startRef) return cand;
+        }
+      }
+
+      return baseIso;
+    }
+
+    function getAllMilestonesForTab() {
+      const todayIso = getLocalIsoDate();
+      const list = [];
+
+      // Próximo mêsversário / aniversário de namoro (dia 12)
+      const nextNamoro = getNextOccurrenceIso('2026-09-12', 'monthly', todayIso);
+      if (nextNamoro) {
+        const [ny, nm] = nextNamoro.split('-').map(Number);
+        const diff = (ny - 2026) * 12 + (nm - 9);
+        const label =
+          diff === 0
+            ? 'Início do nosso namoro'
+            : diff % 12 === 0
+              ? `${diff / 12} ${diff / 12 === 1 ? 'ano' : 'anos'} juntos`
+              : `${diff} ${diff === 1 ? 'mês' : 'meses'} juntos`;
+        list.push({ title: label, kind: 'auto', recurrence: 'monthly', nextDate: nextNamoro });
+      }
+
+      // Próximo aniversário do primeiro date (30/07)
+      const nextFirst = getNextOccurrenceIso('2026-07-30', 'yearly', todayIso);
+      if (nextFirst) {
+        const [ny] = nextFirst.split('-').map(Number);
+        const yrs = ny - 2026;
+        list.push({
+          title: yrs > 0 ? `${yrs} ${yrs === 1 ? 'ano' : 'anos'} do primeiro date` : 'Nosso primeiro date',
+          kind: 'auto',
+          recurrence: 'yearly',
+          nextDate: nextFirst,
+        });
+      }
+
+      // Marcos criados por vocês
+      datesList
+        .filter((d) => isScheduledDate(d) && isMilestoneDate(d))
+        .forEach((item) => {
+          const rec = item.recurrence || 'none';
+          const nextDate = getNextOccurrenceIso(item.date, rec, todayIso);
+          list.push({
+            id: item.id,
+            title: item.title,
+            kind: 'custom',
+            editable: true,
+            recurrence: rec,
+            time: item.time || '',
+            location: item.location || '',
+            notes: item.notes || '',
+            originDate: item.date,
+            nextDate,
+          });
+        });
+
+      return list.sort((a, b) => {
+        const aPast = a.nextDate < todayIso;
+        const bPast = b.nextDate < todayIso;
+        if (aPast !== bPast) return aPast ? 1 : -1;
+        return String(a.nextDate || '').localeCompare(String(b.nextDate || ''));
+      });
+    }
+
+    function buildMilestoneBannerHTML(milestones, showDate = false) {
+      if (!milestones.length) return '';
+      const todayIso = getLocalIsoDate();
+      return milestones
+        .map((ms) => {
+          const recLabel =
+            ms.recurrence === 'yearly'
+              ? 'todo ano'
+              : ms.recurrence === 'monthly'
+                ? 'todo mês'
+                : 'marco único';
+          const targetIso = ms.nextDate || ms.originDate || '';
+          const isPast = showDate && targetIso && targetIso < todayIso;
+          const countdown = showDate && targetIso ? daysUntilLabel(targetIso) : '';
+          const metaParts = [];
+          if (showDate && targetIso) metaParts.push(formatDateBR(targetIso));
+          if (ms.time) metaParts.push(`às ${escapeHTML(ms.time)}`);
+          if (countdown) metaParts.push(countdown);
+          metaParts.push(recLabel);
+
+          const isEditing = ms.id && editingDateId && String(editingDateId) === String(ms.id);
+
+          const locationHTML = ms.location
+            ? isSafeHttpUrl(ms.location)
+              ? `<a href="${escapeHTML(ms.location)}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1 text-[10px] text-champagne-300/85 hover:text-champagne-200 hover:underline">${escapeHTML(getSmartLinkLabel(ms.location))}</a>`
+              : `<p class="mt-1 text-[10px] text-ivory/60">${escapeHTML(ms.location)}</p>`
+            : '';
+
+          const actionsHTML = ms.editable
+            ? `<div class="mt-2.5 flex items-center gap-3 border-t border-champagne-300/[0.12] pt-2 text-[10px]">
+                 <button type="button" data-ics-date="${escapeHTML(ms.id)}" class="text-ivory/55 transition hover:text-champagne-200">.ics</button>
+                 <div class="ml-auto flex items-center gap-3">
+                   <button type="button" data-edit-date="${escapeHTML(ms.id)}" class="text-champagne-300/80 transition hover:text-champagne-200">editar</button>
+                   <button type="button" data-del-date="${escapeHTML(ms.id)}" class="text-ivory/35 transition hover:text-rose-300">remover</button>
+                 </div>
+               </div>`
+            : '';
+
+          return `
+          <div class="rounded-xl border transition ${
+            isEditing
+              ? 'border-champagne-300/75 bg-champagne-300/[0.14] ring-1 ring-champagne-300/50'
+              : 'border-champagne-300/30 bg-gradient-to-br from-champagne-300/[0.11] via-champagne-300/[0.04] to-transparent'
+          } ${isPast ? 'opacity-60' : ''} px-3.5 py-3">
+            <div class="flex items-start gap-2.5">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-champagne-300/35 bg-midnight-950/60 text-[10px] text-champagne-300">✦</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="font-serif text-base italic leading-snug text-champagne-200">${escapeHTML(ms.title)}</p>
+                  <span class="shrink-0 rounded-full border border-champagne-300/25 bg-midnight-950/50 px-2 py-0.5 text-[8px] uppercase tracking-[0.16em] text-champagne-300/85">
+                    ${ms.kind === 'auto' ? 'nosso' : 'marco'}
+                  </span>
+                </div>
+                <p class="mt-0.5 text-[10px] tracking-wide text-ivory/50">${metaParts.join(' · ')}</p>
+                ${locationHTML}
+              </div>
+            </div>
+            ${actionsHTML}
+          </div>`;
+        })
+        .join('');
+    }
+
+    /* ----- UI helpers do formulário (extras, chips, autor, abas, ícones) ----- */
+    function setExtrasExpanded(expanded) {
+      extrasExpanded = Boolean(expanded);
+      const wrap = document.getElementById('dateExtrasWrap');
+      const btn = document.getElementById('dateExtrasToggle');
+      if (wrap) wrap.classList.toggle('hidden', !extrasExpanded);
+      if (btn) {
+        btn.textContent = extrasExpanded ? '− ocultar extras' : '+ local e recorrência';
+      }
+    }
+
+    function syncDateFormModeUI() {
+      const status = document.getElementById('dateInputStatus')?.value || 'confirmado';
+      const titleInput = document.getElementById('dateInputTitle');
+      const submitBtn = document.getElementById('dateSubmitBtn');
+      const formTitle = document.getElementById('dateFormTitle');
+      const editMode = document.getElementById('dateEditMode')?.value || '';
+      const isEditing = Boolean(editingDateId);
+
+      if (status === 'marco') {
+        if (titleInput) titleInput.placeholder = 'Ex: Aniversário, viagem especial...';
+        if (submitBtn) submitBtn.textContent = isEditing ? 'Atualizar marco' : 'Salvar marco';
+        if (formTitle && !isEditing) formTitle.textContent = '✦ Novo marco especial';
+        setExtrasExpanded(true);
+      } else {
+        if (titleInput) titleInput.placeholder = 'Ex: Jantar, cinema, café...';
+        if (submitBtn) {
+          submitBtn.textContent =
+            editMode === 'schedule'
+              ? 'Confirmar no calendário'
+              : isEditing
+                ? 'Atualizar date'
+                : 'Marcar no calendário';
+        }
+        if (formTitle && !isEditing) formTitle.textContent = '+ Marcar novo date';
+      }
+    }
+
+    function detectLinkPlatform(url = '') {
+      try {
+        const host = new URL(url.trim()).hostname.toLowerCase();
+        if (host.includes('instagram.com') || host.includes('instagr.am')) return 'instagram';
+        if (host.includes('tiktok.com')) return 'tiktok';
+        if (host.includes('youtube.com') || host.includes('youtu.be')) return 'youtube';
+        if (host.includes('maps.app.goo.gl') || (host.includes('google.') && url.includes('/maps'))) return 'maps';
+      } catch {
+        // Ignora URL inválida
+      }
+      return 'link';
+    }
+
+    function getSmartLinkLabel(url = '') {
+      const p = detectLinkPlatform(url);
+      if (p === 'instagram') return 'Abrir no Instagram ↗';
+      if (p === 'tiktok') return 'Abrir no TikTok ↗';
+      if (p === 'youtube') return 'Abrir no YouTube ↗';
+      if (p === 'maps') return 'Abrir no Maps ↗';
+      return 'Abrir link ↗';
+    }
+
+    function getPlatformIconSVG(platform) {
+      if (platform === 'instagram') {
+        return `<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/></svg>`;
+      }
+      if (platform === 'tiktok') {
+        return `<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4v10.5a3.5 3.5 0 11-2.6-3.38V4c.9 2.2 2.9 3.8 5.6 4"/></svg>`;
+      }
+      if (platform === 'youtube') {
+        return `<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10 9.5l5 2.5-5 2.5v-5z" fill="currentColor" stroke="none"/></svg>`;
+      }
+      if (platform === 'maps') {
+        return `<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 10-13 0c0 5.4 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>`;
+      }
+      return `<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14a4 4 0 005.66 0l2.83-2.83a4 4 0 10-5.66-5.66L11.4 6.9M14 10a4 4 0 00-5.66 0l-2.83 2.83a4 4 0 105.66 5.66l1.4-1.4"/></svg>`;
+    }
+
+    function normalizeIdeaCategory(cat) {
+      return cat && Object.prototype.hasOwnProperty.call(IDEA_CATEGORIES, cat) ? cat : 'date';
+    }
+
+    function renderFilterChips(selector, attrName, activeValue) {
+      document.querySelectorAll(selector).forEach((btn) => {
+        const isActive = btn.dataset[attrName] === activeValue;
+        btn.classList.toggle('border-champagne-300/65', isActive);
+        btn.classList.toggle('bg-champagne-300/15', isActive);
+        btn.classList.toggle('text-champagne-200', isActive);
+        btn.classList.toggle('border-champagne-300/15', !isActive);
+        btn.classList.toggle('text-ivory/50', !isActive);
+      });
+    }
+
+    function setIdeaFormCategory(cat, markTouched = false) {
+      const val = normalizeIdeaCategory(cat);
+      if (markTouched) ideaFormCategoryTouched = true;
+      const hidden = document.getElementById('ideaInputCategory');
+      if (hidden) hidden.value = val;
+      renderFilterChips('[data-idea-cat]', 'ideaCat', val);
+    }
+
+    function renderProposerToggle(selector, activeWho) {
+      document.querySelectorAll(selector).forEach((btn) => {
+        const key = btn.dataset.proposer || btn.dataset.ideaProposer;
+        const isActive = key === activeWho;
+        const radius = btn.dataset.ideaProposer ? 'rounded-full' : 'rounded-md';
+        btn.className = `flex h-6 w-6 items-center justify-center ${radius} font-serif text-xs italic transition ${
+          isActive
+            ? 'bg-champagne-300/20 text-champagne-200 ring-1 ring-champagne-300/50'
+            : 'text-ivory/40 hover:text-ivory/75'
+        }`;
+      });
+    }
+
+    function setFormProposer(who) {
+      const val = setSavedAuthor(who);
+      const hidden = document.getElementById('dateInputProposedBy');
+      if (hidden) hidden.value = val;
+      renderProposerToggle('[data-proposer]', val);
+      renderProposerToggle('[data-idea-proposer]', val);
+    }
+
+    function renderCalendarTabs() {
+      document.querySelectorAll('[data-cal-tab]').forEach((btn) => {
+        const isActive = btn.dataset.calTab === activeCalTab;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.classList.toggle('bg-champagne-300/[0.18]', isActive);
+        btn.classList.toggle('text-champagne-200', isActive);
+        btn.classList.toggle('border', isActive);
+        btn.classList.toggle('border-champagne-300/35', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('text-ivory/50', !isActive);
+        btn.classList.toggle('hover:text-ivory/85', !isActive);
+      });
+
+      const showEl = (id, show, displayClass = '') => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('hidden', !show);
+        if (displayClass) el.classList.toggle(displayClass, show);
+      };
+
+      showEl('calPanelDates', activeCalTab === 'dates');
+      showEl('calPanelIdeas', activeCalTab === 'ideas');
+      showEl('calPanelMilestones', activeCalTab === 'milestones');
+
+      showEl('datesTabControls', activeCalTab === 'dates', 'flex');
+      showEl('ideasTabControls', activeCalTab === 'ideas', 'flex');
+      showEl('milestonesTabControls', activeCalTab === 'milestones', 'flex');
+    }
+
+    function setActiveCalTab(tab) {
+      if (!['dates', 'ideas', 'milestones'].includes(tab)) return;
+      activeCalTab = tab;
+      renderCalendarTabs();
+    }
+
+    function syncDateFormChips() {
+      const dayVal = document.getElementById('dateInputDay')?.value || '';
+      const timeVal = document.getElementById('dateInputTime')?.value || '';
+      const quickDates = {
+        today: getLocalIsoDate(),
+        tomorrow: addDaysIso(1),
+        friday: getNextWeekdayIso(5, false),
+        weekend: getNextWeekdayIso(6, false),
+      };
+      document.querySelectorAll('[data-quick-date]').forEach((btn) => {
+        const active = dayVal && quickDates[btn.dataset.quickDate] === dayVal;
+        btn.classList.toggle('border-champagne-300/65', Boolean(active));
+        btn.classList.toggle('bg-champagne-300/15', Boolean(active));
+        btn.classList.toggle('text-champagne-200', Boolean(active));
+      });
+      document.querySelectorAll('[data-quick-time]').forEach((btn) => {
+        const t = btn.dataset.quickTime;
+        const active = t && timeVal === t;
+        btn.classList.toggle('border-champagne-300/65', Boolean(active));
+        btn.classList.toggle('bg-champagne-300/15', Boolean(active));
+        btn.classList.toggle('text-champagne-200', Boolean(active));
+      });
+    }
+
+    /* ----- Cards de date (com autor, RSVP, combinados e virar memória) ----- */
+    function buildDateCardHTML(d, opts = {}) {
+      const { showFullDate = false, isPastView = false, isUndated = false } = opts;
+      const isIdea = d.status === 'ideia' || isUndated;
+      const isEditing = editingDateId && String(editingDateId) === String(d.id);
+      const countdown = showFullDate && !isUndated ? daysUntilLabel(d.date) : '';
+      const rsvp = d.rsvp || {};
+      const eOk = Boolean(rsvp.eduardo);
+      const mOk = Boolean(rsvp.maria);
+      const thread = Array.isArray(d.thread) ? d.thread : [];
+      const threadOpen = expandedThreads.has(String(d.id));
+      const draftAuthor = threadDraftAuthors[d.id] || getSavedAuthor();
+
+      const metaParts = [];
+      if (showFullDate && d.date) metaParts.push(formatDateBR(d.date));
+      if (d.time) metaParts.push(`às ${escapeHTML(d.time)}`);
+      if (countdown) metaParts.push(countdown);
+      if (d.recurrence === 'monthly') metaParts.push('todo mês');
+      if (d.recurrence === 'yearly') metaParts.push('todo ano');
+      if (isUndated) metaParts.push(IDEA_CATEGORIES[normalizeIdeaCategory(d.category)]);
+
+      const proposerBadge = d.proposedBy
+        ? `<span title="Proposto por ${escapeHTML(authorName(d.proposedBy))}" class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-champagne-300/35 font-serif text-[9px] italic text-champagne-300">${escapeHTML(authorInitial(d.proposedBy))}</span>`
+        : '';
+
+      const locationHTML = d.location
+        ? isSafeHttpUrl(d.location)
+          ? `<a href="${escapeHTML(d.location)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] text-champagne-300/90 hover:text-champagne-200 hover:underline">${escapeHTML(getSmartLinkLabel(d.location))}</a>`
+          : `<p class="text-[11px] text-ivory/70">${escapeHTML(d.location)}</p>`
+        : '';
+
+      const notesHTML = d.notes
+        ? `<p class="text-[11px] leading-relaxed text-ivory/55 whitespace-pre-line">${escapeHTML(d.notes)}</p>`
+        : '';
+
+      const threadItemsHTML = thread.length
+        ? thread
+            .map(
+              (item) => `
+              <div class="flex items-start gap-2 text-[11px] leading-snug">
+                <button
+                  type="button"
+                  data-thread-toggle-done="${escapeHTML(d.id)}"
+                  data-thread-item-id="${escapeHTML(item.id)}"
+                  aria-label="Marcar combinado"
+                  class="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border text-[8px] transition ${
+                    item.done
+                      ? 'border-emerald-400/50 bg-emerald-400/15 text-emerald-200'
+                      : 'border-champagne-300/30 text-transparent hover:border-champagne-300/70'
+                  }"
+                >
+                  ✓
+                </button>
+                <span class="shrink-0 font-serif text-[10px] italic text-champagne-300/80">${escapeHTML(authorInitial(item.author))}:</span>
+                <span class="flex-1 break-words ${item.done ? 'line-through text-ivory/35' : 'text-ivory/80'}">${escapeHTML(item.text)}</span>
+                <button
+                  type="button"
+                  data-thread-del="${escapeHTML(d.id)}"
+                  data-thread-item-id="${escapeHTML(item.id)}"
+                  aria-label="Remover combinado"
+                  class="shrink-0 text-[10px] text-ivory/25 transition hover:text-rose-300"
+                >
+                  ×
+                </button>
+              </div>`
+            )
+            .join('')
+        : `<p class="text-[10px] italic text-ivory/35">Sem combinados ainda.</p>`;
+
+      const threadBoxHTML = threadOpen
+        ? `
+          <div class="space-y-2 rounded-lg border border-champagne-300/[0.12] bg-midnight-900/65 p-2.5">
+            <div class="max-h-36 space-y-1.5 overflow-y-auto pr-1">${threadItemsHTML}</div>
+            <div class="flex items-center gap-1.5 pt-1">
+              <button
+                type="button"
+                data-thread-author-toggle="${escapeHTML(d.id)}"
+                title="Trocar quem está escrevendo"
+                class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-champagne-300/30 font-serif text-[11px] italic text-champagne-200 transition hover:border-champagne-300"
+              >
+                ${escapeHTML(authorInitial(draftAuthor))}
+              </button>
+              <input
+                type="text"
+                maxlength="140"
+                data-thread-input="${escapeHTML(d.id)}"
+                placeholder="ex.: confirmar reserva"
+                class="min-w-0 flex-1 rounded-md border border-champagne-300/15 bg-midnight-950/90 px-2.5 py-1 text-[11px] text-ivory placeholder:text-ivory/30 outline-none focus:border-champagne-300/55"
+              />
+              <button
+                type="button"
+                data-thread-add="${escapeHTML(d.id)}"
+                class="shrink-0 rounded-md border border-champagne-300/25 px-2 py-1 text-[10px] text-champagne-200 transition hover:border-champagne-300"
+              >
+                +
+              </button>
+            </div>
+          </div>`
+        : '';
+
+      const statusPill = isEditing
+        ? `<span class="shrink-0 rounded-full bg-champagne-300/25 px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] text-champagne-200">editando...</span>`
+        : isUndated
+          ? `<button type="button" data-toggle-idea-done="${escapeHTML(d.id)}" class="shrink-0 rounded-full border px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] transition ${
+              d.done
+                ? 'border-emerald-400/45 bg-emerald-400/10 text-emerald-200'
+                : 'border-champagne-300/25 text-ivory/50 hover:border-champagne-300/60 hover:text-champagne-200'
+            }">${d.done ? '✓ já fizemos' : 'quero fazer'}</button>`
+          : `<span class="shrink-0 rounded-full px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] ${
+              isIdea
+                ? 'border border-champagne-300/25 text-ivory/50'
+                : 'bg-champagne-300/15 text-champagne-200'
+            }">${isIdea ? 'ideia' : 'confirmado'}</span>`;
+
+      const primaryActions = isUndated
+        ? `
+          <button
+            type="button"
+            data-schedule-idea="${escapeHTML(d.id)}"
+            class="rounded-full border border-champagne-300/35 bg-champagne-300/10 px-2.5 py-1 text-[10px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
+          >
+            Agendar →
+          </button>`
+        : `
+          <a
+            href="${escapeHTML(buildGoogleCalendarUrl(d))}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-champagne-300/25 px-2.5 py-1 text-[10px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
+          >
+            + Google Agenda
+          </a>
+          <button
+            type="button"
+            data-ics-date="${escapeHTML(d.id)}"
+            class="rounded-full border border-champagne-300/15 px-2.5 py-1 text-[10px] tracking-wide text-ivory/70 transition hover:border-champagne-300/45 hover:text-ivory"
+          >
+            .ics
+          </button>`;
+
+      const memoryBtn =
+        !isUndated && isPastView
+          ? `<button
+               type="button"
+               data-to-memory="${escapeHTML(d.id)}"
+               class="rounded-full border border-champagne-300/35 bg-champagne-300/10 px-2.5 py-1 text-[10px] tracking-wide text-champagne-200 transition hover:border-champagne-300"
+             >
+               ✦ Virar memória
+             </button>`
+          : '';
+
+      return `
+        <div
+          data-date-card="${escapeHTML(d.id)}"
+          class="rounded-xl border transition ${
+            isEditing
+              ? 'border-champagne-300/70 bg-midnight-800/75 ring-1 ring-champagne-300/50'
+              : isIdea
+                ? 'border-dashed border-champagne-300/25 bg-midnight-950/55'
+                : 'border-champagne-300/20 bg-midnight-950/75'
+          } p-3.5 space-y-2.5"
+        >
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                ${proposerBadge}
+                <p class="truncate text-xs font-normal ${isUndated && d.done ? 'line-through text-ivory/45' : 'text-ivory'}">${escapeHTML(d.title)}</p>
+              </div>
+              ${metaParts.length ? `<p class="mt-0.5 text-[10px] tracking-wide text-champagne-300/80">${metaParts.join(' · ')}</p>` : ''}
+            </div>
+            ${statusPill}
+          </div>
+
+          ${locationHTML}
+          ${notesHTML}
+
+          <!-- Confirmação rápida ("tô dentro") + botão de combinados -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <button
+              type="button"
+              data-rsvp-date="${escapeHTML(d.id)}"
+              data-rsvp-who="eduardo"
+              title="Eduardo: tô dentro"
+              class="rounded-full border px-2 py-0.5 text-[10px] tracking-wide transition ${
+                eOk
+                  ? 'border-emerald-400/45 bg-emerald-400/10 text-emerald-200'
+                  : 'border-champagne-300/15 text-ivory/40 hover:border-champagne-300/45 hover:text-ivory/75'
+              }"
+            >
+              E ${eOk ? '✓' : '?'}
+            </button>
+            <button
+              type="button"
+              data-rsvp-date="${escapeHTML(d.id)}"
+              data-rsvp-who="maria"
+              title="Maria: tô dentro"
+              class="rounded-full border px-2 py-0.5 text-[10px] tracking-wide transition ${
+                mOk
+                  ? 'border-emerald-400/45 bg-emerald-400/10 text-emerald-200'
+                  : 'border-champagne-300/15 text-ivory/40 hover:border-champagne-300/45 hover:text-ivory/75'
+              }"
+            >
+              M ${mOk ? '✓' : '?'}
+            </button>
+            <button
+              type="button"
+              data-thread-toggle="${escapeHTML(d.id)}"
+              class="ml-auto text-[10px] tracking-wide text-ivory/45 transition hover:text-champagne-200"
+            >
+              ${thread.length ? `combinados (${thread.length})` : '+ combinado'}
+            </button>
+          </div>
+
+          ${threadBoxHTML}
+
+          <div class="flex flex-wrap items-center gap-2 border-t border-champagne-300/10 pt-2">
+            ${primaryActions}
+            ${memoryBtn}
+            <div class="ml-auto flex items-center gap-3">
+              ${
+                !isUndated
+                  ? `<button type="button" data-edit-date="${escapeHTML(d.id)}" class="text-[10px] tracking-wide text-champagne-300/75 transition hover:text-champagne-200">editar</button>`
+                  : ''
+              }
+              <button
+                type="button"
+                data-del-date="${escapeHTML(d.id)}"
+                class="text-[10px] tracking-wide text-ivory/35 transition hover:text-rose-300"
+              >
+                remover
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function toggleDateRsvp(id, who) {
+      if (!useCloud || !currentUser) return;
+      const item = datesList.find((x) => String(x.id) === String(id));
+      if (!item) return;
+
+      const cur = item.rsvp || {};
+      const nextRsvp = {
+        eduardo: Boolean(cur.eduardo),
+        maria: Boolean(cur.maria),
+      };
+      nextRsvp[who] = !nextRsvp[who];
+
+      const update = { rsvp: nextRsvp, updatedAt: Date.now() };
+      let autoConfirmed = false;
+      if (!item.unscheduled && item.status === 'ideia' && nextRsvp.eduardo && nextRsvp.maria) {
+        update.status = 'confirmado';
+        autoConfirmed = true;
+      }
+
+      try {
+        await updateDoc(getPublicDoc('dates', id), update);
+        if (autoConfirmed) {
+          showToast('Os dois toparam — date confirmado!');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao atualizar confirmação.', true);
+      }
+    }
+
+    async function addThreadItem(dateId, text) {
+      if (!useCloud || !currentUser) return;
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      const item = datesList.find((x) => String(x.id) === String(dateId));
+      if (!item) return;
+
+      const author = threadDraftAuthors[dateId] || getSavedAuthor();
+      const prev = Array.isArray(item.thread) ? item.thread : [];
+      const next = [
+        ...prev,
+        {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          author,
+          text: clean.slice(0, 140),
+          done: false,
+          createdAt: Date.now(),
+        },
+      ];
+
+      try {
+        expandedThreads.add(String(dateId));
+        await updateDoc(getPublicDoc('dates', dateId), { thread: next, updatedAt: Date.now() });
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao salvar combinado.', true);
+      }
+    }
+
+    async function toggleThreadDone(dateId, itemId) {
+      if (!useCloud || !currentUser) return;
+      const item = datesList.find((x) => String(x.id) === String(dateId));
+      if (!item) return;
+      const prev = Array.isArray(item.thread) ? item.thread : [];
+      const next = prev.map((t) => (String(t.id) === String(itemId) ? { ...t, done: !t.done } : t));
+      try {
+        await updateDoc(getPublicDoc('dates', dateId), { thread: next, updatedAt: Date.now() });
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao atualizar combinado.', true);
+      }
+    }
+
+    async function deleteThreadItem(dateId, itemId) {
+      if (!useCloud || !currentUser) return;
+      const item = datesList.find((x) => String(x.id) === String(dateId));
+      if (!item) return;
+      const prev = Array.isArray(item.thread) ? item.thread : [];
+      const next = prev.filter((t) => String(t.id) !== String(itemId));
+      try {
+        await updateDoc(getPublicDoc('dates', dateId), { thread: next, updatedAt: Date.now() });
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao remover combinado.', true);
+      }
+    }
+
+    function turnDateIntoMemory(item) {
+      closeModal('dateDetailModal');
+      editingMomentId = null;
+      document.getElementById('addMomentHeading').textContent = 'Transformar em memória';
+      document.getElementById('momentForm').reset();
+      document.getElementById('momentDate').value = item.date || '';
+      document.getElementById('momentTitle').value = item.title || '';
+      const descParts = [];
+      if (item.notes) descParts.push(item.notes.trim());
+      if (item.location && !isSafeHttpUrl(item.location)) descParts.push(`Local: ${item.location.trim()}`);
+      document.getElementById('momentDesc').value = descParts.join('\n');
+      document.getElementById('momentSubmitBtn').textContent = 'Salvar na linha do tempo';
+      clearMomentPhoto();
+      openModal('addMomentModal');
+      showToast('Adicione uma foto se quiser guardar na linha do tempo.');
+    }
+
+    function bindDateCardEvents(container) {
+      if (!container) return;
+
+      container.querySelectorAll('[data-ics-date]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = datesList.find((x) => String(x.id) === btn.dataset.icsDate);
+          if (item) downloadDateIcs(item);
+        });
+      });
+
+      container.querySelectorAll('[data-edit-date]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = datesList.find((x) => String(x.id) === btn.dataset.editDate);
+          if (item) startEditDate(item, 'edit');
+        });
+      });
+
+      container.querySelectorAll('[data-schedule-idea]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = datesList.find((x) => String(x.id) === btn.dataset.scheduleIdea);
+          if (item) startEditDate(item, 'schedule');
+        });
+      });
+
+      container.querySelectorAll('[data-del-date]').forEach((btn) => {
+        btn.addEventListener('click', () => deleteDateItem(btn.dataset.delDate));
+      });
+
+      container.querySelectorAll('[data-toggle-idea-done]').forEach((btn) => {
+        btn.addEventListener('click', () => toggleIdeaDone(btn.dataset.toggleIdeaDone));
+      });
+
+      container.querySelectorAll('[data-to-memory]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = datesList.find((x) => String(x.id) === btn.dataset.toMemory);
+          if (item) turnDateIntoMemory(item);
+        });
+      });
+
+      container.querySelectorAll('[data-rsvp-date]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggleDateRsvp(btn.dataset.rsvpDate, btn.dataset.rsvpWho);
+        });
+      });
+
+      container.querySelectorAll('[data-thread-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = String(btn.dataset.threadToggle);
+          if (expandedThreads.has(id)) expandedThreads.delete(id);
+          else expandedThreads.add(id);
+          renderCalendar();
+          if (selectedCalDate) renderDateDetails(selectedCalDate, false);
+        });
+      });
+
+      container.querySelectorAll('[data-thread-author-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = String(btn.dataset.threadAuthorToggle);
+          const cur = threadDraftAuthors[id] || getSavedAuthor();
+          const next = cur === 'maria' ? 'eduardo' : 'maria';
+          threadDraftAuthors[id] = next;
+          btn.textContent = authorInitial(next);
+        });
+      });
+
+      container.querySelectorAll('[data-thread-add]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = String(btn.dataset.threadAdd);
+          const input = container.querySelector(`[data-thread-input="${CSS.escape(id)}"]`);
+          if (input && input.value.trim()) {
+            const val = input.value.trim();
+            input.value = '';
+            addThreadItem(id, val);
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-thread-input]').forEach((input) => {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const id = String(input.dataset.threadInput);
+            if (input.value.trim()) {
+              const val = input.value.trim();
+              input.value = '';
+              addThreadItem(id, val);
+            }
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-thread-toggle-done]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggleThreadDone(btn.dataset.threadToggleDone, btn.dataset.threadItemId);
+        });
+      });
+
+      container.querySelectorAll('[data-thread-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          deleteThreadItem(btn.dataset.threadDel, btn.dataset.threadItemId);
+        });
+      });
+    }
+
     function renderCalendar() {
       const grid = document.getElementById('calGrid');
       const monthLabel = document.getElementById('calMonthLabel');
@@ -2292,7 +3952,8 @@
 
       const firstDay = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const markedSet = new Set(datesList.map((d) => d.date));
+      const todayIso = getLocalIsoDate();
+      const regularEvents = datesList.filter((d) => isScheduledDate(d) && !isMilestoneDate(d));
 
       let html = '';
       for (let i = 0; i < firstDay; i++) {
@@ -2300,19 +3961,48 @@
       }
       for (let day = 1; day <= daysInMonth; day++) {
         const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const isMarked = markedSet.has(iso);
+        const dayEvents = regularEvents.filter((d) => d.date === iso);
+        const dayMilestones = getMilestonesForDate(iso);
+        const hasConfirmed = dayEvents.some((d) => d.status !== 'ideia');
+        const hasIdea = dayEvents.some((d) => d.status === 'ideia');
+        const hasMilestone = dayMilestones.length > 0;
+        const isOnlyMilestone = hasMilestone && !hasConfirmed && !hasIdea;
+        const isToday = iso === todayIso;
+        const isPast = iso < todayIso;
         const isSelected = selectedCalDate === iso;
+
+        let dayClass = 'border border-transparent text-ivory/70 hover:border-champagne-300/25 hover:bg-midnight-800/70';
+        if (hasConfirmed) dayClass = 'cal-day-marked hover:brightness-110';
+        else if (hasIdea) dayClass = 'cal-day-idea hover:brightness-110';
+        else if (isOnlyMilestone) dayClass = 'cal-day-milestone';
+        else if (isToday) dayClass = 'border border-champagne-300/45 bg-midnight-800/60 text-champagne-200';
+
+        const pastClass = isPast
+          ? (isSelected
+              ? 'opacity-80'
+              : isOnlyMilestone
+                ? 'opacity-50 hover:opacity-80'
+                : hasConfirmed || hasIdea
+                  ? 'opacity-45 hover:opacity-75'
+                  : 'opacity-30 hover:opacity-60')
+          : '';
+
+        const bottomIndicator = isOnlyMilestone
+          ? '<span class="text-[8px] leading-none text-champagne-300">✦</span>'
+          : `${hasConfirmed ? '<span class="h-1.5 w-1.5 rounded-full bg-champagne-300"></span>' : ''}${
+              hasIdea ? '<span class="h-1.5 w-1.5 rounded-full border border-champagne-300/80"></span>' : ''
+            }`;
+
         html += `
           <button
             type="button"
             data-cal-date="${iso}"
-            class="flex h-10 items-center justify-center rounded-xl text-xs transition sm:h-11 ${
-              isMarked
-                ? 'cal-day-marked hover:brightness-110'
-                : 'border border-transparent text-ivory/70 hover:border-champagne-300/25 hover:bg-midnight-800/70'
-            } ${isSelected ? 'ring-1 ring-champagne-200' : ''}"
+            title="${hasMilestone ? escapeHTML(dayMilestones.map((ms) => ms.title).join(' · ')) : ''}"
+            class="relative flex h-10 flex-col items-center justify-center rounded-xl text-xs transition sm:h-11 ${dayClass} ${pastClass} ${isToday ? 'cal-today-marker' : ''} ${isSelected ? 'ring-1 ring-champagne-200' : ''}"
           >
-            ${day}
+            ${hasMilestone && !isOnlyMilestone ? '<span class="cal-milestone-dot" aria-hidden="true">✦</span>' : ''}
+            <span class="${isOnlyMilestone ? 'font-serif text-[15px] italic leading-none text-champagne-200' : 'leading-none'}">${day}</span>
+            <span class="mt-1 flex h-2 items-center gap-1">${bottomIndicator}</span>
           </button>
         `;
       }
@@ -2322,97 +4012,656 @@
         btn.addEventListener('click', () => {
           selectedCalDate = btn.dataset.calDate;
           document.getElementById('dateInputDay').value = selectedCalDate;
+          syncDateFormChips();
           renderCalendar();
           renderDateDetails(selectedCalDate, window.innerWidth < 768);
         });
       });
+
+      renderCalendarTabs();
+      renderUpcomingDates();
+      renderIdeasTab();
+      renderMilestonesTab();
+    }
+
+    function renderUpcomingDates() {
+      const container = document.getElementById('upcomingDatesList');
+      const pagEl = document.getElementById('upcomingDatesPagination');
+      const pageLabel = document.getElementById('upcomingPageLabel');
+      const prevBtn = document.getElementById('upcomingPrevBtn');
+      const nextBtn = document.getElementById('upcomingNextBtn');
+      const exportAllBtn = document.getElementById('exportAllIcsBtn');
+      const countBadge = document.getElementById('tabCountDates');
+      if (!container) return;
+
+      const filter = document.getElementById('dateFilterStatus')?.value || 'todos';
+      const todayIso = getLocalIsoDate();
+
+      const allUpcoming = datesList.filter(
+        (d) => isScheduledDate(d) && !isMilestoneDate(d) && d.date >= todayIso
+      );
+      if (countBadge) countBadge.textContent = String(allUpcoming.length);
+
+      const upcoming = allUpcoming
+        .filter((d) => filter === 'todos' || (d.status || 'confirmado') === filter)
+        .sort((a, b) => `${a.date} ${a.time || ''}`.localeCompare(`${b.date} ${b.time || ''}`));
+
+      if (exportAllBtn) {
+        exportAllBtn.classList.toggle('hidden', upcoming.length === 0);
+        exportAllBtn.onclick = () => downloadAllUpcomingIcs(upcoming);
+      }
+
+      if (!upcoming.length) {
+        upcomingPage = 1;
+        container.innerHTML = `<p class="text-xs italic text-ivory/35 sm:col-span-2">Nenhum date futuro marcado com este filtro.</p>`;
+        if (pagEl) {
+          pagEl.classList.add('hidden');
+          pagEl.classList.remove('flex');
+        }
+        return;
+      }
+
+      const totalPages = Math.ceil(upcoming.length / UPCOMING_PAGE_SIZE);
+      if (upcomingPage > totalPages) upcomingPage = totalPages;
+      if (upcomingPage < 1) upcomingPage = 1;
+
+      const startIdx = (upcomingPage - 1) * UPCOMING_PAGE_SIZE;
+      const pageItems = upcoming.slice(startIdx, startIdx + UPCOMING_PAGE_SIZE);
+
+      container.innerHTML = pageItems
+        .map((d) => buildDateCardHTML(d, { showFullDate: true, isPastView: false }))
+        .join('');
+      bindDateCardEvents(container);
+
+      if (pagEl) {
+        if (totalPages > 1) {
+          pagEl.classList.remove('hidden');
+          pagEl.classList.add('flex');
+          if (pageLabel) pageLabel.textContent = `${upcomingPage} de ${totalPages}`;
+          if (prevBtn) prevBtn.disabled = upcomingPage <= 1;
+          if (nextBtn) nextBtn.disabled = upcomingPage >= totalPages;
+        } else {
+          pagEl.classList.add('hidden');
+          pagEl.classList.remove('flex');
+        }
+      }
+    }
+
+    function getUndatedIdeasSorted() {
+      return datesList
+        .filter((d) => d.unscheduled === true || !d.date)
+        .sort((a, b) => {
+          if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+    }
+
+    async function toggleIdeaDone(id) {
+      if (!useCloud || !currentUser) return;
+      const item = datesList.find((x) => String(x.id) === String(id));
+      if (!item) return;
+      const nextDone = !Boolean(item.done);
+      try {
+        await updateDoc(getPublicDoc('dates', id), { done: nextDone, updatedAt: Date.now() });
+        showToast(nextDone ? 'Marcado como já fizemos!' : 'Voltou para a fazer.');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao atualizar status.', true);
+      }
+    }
+
+    async function createUndatedIdea({ title, location, category, proposedBy }) {
+      await addDoc(getPublicCol('dates'), {
+        title,
+        location,
+        notes: '',
+        category: normalizeIdeaCategory(category),
+        done: false,
+        date: '',
+        time: '',
+        status: 'ideia',
+        unscheduled: true,
+        proposedBy,
+        rsvp: {
+          eduardo: proposedBy === 'eduardo',
+          maria: proposedBy === 'maria',
+        },
+        thread: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      });
+    }
+
+    function buildModernIdeaCardHTML(d) {
+      const cat = normalizeIdeaCategory(d.category);
+      const catLabel = IDEA_CATEGORIES[cat];
+      const isDone = Boolean(d.done);
+      const hasUrl = Boolean(d.location && isSafeHttpUrl(d.location));
+      const platform = hasUrl ? detectLinkPlatform(d.location) : '';
+      const proposerBadge = d.proposedBy
+        ? `<span title="Salvo por ${escapeHTML(authorName(d.proposedBy))}" class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-champagne-300/30 font-serif text-[9px] italic text-champagne-300">${escapeHTML(authorInitial(d.proposedBy))}</span>`
+        : '';
+
+      const linkPill = hasUrl
+        ? `<a
+             href="${escapeHTML(d.location)}"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 rounded-full border border-champagne-300/30 bg-midnight-900/90 px-3 py-1 text-[10px] tracking-wide text-champagne-200 transition hover:border-champagne-300 hover:bg-champagne-300/10"
+           >
+             <span class="text-champagne-300/85">${getPlatformIconSVG(platform)}</span>
+             <span>${escapeHTML(getSmartLinkLabel(d.location))}</span>
+           </a>`
+        : d.location
+          ? `<p class="truncate text-[11px] text-ivory/55">${escapeHTML(d.location)}</p>`
+          : '';
+
+      return `
+        <article class="group flex flex-col justify-between rounded-2xl border ${
+          isDone
+            ? 'border-champagne-300/10 bg-midnight-950/35 opacity-65'
+            : 'border-champagne-300/[0.16] bg-gradient-to-b from-midnight-900/75 to-midnight-950/85 hover:border-champagne-300/40'
+        } p-4 space-y-3 transition duration-200">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                ${proposerBadge}
+                <span class="rounded-full bg-champagne-300/[0.08] px-2.5 py-0.5 text-[9px] uppercase tracking-[0.14em] text-champagne-300/90">${escapeHTML(catLabel)}</span>
+              </div>
+              <button
+                type="button"
+                data-toggle-idea-done="${escapeHTML(d.id)}"
+                class="rounded-full border px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] transition ${
+                  isDone
+                    ? 'border-emerald-400/45 bg-emerald-400/10 text-emerald-200'
+                    : 'border-champagne-300/20 text-ivory/45 hover:border-champagne-300/55 hover:text-champagne-200'
+                }"
+              >
+                ${isDone ? '✓ feito' : 'a fazer'}
+              </button>
+            </div>
+
+            <h3 class="text-[13px] font-normal leading-snug ${isDone ? 'line-through text-ivory/45' : 'text-ivory'}">${escapeHTML(d.title)}</h3>
+            ${d.notes ? `<p class="text-[11px] leading-relaxed text-ivory/50">${escapeHTML(d.notes)}</p>` : ''}
+            ${linkPill ? `<div class="pt-0.5">${linkPill}</div>` : ''}
+          </div>
+
+          <div class="flex items-center justify-between gap-2 border-t border-champagne-300/10 pt-2.5 text-[10px]">
+            <button
+              type="button"
+              data-schedule-idea="${escapeHTML(d.id)}"
+              class="tracking-wide text-champagne-300/75 transition hover:text-champagne-200"
+            >
+              Agendar →
+            </button>
+            <button
+              type="button"
+              data-del-date="${escapeHTML(d.id)}"
+              class="tracking-wide text-ivory/30 transition hover:text-rose-300"
+            >
+              remover
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderIdeasTab() {
+      const badge = document.getElementById('tabCountIdeas');
+      const list = document.getElementById('ideasList');
+      const allUndated = getUndatedIdeasSorted();
+      const pendingCount = allUndated.filter((d) => !d.done).length;
+
+      if (badge) badge.textContent = String(pendingCount);
+      renderFilterChips('[data-ideas-filter]', 'ideasFilter', ideasCategoryFilter);
+
+      document.querySelectorAll('[data-ideas-status]').forEach((btn) => {
+        const isActive = btn.dataset.ideasStatus === ideasStatusFilter;
+        btn.classList.toggle('bg-champagne-300/15', isActive);
+        btn.classList.toggle('text-champagne-200', isActive);
+        btn.classList.toggle('text-ivory/45', !isActive);
+      });
+
+      if (!list) return;
+      const filtered = allUndated.filter((d) => {
+        const catOk = ideasCategoryFilter === 'todos' || normalizeIdeaCategory(d.category) === ideasCategoryFilter;
+        const statusOk =
+          ideasStatusFilter === 'todos' ||
+          (ideasStatusFilter === 'done' && Boolean(d.done)) ||
+          (ideasStatusFilter === 'todo' && !Boolean(d.done));
+        return catOk && statusOk;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<p class="text-xs italic text-ivory/35 sm:col-span-2 lg:col-span-3">${
+          allUndated.length ? 'Nenhuma ideia com este filtro.' : 'Nenhum Reel ou ideia salvo ainda.'
+        }</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(buildModernIdeaCardHTML).join('');
+      bindDateCardEvents(list);
+    }
+
+    function renderMilestonesTab() {
+      const badge = document.getElementById('tabCountMilestones');
+      const list = document.getElementById('milestonesList');
+      const allMilestones = getAllMilestonesForTab();
+      if (badge) badge.textContent = String(allMilestones.length);
+      if (!list) return;
+
+      if (!allMilestones.length) {
+        list.innerHTML = `<p class="text-xs italic text-ivory/35 sm:col-span-2">Nenhum marco especial salvo ainda.</p>`;
+        return;
+      }
+
+      list.innerHTML = buildMilestoneBannerHTML(allMilestones, true);
+      bindDateCardEvents(list);
     }
 
     function renderDateDetails(iso, openMobileModal = false) {
+      const todayIso = getLocalIsoDate();
+      const isPastDay = iso < todayIso;
       const items = datesList
-        .filter((d) => d.date === iso)
+        .filter((d) => isScheduledDate(d) && !isMilestoneDate(d) && d.date === iso)
         .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-      const label = formatDateBR(iso);
+      const milestones = getMilestonesForDate(iso);
+      const label = `${formatDateBR(iso)}${iso === todayIso ? ' · hoje' : isPastDay ? ' · passado' : ''}`;
 
-      const content = items.length
-        ? items
-            .map(
-              (d) => `
-              <div class="flex items-start justify-between gap-3 rounded-xl border border-champagne-300/20 bg-midnight-950/75 p-3.5">
-                <div>
-                  <p class="text-xs font-normal text-ivory">${escapeHTML(d.title)}</p>
-                  ${d.time ? `<p class="mt-0.5 text-[11px] text-champagne-300/85">às ${escapeHTML(d.time)}</p>` : ''}
-                </div>
-                <button type="button" data-del-date="${escapeHTML(d.id)}" class="text-[10px] text-ivory/35 hover:text-rose-300">remover</button>
-              </div>`
-            )
-            .join('')
-        : `<p class="text-xs italic text-ivory/40">Nada marcado para este dia ainda.</p>`;
+      const milestoneHTML = buildMilestoneBannerHTML(milestones, false);
+      const itemsHTML = items.length
+        ? items.map((d) => buildDateCardHTML(d, { showFullDate: false, isPastView: isPastDay })).join('')
+        : milestones.length
+          ? ''
+          : `<p class="text-xs italic text-ivory/40">Nada marcado para este dia ainda.</p>`;
+
+      const content = milestoneHTML + itemsHTML;
 
       document.getElementById('selectedDateLabel').textContent = label;
       const desktopBox = document.getElementById('dateDetailDesktop');
       desktopBox.innerHTML = content;
-      desktopBox.querySelectorAll('[data-del-date]').forEach((btn) => {
-        btn.addEventListener('click', () => deleteDateItem(btn.dataset.delDate));
-      });
+      bindDateCardEvents(desktopBox);
 
       const mobileModal = document.getElementById('dateDetailModal');
       if (openMobileModal || (mobileModal && !mobileModal.classList.contains('hidden'))) {
         document.getElementById('dateDetailModalLabel').textContent = label;
         const modalBody = document.getElementById('dateDetailModalBody');
         modalBody.innerHTML = content;
-        modalBody.querySelectorAll('[data-del-date]').forEach((btn) => {
-          btn.addEventListener('click', () => deleteDateItem(btn.dataset.delDate));
-        });
+        bindDateCardEvents(modalBody);
         if (openMobileModal) openModal('dateDetailModal');
       }
     }
 
+    function startEditDate(item, mode = 'edit') {
+      closeModal('dateDetailModal');
+      editingDateId = String(item.id);
+      document.getElementById('dateEditId').value = item.id;
+      document.getElementById('dateEditMode').value = mode;
+      document.getElementById('dateInputTitle').value = item.title || '';
+      document.getElementById('dateInputDay').value =
+        mode === 'schedule' ? (selectedCalDate || getLocalIsoDate()) : (item.date || '');
+      document.getElementById('dateInputTime').value = item.time || '';
+      document.getElementById('dateInputLocation').value = item.location || '';
+      const notesVal = (item.notes || '').trim();
+      const notesEl = document.getElementById('dateInputNotes');
+      const notesWrap = document.getElementById('dateNotesEditWrap');
+      if (notesEl) notesEl.value = notesVal;
+      if (notesWrap) notesWrap.classList.toggle('hidden', !notesVal);
+
+      const effectiveStatus =
+        mode === 'schedule'
+          ? 'confirmado'
+          : isMilestoneDate(item)
+            ? 'marco'
+            : (item.status || 'confirmado');
+      document.getElementById('dateInputStatus').value = effectiveStatus;
+      const recEl = document.getElementById('dateInputRecurrence');
+      if (recEl) recEl.value = item.recurrence || 'none';
+      if (item.proposedBy) setFormProposer(item.proposedBy);
+
+      const hasExtras = Boolean(
+        item.location || notesVal || (item.recurrence && item.recurrence !== 'none') || effectiveStatus === 'marco'
+      );
+      setExtrasExpanded(hasExtras);
+      syncDateFormChips();
+      syncDateFormModeUI();
+
+      document.getElementById('dateFormTitle').textContent =
+        mode === 'schedule'
+          ? 'Agendando ideia'
+          : effectiveStatus === 'marco'
+            ? '✦ Editando marco'
+            : 'Editando date';
+      document.getElementById('dateCancelEditBtn').classList.remove('hidden');
+
+      renderCalendar();
+      if (selectedCalDate) renderDateDetails(selectedCalDate, false);
+      document.getElementById('dateForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (mode === 'schedule' ? document.getElementById('dateInputDay') : document.getElementById('dateInputTitle'))?.focus();
+    }
+
+    function resetDateForm() {
+      document.getElementById('dateForm')?.reset();
+      editingDateId = '';
+      const editEl = document.getElementById('dateEditId');
+      if (editEl) editEl.value = '';
+      const modeEl = document.getElementById('dateEditMode');
+      if (modeEl) modeEl.value = '';
+      const recEl = document.getElementById('dateInputRecurrence');
+      if (recEl) recEl.value = 'none';
+      const notesWrap = document.getElementById('dateNotesEditWrap');
+      if (notesWrap) notesWrap.classList.add('hidden');
+      const quickEl = document.getElementById('dateQuickInput');
+      if (quickEl) quickEl.value = '';
+      updateQuickPreview();
+      setFormProposer(getSavedAuthor());
+      setExtrasExpanded(false);
+      if (selectedCalDate) {
+        const dayEl = document.getElementById('dateInputDay');
+        if (dayEl) dayEl.value = selectedCalDate;
+      }
+      syncDateFormChips();
+      syncDateFormModeUI();
+      document.getElementById('dateCancelEditBtn')?.classList.add('hidden');
+    }
+
+    // Listeners do calendário e atalhos
     document.getElementById('calPrevBtn').addEventListener('click', () => {
       calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
       renderCalendar();
+    });
+    document.getElementById('calTodayBtn')?.addEventListener('click', () => {
+      calCursor = new Date();
+      selectedCalDate = getLocalIsoDate();
+      document.getElementById('dateInputDay').value = selectedCalDate;
+      syncDateFormChips();
+      renderCalendar();
+      renderDateDetails(selectedCalDate, false);
     });
     document.getElementById('calNextBtn').addEventListener('click', () => {
       calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
       renderCalendar();
     });
+    document.getElementById('dateSheetAddBtn')?.addEventListener('click', () => {
+      closeModal('dateDetailModal');
+      if (selectedCalDate) {
+        document.getElementById('dateInputDay').value = selectedCalDate;
+        syncDateFormChips();
+      }
+      document.getElementById('dateForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('dateInputTitle')?.focus();
+    });
+    document.getElementById('dateFilterStatus')?.addEventListener('change', () => {
+      upcomingPage = 1;
+      renderUpcomingDates();
+    });
+    document.getElementById('upcomingPrevBtn')?.addEventListener('click', () => {
+      if (upcomingPage > 1) {
+        upcomingPage -= 1;
+        renderUpcomingDates();
+      }
+    });
+    document.getElementById('upcomingNextBtn')?.addEventListener('click', () => {
+      upcomingPage += 1;
+      renderUpcomingDates();
+    });
+    document.getElementById('dateCancelEditBtn')?.addEventListener('click', () => {
+      resetDateForm();
+      renderCalendar();
+      if (selectedCalDate) renderDateDetails(selectedCalDate, false);
+    });
+    document.getElementById('dateExtrasToggle')?.addEventListener('click', () => {
+      setExtrasExpanded(!extrasExpanded);
+    });
 
+    // Atalho de linguagem natural
+    document.getElementById('dateQuickInput')?.addEventListener('input', updateQuickPreview);
+    document.getElementById('dateQuickInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyQuickDateInput();
+      }
+    });
+    document.getElementById('dateQuickApplyBtn')?.addEventListener('click', applyQuickDateInput);
+
+    // Chips rápidos de data e hora
+    document.querySelectorAll('[data-quick-date]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.quickDate;
+        let iso = getLocalIsoDate();
+        if (key === 'tomorrow') iso = addDaysIso(1);
+        else if (key === 'friday') iso = getNextWeekdayIso(5, false);
+        else if (key === 'weekend') iso = getNextWeekdayIso(6, false);
+
+        document.getElementById('dateInputDay').value = iso;
+        selectedCalDate = iso;
+        const [y, m] = iso.split('-').map(Number);
+        if (y && m) calCursor = new Date(y, m - 1, 1);
+        syncDateFormChips();
+        renderCalendar();
+      });
+    });
+
+    document.querySelectorAll('[data-quick-time]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById('dateInputTime');
+        const nextVal = btn.dataset.quickTime;
+        input.value = nextVal && input.value === nextVal ? '' : nextVal;
+        syncDateFormChips();
+      });
+    });
+
+    document.getElementById('dateInputDay')?.addEventListener('change', syncDateFormChips);
+    document.getElementById('dateInputTime')?.addEventListener('change', syncDateFormChips);
+
+    // Sincroniza status "marco" com recorrência
+    document.getElementById('dateInputStatus')?.addEventListener('change', (e) => {
+      const val = e.target.value;
+      const recEl = document.getElementById('dateInputRecurrence');
+      if (val !== 'marco' && recEl && recEl.value !== 'none') {
+        recEl.value = 'none';
+      }
+      syncDateFormModeUI();
+    });
+
+    document.getElementById('dateInputRecurrence')?.addEventListener('change', (e) => {
+      const rec = e.target.value;
+      const statusEl = document.getElementById('dateInputStatus');
+      if (rec !== 'none' && statusEl && statusEl.value !== 'marco') {
+        statusEl.value = 'marco';
+        syncDateFormModeUI();
+      }
+    });
+
+    // Abas modernas (Próximos | Ideias & Reels | Marcos)
+    document.querySelectorAll('[data-cal-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveCalTab(btn.dataset.calTab));
+    });
+
+    document.getElementById('addMilestoneQuickBtn')?.addEventListener('click', () => {
+      resetDateForm();
+      const statusEl = document.getElementById('dateInputStatus');
+      const recEl = document.getElementById('dateInputRecurrence');
+      if (statusEl) statusEl.value = 'marco';
+      if (recEl) recEl.value = 'yearly';
+      syncDateFormModeUI();
+      document.getElementById('dateForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('dateInputTitle')?.focus();
+    });
+
+    // Seletor de autor (E / M)
+    document.querySelectorAll('[data-proposer], [data-idea-proposer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const who = btn.dataset.proposer || btn.dataset.ideaProposer;
+        setFormProposer(who);
+      });
+    });
+
+    // Categoria no formulário de Ideias & Reels + detecção automática por link
+    document.querySelectorAll('[data-idea-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => setIdeaFormCategory(btn.dataset.ideaCat, true));
+    });
+
+    document.getElementById('ideaInputLocation')?.addEventListener('input', (e) => {
+      if (ideaFormCategoryTouched) return;
+      const p = detectLinkPlatform(e.target.value);
+      if (p === 'maps') setIdeaFormCategory('date', false);
+    });
+
+    // Filtros da aba Ideias & Reels
+    document.querySelectorAll('[data-ideas-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ideasCategoryFilter = btn.dataset.ideasFilter || 'todos';
+        renderIdeasTab();
+      });
+    });
+
+    document.querySelectorAll('[data-ideas-status]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ideasStatusFilter = btn.dataset.ideasStatus || 'todos';
+        renderIdeasTab();
+      });
+    });
+
+    document.getElementById('ideaForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!useCloud || !currentUser) return;
+      const title = (document.getElementById('ideaInputTitle')?.value || '').trim();
+      const location = (document.getElementById('ideaInputLocation')?.value || '').trim();
+      const category = document.getElementById('ideaInputCategory')?.value || 'danca';
+      if (!title) return;
+
+      const btn = document.getElementById('ideaSubmitBtn');
+      if (btn) btn.disabled = true;
+
+      try {
+        await createUndatedIdea({
+          title,
+          location,
+          category,
+          proposedBy: getSavedAuthor(),
+        });
+        document.getElementById('ideaInputTitle').value = '';
+        document.getElementById('ideaInputLocation').value = '';
+        ideaFormCategoryTouched = false;
+        renderIdeasTab();
+        showToast('Salvo em Ideias & Reels!');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao guardar ideia.', true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    // Submit principal do date (criar, editar ou agendar ideia)
     document.getElementById('dateForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!useCloud || !currentUser) return;
 
+      const editId = (document.getElementById('dateEditId')?.value || '').trim();
+      const editMode = (document.getElementById('dateEditMode')?.value || '').trim();
       const date = document.getElementById('dateInputDay').value;
-      const time = document.getElementById('dateInputTime').value;
+      const time = document.getElementById('dateInputTime').value || '';
       const title = document.getElementById('dateInputTitle').value.trim();
+      const location = (document.getElementById('dateInputLocation')?.value || '').trim();
+      const notesText = (document.getElementById('dateInputNotes')?.value || '').trim();
+      const status = document.getElementById('dateInputStatus')?.value || 'confirmado';
+      const recurrence = document.getElementById('dateInputRecurrence')?.value || 'none';
+      const proposedBy = document.getElementById('dateInputProposedBy')?.value || getSavedAuthor();
       if (!date || !title) return;
 
-      const payload = { date, time, title, createdAt: Date.now() };
+      const btn = document.getElementById('dateSubmitBtn');
+      if (btn) btn.disabled = true;
+
+      const effectiveStatus = recurrence !== 'none' ? 'marco' : status;
+      const isMarco = effectiveStatus === 'marco';
+      const notesVisible = !document.getElementById('dateNotesEditWrap')?.classList.contains('hidden');
+
+      const payload = {
+        date,
+        time,
+        title,
+        location,
+        notes: notesVisible ? notesText : '',
+        status: effectiveStatus,
+        recurrence,
+        proposedBy,
+        unscheduled: false,
+        updatedAt: Date.now(),
+      };
+
+      const recText = recurrence === 'yearly' ? ' · todo ano' : recurrence === 'monthly' ? ' · todo mês' : '';
+
       try {
-        await addDoc(getPublicCol('dates'), payload);
+        if (editId) {
+          await updateDoc(getPublicDoc('dates', editId), payload);
+          if (editMode === 'schedule') {
+            showToast(isMarco ? 'Ideia salva como marco!' : 'Ideia agendada no calendário!');
+            const statusLabel = isMarco ? '✦ Marco' : effectiveStatus === 'ideia' ? 'Ideia' : 'Confirmado';
+            notifyDiscord(
+              `Ideia agendada (${statusLabel}${recText} · por ${authorInitial(proposedBy)}): **${title}** — ${formatDateBR(date)}${time ? ` às ${time}` : ''}${location ? ` | ${location}` : ''}`
+            );
+          } else {
+            showToast(isMarco ? 'Marco atualizado!' : 'Date atualizado!');
+          }
+        } else {
+          await addDoc(getPublicCol('dates'), {
+            ...payload,
+            rsvp: {
+              eduardo: proposedBy === 'eduardo',
+              maria: proposedBy === 'maria',
+            },
+            thread: [],
+            createdAt: Date.now(),
+          });
+          showToast(isMarco ? '✦ Marco guardado no calendário!' : 'Date marcado no calendário!');
+          if (isMarco) {
+            notifyDiscord(
+              `✦ Novo marco (${recText ? recText.slice(3) : 'data única'} · por ${authorInitial(proposedBy)}): **${title}** — ${formatDateBR(date)}${location ? ` | ${location}` : ''}`
+            );
+          } else {
+            const statusLabel = effectiveStatus === 'ideia' ? 'Ideia' : 'Confirmado';
+            notifyDiscord(
+              `Novo date (${statusLabel} · por ${authorInitial(proposedBy)}): **${title}** — ${formatDateBR(date)}${time ? ` às ${time}` : ''}${location ? ` | ${location}` : ''}`
+            );
+          }
+        }
+
         selectedCalDate = date;
         const [y, m] = date.split('-').map(Number);
         if (y && m) calCursor = new Date(y, m - 1, 1);
-        document.getElementById('dateInputTitle').value = '';
-        document.getElementById('dateInputTime').value = '';
+        resetDateForm();
         renderCalendar();
         renderDateDetails(date, false);
-        showToast('Date marcado no calendário!');
       } catch (err) {
         console.error(err);
         showToast('Erro ao salvar o date.', true);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     });
 
     async function deleteDateItem(id) {
       if (!useCloud || !currentUser) return;
       try {
+        expandedThreads.delete(String(id));
         await deleteDoc(getPublicDoc('dates', id));
-        showToast('Date removido.');
+        const editId = document.getElementById('dateEditId')?.value;
+        if (editId && String(editId) === String(id)) {
+          resetDateForm();
+        }
+        showToast('Removido.');
       } catch (err) {
         console.error(err);
-        showToast('Erro ao remover date.', true);
+        showToast('Erro ao remover.', true);
       }
     }
+
+    // Inicializa estado visual dos botões de autor (E / M), categoria e abas
+    setFormProposer(getSavedAuthor());
+    setIdeaFormCategory('danca', false);
+    renderCalendarTabs();
 
     /* =====================================================================
        5. PLANOS FUTUROS (2027) — SEM LIMITE FIXO (CHUNKING AUTOMÁTICO)
