@@ -24,4 +24,13 @@ Site de casal estático hospedado no GitHub Pages (`duddydias.github.io/eduardo-
   - Prioridade: avisar no canal privado do Discord sempre que um **date** for criado no `dateForm`.
   - A URL do Webhook **não** deve ficar no `index.html`: salvar em `settings/links` (carregada após o login) e adicionar o campo no modal `linksModal` (`#linksForm`).
   - Usar `fetch` com `POST` em `{ content: text }` dentro de `try/catch` para não bloquear o `addDoc` caso falhe.
-- **Sorteador de dates:** atualmente marcado como "em manutenção".
+- **Melhorias no calendário (`dates`):**
+  - Permitir **editar** dates já marcados (não só adicionar/remover) e adicionar campo opcional de local/observação.
+  - Mostrar uma lista enxuta dos **próximos dates** em ordem cronológica (além dos dias destacados no mês).
+- **Lugares para ir (lista discreta):**
+  - Nova seção minimalista/recolhível (ex.: acordeão ou modal discreto) ou coleção no Firestore (`places`) para anotar restaurantes, cafés e passeios.
+  - Campos sugeridos: nome, bairro/cidade, nota curta ou link do Maps, status (`quero ir` / `já fomos`).
+- **Reels & ideias salvas:**
+  - Coleção no Firestore (`ideas` ou junto com `places`) para colar links de Reels/vídeos com título curto, tag/categoria (ex.: `date`, `viagem`, `comida`, `foto`) e observação.
+  - Validar URLs com `isSafeHttpUrl()` e renderizar como links discretos (sem embed pesado para não travar a página).
+- **Sorteador de dates:** atualmente marcado como "em manutenção" (pode futuramente sortear direto da lista de lugares/ideias salvas).
